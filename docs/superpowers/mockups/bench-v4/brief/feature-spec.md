@@ -273,7 +273,7 @@ Recorded in round 5 against the round-4 build. Each item names the file it touch
 
 - **Section 2:** the dose rail runs from 0 to 800 mg, step 25. The first step after 0 is the drug's lowest starting dose (the lowest `role.from`, 25 mg for quetiapine), marked on the rail. Ticks are at 0, 200, 400, 600 and 800. At 0 mg nothing is bound, and the page says so. The model's own range (`K.doseMin` 25) is unchanged, because `model.test.mjs` checks it against v3. v5 computes its own rail fraction.
 - **Sections 5 and 7:** the symptom key is gone. Each region has a callout on the figure, joined by a leader, that lists its symptoms. A symptom is shown only while it is happening (phase arriving or present), and folds away otherwise. Pending rows are not shown. The "why" line says what left and why: the dose does not reach its targets, or it is not yet its onset.
-- **Section 5:** the numerals and the source-nucleus names are not drawn. A region's name shows while it is traced, or always with the "Region names" option.
+- **Section 5:** the numerals and the source-nucleus names are not drawn. A region's name heads its callout, a step larger than the symptoms. On wide screens (2026-10-14) the brain stands between two columns of callouts, each led by its region's name, which always shows and takes the leader; elsewhere the name shows while it is traced, or always with the "Region names" option.
 - **Sections 11, 13 and 14:** compare (pin), the arrival sequence and Replay are not carried over yet.
-- **Section 16:** the "why" line is not a live region. A sentence is announced only when a trace is held.
+- **Section 16:** the "why" line is not a live region. A separate polite live region says what came and went once a rail has been still for 700 ms, and what was held or released (2026-10-14).
 - **Section 17:** v5 is a desktop page. Below 1100 x 700 it stacks into a single column that works but has not been designed (owner, 2026-10-13).

@@ -27,7 +27,7 @@
   --t-read: clamp(32px, 2.5vw, 48px);
   --t-unit: clamp(18px, 1.2vw, 22px);
   --t-sym: clamp(18px, 1.2vw, 22px);
-  --t-region: clamp(18px, 1.1vw, 21px);
+  --t-region: clamp(23px, 1.55vw, 30px);
   --t-body: clamp(16px, 0.95vw, 18px);
   --t-small: 16px;
 
@@ -51,7 +51,14 @@
   --col-cause: minmax(320px, 0.5fr);
   --col-gap: var(--s6);
   --track-h: clamp(44px, 5.6vh, 64px);
+
+  /* a symptom row's padding: 44 px rows (side effects 37), 36 px on a short screen so the callouts fit beside the figure */
+  --row-pad: 10px;
+  --row-pad-adv: 8px;
 }
+@media (max-height: 820px) { :root { --row-pad: 6px; --row-pad-adv: 5px; --t-region: 20px; } }
+/* at 1280 x 720 the callouts only fit the stage with the names at the symptoms' size (they show there only on request) */
+@media (max-height: 760px) { :root { --t-region: 18px; } }
 html[data-ground="atrium"]    { --ground: var(--wall-atrium); }
 html[data-ground="oxblood"]   { --ground: var(--wall-oxblood); --act-an: var(--vermilion); }
 html[data-ground="cobalt"]    { --ground: var(--wall-cobalt); }
@@ -304,14 +311,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .co.below .co-name { order: -1; padding: 0 0 var(--s1); }
 .co.rt { align-items: flex-end; text-align: right; }
 .co.rt .sym > button { flex-direction: row-reverse; }
+/* the plate (v5.js plateLayout): every callout set left, its name first and always shown, its leader landing on the name */
+.stage.flank .co .co-name { order: -1; padding: 0 0 var(--s1); }
+.stage.flank .co.unnamed .co-name { opacity: 1; }
 .co.measure { width: auto !important; height: auto !important; }
+.co.notrans .sym, .co.notrans .sym > button { transition: none !important; }
 .co.measure .sym { grid-template-rows: 1fr; transition: none; }
-.co.measure .sym > button { padding: 10px 0; }
-.co.measure .sym.adv > button { padding: 8px 0; }
-.co.measure .sym:not(.adv) + .sym.adv > button { padding-top: 12px; }
+.co.measure .sym > button { padding: var(--row-pad) 0; }
+.co.measure .sym.adv > button { padding: var(--row-pad-adv) 0; }
+.co.measure .sym:not(.adv) + .sym.adv > button { padding-top: calc(var(--row-pad-adv) + 4px); }
 .co.off { opacity: 0; pointer-events: none; }
 .co-name {
-  font-family: var(--display); font-size: var(--t-region); line-height: 1.25; color: var(--bone-read);
+  /* the region heads its symptoms: a step larger than they are, in the display face and full ink */
+  font-family: var(--display); font-size: var(--t-region); line-height: 1.2; color: var(--bone);
   letter-spacing: 0.02em;
   transition: opacity var(--fade) var(--ease);
 }
@@ -334,17 +346,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: padding var(--fade) var(--ease), background-size var(--fade) var(--ease);
   font-size: var(--t-sym); line-height: 1.3; color: var(--bone); white-space: nowrap;
 }
-.sym.on > button { padding: 10px 0; }
+.sym.on > button { padding: var(--row-pad) 0; }
 /* what the drug can cause: one type step down and a smaller mark, so what it relieves leads (never fainter: same ink) */
 .sym:not(.adv) .lb { font-weight: 500; }
 .sym.adv > button { font-size: var(--t-body); gap: 14px; }
 .sym.adv .mk { width: 18px; height: 18px; margin: 0 2px; }
-.sym.adv.on > button { padding: 8px 0; }
+.sym.adv.on > button { padding: var(--row-pad-adv) 0; }
 /* the short brass rule above the first side effect, while a symptom it relieves shows above it */
 .sym > button { background: linear-gradient(var(--brass-line), var(--brass-line)) no-repeat left top / 0 1px; }
 .co.rt .sym > button { background-position: right top; }
 .sym.split.on > button { background-size: 32px 1px; }
-.sym.adv.split.on > button { padding-top: 12px; }
+.sym.adv.split.on > button { padding-top: calc(var(--row-pad-adv) + 4px); }
 .sym > button:hover .lb, .sym > button.held .lb { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
 .sym > button.held .lb { text-decoration-color: var(--bone); text-decoration-thickness: 2px; }
 .sym > button:focus-visible, .rose-layer .lbl:focus-visible, .seg-btn:focus-visible, .toggle:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }

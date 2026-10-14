@@ -4,7 +4,13 @@
    Arithmetic: ../model.js (window.BenchModel). Drug knowledge: ../data/quetiapine.js (window.BENCH). Figures:
    ../figures/*.js (window.BenchFigures). View metadata (walls, lit inks, region fills): ../final/bench-meta.js.
 
-   Callout placement (layout). Each callout's box is measured with every symptom shown, so it never moves when the dose
+   The plate (plateLayout), on screens wide enough for it: the owner's arrangement (2026-10-14). The front and striatal
+   regions stand in a column to the brain's left, the hypothalamus and amygdala in one to its right; both columns start level
+   with the top of the figure and spread to the foot of the stage, and the brain takes the width between them. Every callout
+   is set left, its name first, and its leader lands on the name. Where the brain would come out narrower than PLATE_MIN,
+   the solver below lays the page out instead.
+
+   The placed layout (the solver, layout). Each callout's box is measured with every symptom shown, so it never moves when the dose
    or time changes; positions are found once per screen size (on load and after a resize settles). The figure is rasterised
    into an occupancy grid (its silhouette and solid bodies) and the circuit routes into a second grid. Each box goes in the
    free cell that gives it the cheapest leader:
@@ -17,8 +23,8 @@
             plate convention). EXIT fixes a region's leaving direction (the hypothalamus leaves upward)
    Placement is greedy, so five orders are tried and the cheapest kept. The figure is drawn as large as the free space
    allows: every scale from full size down to 50% is tried, a smaller figure costing 2.5 px of leader per px of width given
-   up. Two passes: strict sides, then any side (own sides preferred). Every desktop size
-   from 1280 x 720 to 2560 x 1440 is laid out by the first pass. */
+   up. Two passes: strict sides, then any side (own sides preferred). Below the plate, desktop sizes from 1440 x 900 are
+   laid out by the first pass; 1280 x 720 and 1366 x 768 need the second. */
 (function () {
   'use strict';
 
@@ -479,12 +485,19 @@
     var out = {};
     Object.keys(cos).forEach(function (id) {
       var c = cos[id].el;
-      c.classList.add('measure');
+      /* no transitions while measuring, nor while the measure styles come off: a row's padding animates (v5.css), and a
+         measure taken mid-transition reads the box too short */
+      c.classList.add('notrans', 'measure');
       c.style.left = '0px'; c.style.top = '0px'; c.style.width = ''; c.style.height = '';
       /* the first and last rows' heights: a leader lands on the middle of one, and a side effect's row is shorter */
       var rows = c.querySelectorAll('.sym'), first = rows[0], last = rows[rows.length - 1];
-      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight), top: first ? first.offsetHeight : 44, bot: last ? last.offsetHeight : 44 };
+      /* and the name: the middle of its line, and how far its text runs (a plate leader lands at the end of the name) */
+      var nm = cos[id].name, rg = document.createRange(); rg.selectNodeContents(nm);
+      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight), top: first ? first.offsetHeight : 44, bot: last ? last.offsetHeight : 44,
+        nameMid: nm.offsetTop + nm.offsetHeight / 2, nameW: Math.ceil(rg.getBoundingClientRect().width) };
       c.classList.remove('measure');
+      void c.offsetHeight;
+      c.classList.remove('notrans');
     });
     return out;
   }
@@ -605,10 +618,76 @@
     return { res: res, anchors: anchors, total: total, k: k, fx: fx, fy: fy };
   }
 
+  /* ---------- the plate: two columns flanking the brain ---------- */
+  /* cols: the regions in each column, top to bottom. shape: a leader's shape where the owner chose one in the arrange tool
+     (straight: along the vertical or horizontal, then 45 degrees; diag: 45 degrees, then straight); the others take the
+     cheapest route that crosses nothing */
+  /* level: a region in the second column whose box (and so its name) sits level with one in the first, so the names share
+     a line across the brain: the hypothalamus with the prefrontal cortex, the amygdala with the accumbens */
+  var PLATE = { mind: { cols: [['pfc', 'str', 'nac'], ['hyp', 'amy']], level: { hyp: 'pfc', amy: 'nac' },
+    shape: { str: 'straight', hyp: 'diag', amy: 'diag' } } };
+  var PLATE_MIN = 440;   /* px: the narrowest brain the plate will draw; below it the solver lays the page out */
+  function plateLayout(W, H, box) {
+    var P = PLATE[S.view];
+    if (!P) return null;
+    var creditH = 28, ar = VB[2] / VB[3], foot = H - creditH;
+    var cw = P.cols.map(function (ids) { return Math.max.apply(null, ids.map(function (id) { return box[id].w; })); });
+    var colH = P.cols.map(function (ids) { return ids.reduce(function (t, id) { return t + box[id].h; }, 0) + 24 * (ids.length - 1); });
+    /* the gap between a column and the brain, and the margin above both (the top of the figure and of each column) */
+    var G = Math.round(Math.max(48, Math.min(96, W * 0.05))), y0 = Math.round(H * 0.08);
+    if (Math.max.apply(null, colH) > foot - y0) y0 = 0;
+    if (Math.max.apply(null, colH) > foot - y0) return null;
+    /* the brain at most half the stage's width (as the owner set it), so the plate keeps a margin on wide screens */
+    var fw = Math.min(W - cw[0] - cw[1] - 2 * G, (foot - y0) * ar, W * 0.5);
+    if (fw < PLATE_MIN) return null;
+    var k = fw / VB[2], x0 = Math.round((W - (cw[0] + G + fw + G + cw[1])) / 2), fx = x0 + cw[0] + G, fy = y0;
+    var colX = [x0, Math.round(fx + fw + G)];
+    /* each column spreads from the top to the foot: first box at the top, last at the foot, even gaps between */
+    var rects = {}, anchors = {};
+    P.cols.forEach(function (ids, ci) {
+      var gap = ids.length > 1 ? (foot - y0 - colH[ci] + 24 * (ids.length - 1)) / (ids.length - 1) : 0, y = y0;
+      ids.forEach(function (id) {
+        rects[id] = { x: colX[ci], y: Math.round(y), w: cw[ci], h: box[id].h, col: ci };
+        y += box[id].h + gap;
+      });
+    });
+    /* the second column takes the first column's lines where it has a partner there, unless that would overlap or pass the foot */
+    var lv = P.level || {}, col2 = P.cols[1].map(function (id) { return lv[id] && rects[lv[id]] ? rects[lv[id]].y : rects[id].y; });
+    var fits = col2.every(function (y, i) {
+      var id = P.cols[1][i], next = col2[i + 1];
+      return y + box[id].h <= foot && (next == null || y + box[id].h + 24 <= next);
+    });
+    if (fits) P.cols[1].forEach(function (id, i) { rects[id].y = col2[i]; });
+    groups.forEach(function (g) { anchors[g.id] = anchorPx(g.id, fx, fy, k); });
+    var o = rasterise(W, H, fx, fy, k, 10), rg = routeGrid(W, H, fx, fy, k), res = {}, leaders = [], ids = Object.keys(rects);
+    /* the leaders the owner shaped go first, so the others route round them */
+    ids.sort(function (a, b) { return (P.shape[a] ? 0 : 1) - (P.shape[b] ? 0 : 1); });
+    ids.forEach(function (id) {
+      var r = rects[id], b = box[id], a = anchors[id], left = r.col === 0, y = r.y + b.nameMid;
+      /* the leader comes in level with the name and stops just short of it: at the end of the name in the left column, at
+         its start in the right; its shoulder sits outside the box */
+      var E = left ? [r.x + b.nameW + LAND_GAP, y] : [r.x - LAND_GAP, y];
+      var Sh = left ? [r.x + r.w + LAND_GAP + SHOULDER, y] : [r.x - LAND_GAP - SHOULDER, y];
+      var others = ids.filter(function (j) { return j !== id; }).map(function (j) { return rects[j]; });
+      var opts = [['straight', octi(a, Sh, false)], ['diag', octi(a, Sh, true)], ['square', ortho(a, Sh)]].map(function (op) {
+        var pts = op[1].concat([E]), c = scorePath(pts, id, r, anchors, rg, o);
+        return { name: op[0], pts: pts, c: c, ok: c != null && clearOf(pts, r, others, leaders) };
+      });
+      var mine = opts.filter(function (op) { return op.name === P.shape[id] && op.ok; })[0];
+      var ok = opts.filter(function (op) { return op.ok; }).sort(function (p, q) { return p.c - q.c; });
+      var any = opts.filter(function (op) { return op.c != null; }).sort(function (p, q) { return p.c - q.c; });
+      var pick = mine || ok[0] || any[0] || opts[0];
+      res[id] = { r: { x: r.x, y: r.y, w: r.w, h: r.h }, at: { side: left ? 'right' : 'left', end: false, fromRight: false }, pts: pick.pts };
+      leaders.push(pick.pts);
+    });
+    return { res: res, anchors: anchors, k: k, fx: fx, fy: fy, pass: 'plate' };
+  }
+
   function layout() {
     var stage = $('#stage'), fb = $('#figbox'), F = FIGS[figKey()];
     var ar = VB[2] / VB[3];
     if (STACK.matches) {
+      stage.classList.remove('flank');
       var w = stage.clientWidth, h = S.view === 'mind' ? w / ar : Math.min(window.innerHeight * 0.7, w / ar);
       var wf = Math.min(w, h * ar);
       fb.style.left = ''; fb.style.top = ''; fb.style.width = wf + 'px'; fb.style.height = (wf / ar) + 'px';
@@ -624,8 +703,12 @@
       return;
     }
     fb.style.margin = '';
+    /* the plate first, measured as the plate sets its callouts (name first); where it does not fit, the solver */
+    stage.classList.toggle('flank', !!PLATE[S.view]);
     var W = stage.clientWidth, H = stage.clientHeight, box = measure();
-    var kMax = Math.min(W / VB[2], (H - 28) / VB[3]), sol = null;
+    var sol = plateLayout(W, H, box);
+    if (!sol) { stage.classList.remove('flank'); box = measure(); }
+    var kMax = Math.min(W / VB[2], (H - 28) / VB[3]);
     /* every scale from full size down to 50% is tried; a smaller figure costs 2.5 px of leader for each px of width it gives up */
     var bestScore = Infinity;
     /* first with every box on its region's own side, then with any side (its own preferred) */
@@ -649,7 +732,7 @@
     }
     if (!sol) { placed = {}; render(); return; }
     var k2 = sol.k;
-    $('#stage').dataset.pass = String(sol.pass);   /* which pass found the layout: 0 strict, 1 any side (for checks) */
+    $('#stage').dataset.pass = String(sol.pass);   /* which found the layout: plate, or the solver's 0 strict, 1 any side (for checks) */
     fb.style.left = sol.fx + 'px'; fb.style.top = sol.fy + 'px';
     fb.style.width = (VB[2] * k2) + 'px'; fb.style.height = (VB[3] * k2) + 'px';
     placed = {};

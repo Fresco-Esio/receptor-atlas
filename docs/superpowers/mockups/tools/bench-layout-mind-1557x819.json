@@ -1,0 +1,112 @@
+{
+  "note": "Bench layout by eye, from arrange.html. Positions in px from the stage's top left; fig also as fractions of the stage; each callout also as its box corner nearest its region, in the figure's viewBox units.",
+  "view": "mind",
+  "window": {
+    "w": 2512,
+    "h": 1169
+  },
+  "stage": {
+    "w": 1557,
+    "h": 819
+  },
+  "dose": 300,
+  "hours": 336,
+  "leaderTo": "region name",
+  "grid": null,
+  "fig": {
+    "x": 383,
+    "y": 68,
+    "w": 756,
+    "h": 527,
+    "cx": 0.4888,
+    "cy": 0.4048,
+    "scale": 1.3093
+  },
+  "callouts": {
+    "pfc": {
+      "name": "Prefrontal cortex",
+      "x": 91,
+      "y": 69,
+      "w": 227,
+      "h": 175,
+      "leader": "auto",
+      "landsOn": "right edge, name",
+      "corner": {
+        "x": -39.1,
+        "y": 197.1
+      },
+      "region": {
+        "x": 493.3,
+        "y": 264.7
+      }
+    },
+    "str": {
+      "name": "Dorsal striatum",
+      "x": 129,
+      "y": 370,
+      "w": 152,
+      "h": 74,
+      "leader": "straight",
+      "landsOn": "right edge, name",
+      "corner": {
+        "x": -67.3,
+        "y": 293.3
+      },
+      "region": {
+        "x": 610.7,
+        "y": 301.9
+      }
+    },
+    "nac": {
+      "name": "Nucleus accumbens",
+      "x": 48,
+      "y": 536,
+      "w": 272,
+      "h": 229,
+      "leader": "auto",
+      "landsOn": "right edge, name",
+      "corner": {
+        "x": -37.6,
+        "y": 420.1
+      },
+      "region": {
+        "x": 628.5,
+        "y": 349.2
+      }
+    },
+    "hyp": {
+      "name": "Hypothalamus",
+      "x": 1220,
+      "y": 67,
+      "w": 238,
+      "h": 175,
+      "leader": "diag",
+      "landsOn": "left edge, name",
+      "corner": {
+        "x": 649.8,
+        "y": 195.5
+      },
+      "region": {
+        "x": 685.1,
+        "y": 343.3
+      }
+    },
+    "amy": {
+      "name": "Amygdala",
+      "x": 1221,
+      "y": 581,
+      "w": 201,
+      "h": 131,
+      "leader": "diag",
+      "landsOn": "left edge, name",
+      "corner": {
+        "x": 650.6,
+        "y": 454.4
+      },
+      "region": {
+        "x": 633.5,
+        "y": 449.7
+      }
+    }
+  }
+}

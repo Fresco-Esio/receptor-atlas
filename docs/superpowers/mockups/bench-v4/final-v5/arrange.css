@@ -1,0 +1,78 @@
+/* The arrange tool (arrange.js): handles over the bench's figure and callouts, and a bar along the foot of the window.
+   A working tool, not part of the bench: plain, small, and in the page's own inks. */
+.arr-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.arr-layer.off { display: none; }
+.arr-h {
+  position: absolute; pointer-events: auto; cursor: move; touch-action: none;
+  outline: 1px dashed color-mix(in oklch, var(--brass) 70%, transparent); outline-offset: 2px;
+}
+.arr-h:hover { outline-color: var(--bone-read); background: color-mix(in oklch, var(--bone) 4%, transparent); }
+.arr-h.sel { outline: 1.5px solid var(--bone); }
+.arr-h.clash { outline: 1.5px solid var(--vermilion); }
+.arr-fig { outline-style: dotted; }
+.arr-fig.sel { outline-style: solid; }
+.arr-tag {
+  position: absolute; left: 0; top: -22px; font: 12px/1 var(--body); color: var(--bone); white-space: nowrap;
+  padding: 3px 5px; background: var(--ground); pointer-events: none; display: none;
+}
+/* a handle names itself only while pointed at or selected, so the tags never sit over the symptoms */
+.arr-h:hover .arr-tag, .arr-h.sel .arr-tag { display: block; }
+.arr-corner {
+  position: absolute; right: -8px; bottom: -8px; width: 14px; height: 14px; border-radius: 50%; cursor: nwse-resize;
+  background: var(--bone); box-shadow: 0 0 0 3px var(--ground);
+}
+
+.arr-bar {
+  /* bottom left, over the key and the "why" line, which arranging does not need, and clear of the figure */
+  position: fixed; left: 12px; bottom: 12px; z-index: 20; width: min(470px, 33vw); max-height: calc(100vh - 24px); overflow: auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 14px 8px; background: color-mix(in oklch, var(--ground) 92%, black); color: var(--bone-read);
+  border: 1px solid var(--brass-line); box-shadow: 0 8px 28px rgb(0 0 0 / 0.45); font: 14px/1.2 var(--body);
+}
+.arr-title { font-family: var(--display); font-size: 16px; color: var(--bone); }
+.arr-sel { flex: 1; min-width: 15ch; color: var(--bone); }
+.arr-grp { display: inline-flex; align-items: center; gap: 4px; }
+.arr-lab { margin-right: 4px; color: var(--bone-dim); }
+.arr-bar button {
+  min-height: 30px; padding: 0 10px; border: 1px solid var(--brass-line); color: var(--bone-read); font-size: 14px;
+  -webkit-user-select: none; user-select: none;
+}
+.arr-bar button:hover:not(:disabled) { color: var(--bone); border-color: var(--brass); }
+.arr-bar button[aria-pressed="true"] { color: var(--bone); background: var(--brass-faint); box-shadow: inset 0 -2px 0 var(--bone); }
+.arr-bar button:disabled { opacity: 0.4; cursor: default; }
+.arr-bar button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+.arr-bar .arr-primary { color: var(--bone); border-color: var(--brass); }
+.arr-msg { color: var(--bone); min-width: 9ch; }
+.arr-hint { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--bone-dim); }
+
+.arr-json {
+  position: fixed; inset: 10vh 10vw; z-index: 30; display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  background: color-mix(in oklch, var(--ground) 92%, black); border: 1px solid var(--brass); box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+.arr-json textarea { flex: 1; resize: none; font: 13px/1.45 ui-monospace, Consolas, monospace; color: var(--bone); background: transparent; border: 1px solid var(--brass-line); padding: 10px; }
+.arr-json button { align-self: flex-end; min-height: 32px; padding: 0 14px; border: 1px solid var(--brass); color: var(--bone); }
+
+/* the grid: over the whole window, its lines measured from the stage's top left so they fall on the exported positions.
+   Faint lines every step, firmer every fourth, the stage's edge and centre lines marked. Under the handles, over the page. */
+.arr-grid {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  --minor: color-mix(in oklch, var(--brass) 16%, transparent);
+  --major: color-mix(in oklch, var(--brass) 38%, transparent);
+  background-image:
+    linear-gradient(to right, var(--major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--major) 1px, transparent 1px),
+    linear-gradient(to right, var(--minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--minor) 1px, transparent 1px);
+  background-size: calc(var(--g) * 4) calc(var(--g) * 4), calc(var(--g) * 4) calc(var(--g) * 4), var(--g) var(--g), var(--g) var(--g);
+  background-position: var(--ox) var(--oy);
+}
+.arr-grid::before, .arr-grid::after { content: ""; position: absolute; border: 0 dashed color-mix(in oklch, var(--bone) 45%, transparent); }
+.arr-grid::before { top: 0; bottom: 0; left: var(--cx); border-left-width: 1px; }
+.arr-grid::after { left: 0; right: 0; top: var(--cy); border-top-width: 1px; }
+.arr-frame { position: fixed; z-index: 4; pointer-events: none; outline: 1px solid color-mix(in oklch, var(--bone) 40%, transparent); }
+.arr-grid.off, .arr-frame.off { display: none; }
+/* Hide handles clears the grid too, for a clean screenshot */
+.arr-grid.bare, .arr-frame.bare { display: none; }
+
+/* leaders to the name: the name heads its callout, whichever side the region is on */
+.co.arr-name-top .co-name { order: -1; padding: 0 0 var(--s1); }
