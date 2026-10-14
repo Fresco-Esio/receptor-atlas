@@ -6,13 +6,13 @@ shots/
 *-shots/
 judge-*/
 review/
-bench-v4/final/r2/
+bench-v4/archive/final/r2/
 bench-v4/figures/studio/out/
-bench-v4/atlas/probe*.json
-bench-v4/atlas/run-*.json
+bench-v4/archive/atlas/probe*.json
+bench-v4/archive/atlas/run-*.json
 tools/audit-proof/results/
-bench-v4/diagnosis-v3/run*.json
-bench-v4/diagnosis-v3/zoom-*.json
+bench-v4/archive/diagnosis-v3/run*.json
+bench-v4/archive/diagnosis-v3/zoom-*.json
 tools/.trace-cfg.json
 
 # ...except the Gray's Anatomy plates (public domain): the inputs the figures were traced from

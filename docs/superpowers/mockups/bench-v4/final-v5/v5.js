@@ -2,7 +2,7 @@
    one callout per region, joined to it by a leader.
 
    Arithmetic: ../model.js (window.BenchModel). Drug knowledge: ../data/quetiapine.js (window.BENCH). Figures:
-   ../figures/*.js (window.BenchFigures). View metadata (walls, lit inks, region fills): ../final/bench-meta.js.
+   ../figures/*.js (window.BenchFigures). View metadata (walls, lit inks, region fills): ../bench-meta.js.
 
    The plate (plateLayout), on screens wide enough for it: the owner's arrangement (2026-10-14). The front and striatal
    regions stand in a column to the brain's left, the hypothalamus and amygdala in one to its right; both columns start level
@@ -190,7 +190,7 @@
   /* =================================================================== the inputs */
   /* the dose rail runs from 0 (nothing taken) to the model's maximum, in the model's steps, so its first stop after 0 is the
      drug's lowest starting dose (the lowest dose at which any target is engaged: 25 mg for quetiapine). The model's own
-     range (25 to 800) is the v3 bench's and stays as it is for final/; this page keeps its own fraction */
+     range (25 to 800) is the v3 bench's and stays as it is for archive/final/; this page keeps its own fraction */
   var DOSE_MAX = M.K.doseMax, DOSE_START = Math.min.apply(null, Object.keys(drug.role).map(function (k) { return drug.role[k].from; }));
   function doseF(d) { return d / DOSE_MAX; }
   var TW = 1000, TB = 98, TK = 68, area, curve, markers = [];

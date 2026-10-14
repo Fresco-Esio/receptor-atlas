@@ -2,7 +2,7 @@
  *
  * The v3 symptom list leaned to what quetiapine can cause: 7 relieved, 8 caused, and none of its mania items, though acute
  * mania is one of its main uses. These rows add what the evidence supports at the level of a rating-scale item. They are
- * kept apart from quetiapine.js so the earlier mockups (atlas/, plate/, instrument/, final/) and model.test.mjs stay as they
+ * kept apart from quetiapine.js so the earlier mockups (archive/: atlas, plate, instrument, final) and model.test.mjs stay as they
  * were; merge them into quetiapine.js when those are retired.
  *
  * Each row carries its sources (src) and a note on what they show:

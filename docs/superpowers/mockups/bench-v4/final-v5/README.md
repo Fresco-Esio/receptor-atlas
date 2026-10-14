@@ -2,7 +2,7 @@
 
 Open `index.html` directly in a browser. It needs no server and no build step.
 
-It sits beside `../final/`, the v4 Plate, which is kept unchanged for comparison. Both read the same data (`../data/quetiapine.js`; v5 also loads `../data/quetiapine-treats.js`, below), model (`../model.js`), figures (`../figures/brain-grays.js`, `../figures/body-grays.js`) and view metadata (`../final/bench-meta.js`).
+The v4 Plate it replaced is kept unchanged for comparison in `../archive/final/`, with the other earlier studies (`../archive/README.md`). Both read the same data (`../data/quetiapine.js`; v5 also loads `../data/quetiapine-treats.js`, below), model (`../model.js`), figures (`../figures/brain-grays.js`, `../figures/body-grays.js`) and view metadata (`../bench-meta.js`).
 
 v5 is a desktop web page. The owner ruled on 2026-10-13 that it is not designed for phones. Below 1100 px wide or 700 px high it stacks into a single column that works but has not been designed.
 
@@ -77,7 +77,7 @@ From the owner's arrangement in the arrange tool, 2026-10-14 (`../../tools/bench
   - The search is branch and bound: candidate boxes are tried cheapest-bound first, a leader's cost is worked out once per solve and shared by all five orders, and any order, height or scale that can no longer win stops early. The layouts are the same as an exhaustive search.
   - A layout takes about 0.1 s at 1440 px wide and 0.2 s at 1280 px. It runs only on load and after a resize settles.
 
-## Departures from v4 (`../final/`) and the feature spec
+## Departures from v4 (`../archive/final/`) and the feature spec
 
 | v4 | v5 |
 |---|---|
@@ -103,8 +103,6 @@ From the owner's arrangement in the arrange tool, 2026-10-14 (`../../tools/bench
   - `steps2.json`: 1 hour, a dose drop, a held petal;
   - `steps3.json`: 0, 25 and 800 mg, and checks that the rails stay put;
   - `body.json`: the body view;
-  - `dbg.json`: which pass placed the callouts;
-  - `dbg2.json`: how long a layout takes;
   - `sig.json`: how long a layout takes, with its pass, figure box and every leader's points (diff two runs to prove a change to the search kept the same layouts);
   - `motion.json`: the leaders' exit and entrance, read from computed styles mid-transition (headless screenshots cannot show motion);
   - `rose.json`: the rose box, the rose and the key, to check that the rose fits;

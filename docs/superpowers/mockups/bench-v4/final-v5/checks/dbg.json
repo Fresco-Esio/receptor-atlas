@@ -1,1 +1,0 @@
-[{"name":"dbg","js":"","wait":100,"read":"var st=document.getElementById('stage');return st.dataset.pass+' '+st.clientWidth+'x'+st.clientHeight+' '+JSON.stringify(Object.fromEntries([...document.querySelectorAll('.co')].map(c=>[c.dataset.g,[c.offsetWidth,c.offsetHeight]])))"}]

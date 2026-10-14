@@ -2,6 +2,8 @@
 
 Source of truth for behaviour: `medication-bench-v3.html` (read and captured on 2026-10-12). This spec describes what the bench does, not how it looks. Look, layout, colour values, fonts and figure geometry are free to change.
 
+On 2026-10-14 the v4 pages (final, instrument, plate, atlas) and the v3 diagnosis were moved to `bench-v4/archive/`, and `final/bench-meta.js` to `bench-v4/bench-meta.js`. Paths below that name `final/` and the other studies are as they were when written; read them under `archive/`.
+
 Data and maths live in `bench-v4/data/quetiapine.js` and `bench-v4/model.js`. Every number and sentence below is reproduced by `bench-v4/model.test.mjs`, which checks the model against values captured from v3's own functions and rendered DOM.
 
 ## 0. What the bench is for
@@ -264,7 +266,7 @@ Recorded in round 5 against the round-4 build. Each item names the file it touch
 - The rose ring labels 6, 8 and 9 still sit on their rings. They have a knockout, which the audit does not count as clear.
 - The dose block is not aligned to a declared grid line. The held band takes the plate's bottom line in the instrument and key columns, so the dose block cannot reach it.
 - The rose petals' outer edges are arcs already (wedge() uses SVG arc commands). Each petal spans about 19 degrees, so the sagitta is 1 to 2 px. Widening the petals would remove the gaps between them.
-- final/shots keeps about 257 stale PNGs. They are not pruned.
+- final/shots kept about 257 stale PNGs (pruned 2026-10-14 with the other untracked output).
 - brain-grays.preview.html and body-grays.preview.html read the removed or unused labelSlots. They no longer draw the slots. The bench does not use them.
 
 ## v5 (final-v5/, 2026-10-13): departures from this spec
