@@ -2,7 +2,7 @@
 
 Open `index.html` directly in a browser. It needs no server and no build step.
 
-It sits beside `../final/`, the v4 Plate, which is kept unchanged for comparison. Both read the same data (`../data/quetiapine.js`), model (`../model.js`), figures (`../figures/brain-grays.js`, `../figures/body-grays.js`) and view metadata (`../final/bench-meta.js`).
+It sits beside `../final/`, the v4 Plate, which is kept unchanged for comparison. Both read the same data (`../data/quetiapine.js`; v5 also loads `../data/quetiapine-treats.js`, below), model (`../model.js`), figures (`../figures/brain-grays.js`, `../figures/body-grays.js`) and view metadata (`../final/bench-meta.js`).
 
 v5 is a desktop web page. The owner ruled on 2026-10-13 that it is not designed for phones. Below 1100 px wide or 700 px high it stacks into a single column that works but has not been designed.
 
@@ -23,6 +23,7 @@ The inputs and the plate share one two-column grid (CSS subgrid), so the dose si
 
 ## Behaviour
 
+- **What it treats leads.** In each callout the symptoms the drug relieves come first, at full size and medium weight. What it can cause follows, one type step down with a smaller mark, after a short brass rule; the rule shows only while a relieved symptom shows above it. Nothing is faded: both are in full ink. At rest the "why" line keeps the tally, relief first: "Here it relieves 10 symptoms and can cause 3." The lede says the brain (or the body) shows what it relieves and what it can cause. (Owner, 2026-10-14: the bench read as a side-effect chart; treatment is the headline.)
 - **Symptoms show only while they are happening.** A symptom shows when the dose engages one of its targets and the time has reached its onset (`phase` arriving or present). Otherwise it folds away completely. Text is never left faded.
 - **The mark** fills from the bottom as the effect builds, measured by area, so an effect 30% built shows 30% of the shape inked. An effect that has just begun shows a 30% fill, so it never reads as an empty outline. The key shows both shapes filled (relieves, can cause) and a half-filled "Building" sample.
 - **A region's callout** shows while it holds a symptom that is happening. Its name shows while the region is traced, or always with "Region names" on.
@@ -57,7 +58,7 @@ The inputs and the plate share one two-column grid (CSS subgrid), so the dose si
 - **Shape:** every leader is drawn the way an anatomical plate draws one, at 0, 45 and 90 degrees only. It leaves its region on the vertical or the horizontal, turns once (at 45 or 90 degrees) and lands on a short horizontal shoulder level with the symptom row nearest the region. It starts on a ring round the region's node.
 - **Bends:** `EXIT` fixes the direction a region's leader leaves in. For now that is only the hypothalamus, which leaves upward for at least `RISE` (40 px) before it turns, so the turn reads as a bend and not a kink.
 - **Search:** five placement orders and every figure scale from 100% down to 50% are tried, in two passes (strict sides, then any side).
-  - Every desktop size from 1280 x 720 to 2560 x 1440 is laid out by the strict pass.
+  - Every desktop size from 1280 x 720 to 2560 x 1440 is laid out by the strict pass, except 1366 x 768 since the mania rows were added: there the striatum's box sits to the right of its region (the second pass), which reads well.
   - The search is branch and bound: candidate boxes are tried cheapest-bound first, a leader's cost is worked out once per solve and shared by all five orders, and any order, height or scale that can no longer win stops early. The layouts are the same as an exhaustive search.
   - A layout takes about 0.1 to 0.2 s at 1280 to 1600 px wide, 0.3 s at 1920 px and 1 s at 2560 px. It runs only on load and after a resize settles.
 
@@ -71,12 +72,14 @@ The inputs and the plate share one two-column grid (CSS subgrid), so the dose si
 | Source nuclei named on the figure | Not named (the nodes and circuits remain); to be revisited |
 | Compare with another dose (pin, ghost petals) | Not carried over yet |
 | Intro draw-on and Replay | Not carried over |
+| 10 brain symptoms, relieved and caused set alike | 13: three sourced mania items added (`quetiapine-treats.js`); relieved symptoms lead each callout |
 
 ## Files
 
 - `index.html`: the page.
 - `v5.css`: tokens, an 8 px spacing grid, and five type steps, none under 16 px.
 - `v5.js`: the view, the tracing, and callout placement.
+- `../data/quetiapine-treats.js`: sourced additions to quetiapine's symptoms, loaded by this page only, so the earlier mockups and `model.test.mjs` stay as they were. Each row carries `src` (PMIDs) and a note. It adds three items from the Young Mania Rating Scale (elevated mood, irritability, pressured speech) through D2, from 4 days to 12 weeks: McIntyre 2007 (PMID 17391773) found quetiapine better than placebo on all 11 items; the D2 attribution is a class inference (Yildiz 2011, PMID 20980991); responders took about 600 mg (Ketter 2007, PMID 17383011). It also adds sources to two v3 rows (psychic anxiety, depressed mood) without changing their values. Anhedonia, negative symptoms and decreased need for sleep were considered and not added: no item-level source was found.
 - `checks/`: step files for `../../tools/shoot.mjs`:
   - `steps.json`: hold, early time, names;
   - `steps2.json`: 1 hour, a dose drop, a held petal;
@@ -97,6 +100,7 @@ The inputs and the plate share one two-column grid (CSS subgrid), so the dose si
   node tools/shoot.mjs bench-v4/final-v5/index.html --sizes 1440x900,1366x768 --wait 3000 --out bench-v4/final-v5/shots --audit --steps bench-v4/final-v5/checks/steps3.json
   ```
 
+- `shots/`: working screenshots (not tracked).
 - `review/`: the independent UX review of 2026-10-13 (local, not tracked). Nine of its ten findings are fixed; the phone fold is set aside by the ruling above.
 
 ## Open after the 2026-10-14 passes
@@ -106,4 +110,4 @@ The inputs and the plate share one two-column grid (CSS subgrid), so the dose si
 - **Arrivals are not explained.** The "why" line says why symptoms leave but not why they arrive; the leader drawing out and the rows unfolding are the only cue.
 - **Symptom sentences come from `../model.js`**, shared with v4. "Usually 1 h to 4 h to show" would read better as "usually within 1 to 4 hours"; changing it changes v4 too.
 - **A 2560 px layout takes about 0.9 s** on load and after a resize settles; 1920 px takes about 0.35 s.
-- `shots/`: working screenshots.
+- **Treated symptoms still missing:** anhedonia and the other MADRS items (BOLDER I improved 9 of 10 at 600 mg but the abstract does not name them; the full paper or its item analysis would settle it), negative symptoms, decreased need for sleep. The region placement of every row, old and new, is the bench's, not a sourced claim. The v3 rows' dose bands and onsets are still unsourced.

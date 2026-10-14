@@ -323,7 +323,8 @@
     buildCallouts();
   }
 
-  /* one callout per region: its name (shown on request, or while traced), then its symptoms */
+  /* one callout per region: its name (shown on request, or while traced), then its symptoms. What the drug treats leads:
+     the symptoms it relieves come first at full size; what it can cause follows, one type step down, after a short rule */
   function buildCallouts() {
     var host = $('#callouts'); clear(host); clear($('#leaders'));
     $$('.fig-num', $('#figbox')).forEach(function (n) { n.remove(); });
@@ -335,8 +336,8 @@
       el('span', 'n', name, String(gi + 1));
       name.appendChild(document.createTextNode(cap(g.label)));
       var list = el('div', 'co-list', co);
-      g.items.forEach(function (s) {
-        var row = el('div', 'sym', list);
+      g.items.filter(function (s) { return !s.adv; }).concat(g.items.filter(function (s) { return s.adv; })).forEach(function (s) {
+        var row = el('div', 'sym' + (s.adv ? ' adv' : ''), list);
         var b = el('button', '', row);
         b.type = 'button';
         b.dataset.s = s.id;
@@ -480,8 +481,9 @@
       var c = cos[id].el;
       c.classList.add('measure');
       c.style.left = '0px'; c.style.top = '0px'; c.style.width = ''; c.style.height = '';
-      var row = c.querySelector('.sym');
-      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight), row: row ? row.offsetHeight : 44 };
+      /* the first and last rows' heights: a leader lands on the middle of one, and a side effect's row is shorter */
+      var rows = c.querySelectorAll('.sym'), first = rows[0], last = rows[rows.length - 1];
+      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight), top: first ? first.offsetHeight : 44, bot: last ? last.offsetHeight : 44 };
       c.classList.remove('measure');
     });
     return out;
@@ -568,7 +570,7 @@
           var extra = rank >= 0 ? 100 * rank : 240;
           /* the leader lands on the symptom row nearest the region (the box's bottom row if the region is below its middle,
              else its top row), from the box's side nearer the region */
-          var end = a[1] > r.y + r.h / 2, rowY = end ? r.y + r.h - b.row / 2 : r.y + b.row / 2;
+          var end = a[1] > r.y + r.h / 2, rowY = end ? r.y + r.h - b.bot / 2 : r.y + b.top / 2;
           var fromRight = a[0] > r.x + r.w / 2, ex = fromRight ? r.x + r.w + LAND_GAP : r.x - LAND_GAP;
           var Sh = [ex + (fromRight ? SHOULDER : -SHOULDER), rowY];
           var ddx = Math.abs(Sh[0] - a[0]), ddy = Math.abs(Sh[1] - a[1]);
@@ -734,6 +736,17 @@
       r.setAttribute('y', f1(fy[0])); r.setAttribute('height', f1(fy[1]));
     });
 
+    /* the short rule that sets what the drug can cause apart: on the first side effect showing, while a symptom it relieves
+       shows above it */
+    groups.forEach(function (g) {
+      var rel = g.items.some(function (s) { return !s.adv && visible(bySym[s.id]); }), first = true;
+      g.items.filter(function (s) { return s.adv; }).forEach(function (s) {
+        var on = visible(bySym[s.id]);
+        symEls[s.id].row.classList.toggle('split', rel && on && first);
+        if (on) first = false;
+      });
+    });
+
     /* regions: a callout shows when it holds a symptom that is happening; its name shows on request or while traced */
     var meta = figMeta();
     groups.forEach(function (g) {
@@ -832,9 +845,13 @@
     }
     else if (gone && S.dose > 0) richText(why, gone);
     else {
-      var n = snap.symptoms.filter(visible).length;
+      /* at rest it says what the drug is doing here, what it relieves first */
+      var mine = Object.keys(symEls), shown = snap.symptoms.filter(function (s) { return mine.indexOf(s.id) >= 0 && visible(s); });
+      var nr = shown.filter(function (s) { return s.polarity === 'relieve'; }).length, nc = shown.length - nr;
+      var sym = function (k) { return k + (k === 1 ? ' symptom' : ' symptoms'); };
+      var tally = nr && nc ? 'Here it relieves <b>' + sym(nr) + '</b> and can cause ' + nc + '.' : nr ? 'Here it relieves <b>' + sym(nr) + '</b>.' : nc ? 'Here it can cause ' + sym(nc) + '.' : '';
       richText(why, S.dose === 0 ? 'No dose: nothing is bound. The first step, ' + DOSE_START + ' mg, is the lowest starting dose.'
-        : n ? 'Point at a symptom or a petal to see <b>why</b> it changes.' : 'Nothing has changed yet at this dose and time. Move the time along.');
+        : shown.length ? tally + ' Point at a symptom or a petal to see why.' : 'Nothing has changed yet at this dose and time. Move the time along.');
     }
   }
 
@@ -862,6 +879,7 @@
     S.view = v; held = null; hover = null; lastOn = null; gone = '';
     $('#v-mind').setAttribute('aria-pressed', String(v === 'mind'));
     $('#v-body').setAttribute('aria-pressed', String(v === 'body'));
+    $('#lede-fig').textContent = v === 'mind' ? 'the brain' : 'the body';
     mountFigure(); layout();
     if (!reduce) { var fb = $('#figbox'); fb.classList.remove('enter'); void fb.offsetWidth; fb.classList.add('enter'); }
   }

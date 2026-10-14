@@ -31,7 +31,7 @@ The critique is blunt, and these points stand:
 - **Quetiapine's symptoms** are attributed to the parent drug as a whole, not to receptor actions. That breaks the attribution rule.
 - **Coverage gaps:**
   - bupropion has no mappings;
-  - mania items (pressured speech, decreased need for sleep, grandiosity) are missing from the vocabulary;
+  - mania items (pressured speech, decreased need for sleep, grandiosity) are missing from the vocabulary. On 2026-10-14 three YMRS items (elevated mood, irritability, pressured speech) were added for quetiapine with PubMed sources, in `../data/quetiapine-treats.js` (loaded by final-v5 only); decreased need for sleep and grandiosity are still missing;
   - tardive dyskinesia, seizures and other decisive side effects have no entries;
   - SSRI and SNRI rows are class-level only.
 - **Some rows** are cluster-level or total-score-level, not item-level. Some sit on the wrong region, for example dizziness on the locus coeruleus.
