@@ -1,0 +1,1 @@
+[{"name":"rose","js":"","wait":100,"read":"var b=document.getElementById('rosebox').getBoundingClientRect(),r=document.getElementById('rose').getBoundingClientRect(),k=document.getElementById('key').getBoundingClientRect();return JSON.stringify({box:[b.top,b.height,b.width].map(Math.round),rose:[r.top,r.height].map(Math.round),key:Math.round(k.top)})"}]

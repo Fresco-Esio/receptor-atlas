@@ -43,7 +43,14 @@
 
   --ground: var(--wall-atrium);
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);   /* expo-out: a plate settling */
   --fade: 360ms;
+  --draw: 520ms;                                 /* a leader drawing out from its region */
+
+  /* the page's two columns: cause (the dose and the rose) and effect (the time and the figure) */
+  --col-cause: minmax(320px, 0.5fr);
+  --col-gap: var(--s6);
+  --track-h: clamp(44px, 5.6vh, 64px);
 }
 html[data-ground="atrium"]    { --ground: var(--wall-atrium); }
 html[data-ground="oxblood"]   { --ground: var(--wall-oxblood); --act-an: var(--vermilion); }
@@ -53,26 +60,38 @@ html[data-ground="umber"]     { --ground: var(--wall-umber); }
 html[data-ground="celestial"] { --ground: var(--wall-celestial); }
 
 html, body { background: var(--ground); color: var(--bone-read); }
+::selection { background: color-mix(in oklch, var(--brass) 45%, transparent); color: var(--bone); }
 body {
   font-family: var(--body); font-size: var(--t-body); line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; -webkit-user-select: none; user-select: none; }
 
 /* ---------- the page: one screen on a desktop ---------- */
 .bench {
   min-height: 100vh; min-height: 100dvh;
   display: grid;
+  /* one grid for the whole page: the inputs and the plate share its two columns, so the dose sits over the rose it drives
+     and the time over the figure whose symptoms it builds */
+  grid-template-columns: var(--col-cause) minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
-  row-gap: var(--s2);
+  column-gap: var(--col-gap);
   padding: var(--s3) var(--m) var(--s2);
+}
+.top, .inputs, .plate { grid-column: 1 / -1; }
+/* explicit rows: the column rule below is placed in rows 2 and 3, and would otherwise push auto-placed rows down */
+.top { grid-row: 1; } .inputs { grid-row: 2; } .plate { grid-row: 3; }
+/* the column rule: a brass hairline between cause and effect, from the inputs to the foot of the plate */
+.bench::after {
+  content: ""; grid-column: 2; grid-row: 2 / 4; justify-self: start; width: 1px;
+  margin-left: calc(var(--col-gap) / -2); margin-top: var(--s2); background: var(--brass-line); pointer-events: none;
 }
 @media (min-width: 1100px) and (min-height: 700px) {
   .bench { height: 100vh; height: 100dvh; }
 }
 
 /* ---------- 1. the drug ---------- */
-.top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; padding-bottom: var(--s3); }
 .title { display: flex; align-items: baseline; column-gap: var(--s4); row-gap: var(--s1); flex-wrap: wrap; min-width: 0; }
 .drug {
   font-family: var(--display); font-weight: 400; font-size: var(--t-title); line-height: 1;
@@ -82,12 +101,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .lede .flag { color: var(--bone-dim); }
 .tools { display: flex; align-items: center; gap: var(--s3); }
 .seg { display: inline-flex; border: 1px solid var(--brass-line); }
-.seg-btn { min-height: 44px; padding: 0 var(--s3); color: var(--bone-read); line-height: 1; }
-.seg-btn[aria-pressed="true"] { color: var(--bone); background: var(--brass-faint); }
+.seg-btn {
+  min-height: 44px; padding: 0 var(--s3); color: var(--bone-read); line-height: 1;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+/* the chosen view carries a bone underline, so its state never rests on the faint tint alone */
+.seg-btn[aria-pressed="true"] { color: var(--bone); background: var(--brass-faint); box-shadow: inset 0 -2px 0 var(--bone); }
 .seg-btn:hover { color: var(--bone); }
+.seg-btn:not([aria-pressed="true"]):hover { background: color-mix(in oklch, var(--brass) 8%, transparent); }
+.seg-btn:not([aria-pressed="true"]):active { background: var(--brass-faint); }
 .toggle { display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; color: var(--bone-read); }
 .toggle:hover { color: var(--bone); }
-.toggle .box { width: 18px; height: 18px; border: 1px solid var(--brass); position: relative; flex: none; }
+.toggle .box { width: 18px; height: 18px; border: 1px solid var(--brass); position: relative; flex: none; transition: border-color 160ms var(--ease); }
+.toggle:hover .box { border-color: var(--bone); }
 .toggle[aria-pressed="true"] { color: var(--bone); }
 .toggle[aria-pressed="true"] .box::after {
   content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
@@ -96,17 +122,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- 2. the inputs: dose, then time ---------- */
 .inputs {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 2.4fr);
-  grid-template-rows: auto 44px auto; column-gap: var(--s3);
-  padding-top: var(--s2); border-top: 1px solid var(--brass-line);
+  display: grid; grid-template-columns: subgrid;
+  /* the curve's labels sit at the top of their row and the ticks have room below them: 24 over, 16 under looks even */
+  padding: var(--s3) 0 var(--s2); border-top: 1px solid var(--brass-line);
 }
-/* each readout sits left of its rail, its baseline level with the rail: you read the value, then the control */
-.ctl { display: contents; }
-.ctl .ro { grid-row: 1 / 3; align-self: end; margin-bottom: 8px; }
-.ctl-dose .ro { grid-column: 1; }
-.ctl-dose .rail, .ctl-dose .ticks { grid-column: 2; }
-.ctl-time .ro { grid-column: 3; margin-left: var(--s5); }
-.ctl-time .track, .ctl-time .rail, .ctl-time .ticks { grid-column: 4; }
+/* each control: its readout left of its rail, the readout's baseline level with the rail. Both controls keep the curve row,
+   so their rails share one line across the page */
+.ctl { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: var(--track-h) 44px auto; column-gap: var(--s3); min-width: 0; }
+.ctl-dose { grid-column: 1; }
+.ctl-time { grid-column: 2; }
+.ctl .ro { grid-column: 1; grid-row: 1 / 3; align-self: end; margin-bottom: 8px; }
+.ctl .track, .ctl .rail, .ctl .ticks { grid-column: 2; }
 .ctl .track { grid-row: 1; }
 .ctl .rail { grid-row: 2; }
 .ctl .ticks { grid-row: 3; }
@@ -120,14 +146,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0;
   background: transparent; cursor: pointer;
 }
-.rail input::-webkit-slider-runnable-track { height: 2px; background: var(--brass-line); }
+.rail input::-webkit-slider-runnable-track { height: 2px; background: var(--brass-line); transition: background-color 160ms var(--ease); }
 .rail input::-moz-range-track { height: 2px; background: var(--brass-line); }
+.rail:hover input::-webkit-slider-runnable-track { background: color-mix(in oklch, var(--brass) 55%, transparent); }
+.rail:hover input::-moz-range-track { background: color-mix(in oklch, var(--brass) 55%, transparent); }
 .rail input::-webkit-slider-thumb {
   -webkit-appearance: none; width: var(--th); height: var(--th); margin-top: calc(1px - var(--th) / 2);
   border-radius: 50%; background: var(--bone); border: 0; box-shadow: 0 0 0 4px var(--ground);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
 }
 .rail input::-moz-range-thumb { width: var(--th); height: var(--th); border-radius: 50%; background: var(--bone); border: 0; }
 .rail input:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.rail input:active::-webkit-slider-thumb { transform: scale(1.2); box-shadow: 0 0 0 4px var(--ground), 0 0 0 5px var(--bone-dim); }
+.rail input:active::-moz-range-thumb { box-shadow: 0 0 0 4px var(--ground), 0 0 0 5px var(--bone-dim); }
 .rail input:focus-visible { outline: none; }
 .rail input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--ground), 0 0 0 6px var(--brass); }
 .rail input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--ground), 0 0 0 6px var(--brass); }
@@ -151,7 +182,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ticks span.last { transform: translateX(-100%); left: 100%; }
 
 /* the dosing curve: concentration over time at this dose, drawn up to the thumb, above the time rail */
-.track { position: relative; height: clamp(44px, 5.6vh, 64px); }
+.track { position: relative; height: var(--track-h); }
 .track svg { display: block; width: calc(100% - 22px); margin-left: 11px; height: 100%; overflow: visible; }
 .track .area { fill: color-mix(in oklch, var(--bone) 9%, transparent); }
 .track .curve { fill: none; stroke: var(--bone-dim); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -165,51 +196,68 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- 3. the plate: cause (left) then effect (right) ---------- */
 .plate {
-  display: grid; grid-template-columns: minmax(320px, 0.5fr) minmax(0, 1fr); column-gap: var(--s4);
-  min-height: 0;
+  display: grid; grid-template-columns: subgrid; min-height: 0;
+  padding-top: var(--s3); border-top: 1px solid var(--brass-line);
 }
 
 /* the rose and its key, and the one sentence that says why */
 .binds { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; row-gap: var(--s2); min-height: 0; min-width: 0; }
-.rose-box { position: relative; min-height: 0; }
-.rose-svg { position: absolute; display: block; overflow: visible; }
+/* the rose fits its box: a square as large as the box's height and its width less the labels' side room (56 px a side) */
+.rose-box { position: relative; min-height: 0; container: rose / size; }
+.rose-svg, .rose-layer {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(100cqw - 112px, 100cqh); aspect-ratio: 1; height: auto;
+}
+.rose-svg { display: block; overflow: visible; }
 .rose-svg .ring { fill: none; stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rose-svg .ring.outer { stroke: color-mix(in oklch, var(--brass) 60%, transparent); }
 .rose-svg .spoke { stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rose-svg .petal { cursor: pointer; transition: fill var(--fade) var(--ease); }
 .rose-svg .petal.hollow { fill: none !important; stroke: var(--brass); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.rose-layer { position: absolute; pointer-events: none; }
+.rose-layer { pointer-events: none; }
 .rose-layer .lbl {
   position: absolute; pointer-events: auto; cursor: pointer; white-space: nowrap; line-height: 1;
   font-size: var(--t-body); color: var(--bone); padding: 12px 10px; margin: -6px -6px;
 }
-.rose-layer .lbl[hidden] { display: none; }
+.rose-layer .lbl { transition: opacity var(--fade) var(--ease), color var(--fade) var(--ease); }
+.rose-layer .lbl.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 240ms var(--ease), visibility 0s linear 240ms; }
 .rose-layer .lbl.a-start { transform: translate(0, -50%); }
 .rose-layer .lbl.a-end { transform: translate(-100%, -50%); }
 .rose-layer .lbl.a-middle { transform: translate(-50%, -50%); }
 .rose-layer .lbl.on { color: var(--brass); text-decoration: underline; text-underline-offset: 5px; }
-.rose-layer.small .tick.t7, .rose-layer.small .tick.t9 { display: none; }
+.rose-layer .lbl.held { color: var(--bone); text-decoration-color: var(--bone); text-decoration-thickness: 2px; }
+@container rose (max-height: 330px) { .rose-layer .tick.t7, .rose-layer .tick.t9 { display: none; } }
+@container rose (max-width: 442px) { .rose-layer .tick.t7, .rose-layer .tick.t9 { display: none; } }
 .rose-layer .tick {
   position: absolute; font-size: var(--t-small); line-height: 1; color: var(--bone-read); transform: translate(-50%, -50%);
   background: var(--ground); padding: 1px 3px; pointer-events: none;
 }
 
-.key { display: flex; flex-wrap: wrap; column-gap: var(--s3); row-gap: var(--s1); font-size: var(--t-small); line-height: 1.3; }
-.key .it { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; }
+.key {
+  display: grid; grid-template-columns: max-content max-content; column-gap: var(--s5); row-gap: var(--s1);
+  font-size: var(--t-small); line-height: 1.3;
+}
+.key-col { display: grid; row-gap: 6px; align-content: start; }
+.key .it { display: flex; align-items: center; gap: var(--s1); white-space: nowrap; }
 .key .sw { width: 14px; height: 14px; background: var(--c); flex: none; }
 .key svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--bone); stroke-width: 1.6px; }
 .key svg .kf { fill: var(--bone); stroke: none; }
-.key .len { flex-basis: 100%; color: var(--bone-read); }
+.key .len { grid-column: 1 / -1; color: var(--bone-read); margin-top: 2px; }
 
 .why {
-  min-height: calc(4 * 1.5em + var(--s2)); font-size: var(--t-body); line-height: 1.5; color: var(--bone-read);
+  /* four lines, fixed: a longer or shorter sentence never moves the rose above it (the height counts the 1 px rule, as the
+     box is border-box). checks/ux.json proves every sentence fits; should one not, it ends in an ellipsis, never a cut line */
+  height: calc(4 * 1.5em + var(--s2) + 1px); overflow: hidden; font-size: var(--t-body); line-height: 1.5; color: var(--bone-read);
   padding-top: var(--s2); border-top: 1px solid var(--brass-line); max-width: 52ch;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4;
 }
 .why b { color: var(--bone); font-weight: 500; }
 
 /* ---------- the figure, its leaders and its callouts ---------- */
 .stage { position: relative; min-height: 0; min-width: 0; margin: 0; }
 .figbox { position: absolute; }
+.figbox.enter { animation: fig-in 280ms var(--ease-out); }
+@keyframes fig-in { from { opacity: 0; } }
 .fig-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .fig-svg path, .fig-svg circle { vector-effect: non-scaling-stroke; }
 .fig-svg .contour { stroke-width: 1.5px; }
@@ -228,11 +276,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fig-svg [data-organ].hollow { --fig-organ-fill: transparent !important; --fig-organ-line: var(--brass-line) !important; }
 
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.leaders .ld { fill: none; stroke: var(--bone-read); stroke-width: 1px; opacity: 0; transition: opacity var(--fade) var(--ease); }
-.leaders .dot { fill: var(--bone); opacity: 0; transition: opacity var(--fade) var(--ease); }
-.leaders .on { opacity: 1; }
-.leaders .ld.quiet { stroke: var(--brass-line); }
-.leaders .ld.traced { stroke: var(--bone); stroke-width: 1.5px; }
+/* a leader draws out from its region (pathLength 1, dash offset 1 to 0) and retracts into it after its symptoms have folded
+   away. The pin is a ring round the region's node, the point the leader leaves from */
+.leaders .ld {
+  fill: none; stroke: var(--bone-read); stroke-width: 1px; stroke-linejoin: miter;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 360ms var(--ease) 180ms, stroke var(--fade) var(--ease), stroke-width var(--fade) var(--ease);
+}
+.leaders .ld.on { stroke-dashoffset: 0; transition: stroke-dashoffset var(--draw) var(--ease-out), stroke var(--fade) var(--ease), stroke-width var(--fade) var(--ease); }
+.leaders .pin {
+  fill: none; stroke: var(--bone-read); stroke-width: 1px; opacity: 0;
+  transform-box: fill-box; transform-origin: center; transform: scale(0.4);
+  transition: opacity 200ms var(--ease) 360ms, transform 200ms var(--ease) 360ms, stroke var(--fade) var(--ease);
+}
+.leaders .pin.on { opacity: 1; transform: scale(1); transition: opacity 240ms var(--ease-out), transform 420ms var(--ease-out), stroke var(--fade) var(--ease); }
+.leaders .ld.quiet, .leaders .pin.quiet { stroke: var(--brass-line); }
+.leaders .ld.traced, .leaders .pin.traced { stroke: var(--bone); stroke-width: 1.5px; }
 
 .callouts { position: absolute; inset: 0; pointer-events: none; }
 .co {
@@ -264,12 +323,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: grid-template-rows var(--fade) var(--ease), opacity var(--fade) var(--ease);
 }
 .sym.on { grid-template-rows: 1fr; opacity: 1; }
+/* a callout that has just appeared: its rows unfold once the leader has nearly reached them */
+.co.fresh .sym.on { transition-delay: 300ms, 360ms; }
+.co.fresh .sym.on > button { transition-delay: 300ms; }
 .sym > button {
-  overflow: hidden; min-height: 0; display: flex; align-items: center; gap: var(--s2);
+  overflow: hidden; min-height: 0; display: flex; align-items: center; gap: var(--s2); padding: 0;
+  /* the row's padding opens with its height, so nothing above or below it jumps */
+  transition: padding var(--fade) var(--ease);
   font-size: var(--t-sym); line-height: 1.3; color: var(--bone); white-space: nowrap;
 }
 .sym.on > button { padding: 10px 0; }
 .sym > button:hover .lb, .sym > button.held .lb { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
+.sym > button.held .lb { text-decoration-color: var(--bone); text-decoration-thickness: 2px; }
 .sym > button:focus-visible, .rose-layer .lbl:focus-visible, .seg-btn:focus-visible, .toggle:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 .sym .mk { width: 22px; height: 22px; flex: none; }
 .sym .mk svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -279,18 +344,32 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .credit { position: absolute; right: 0; bottom: 0; font-size: var(--t-small); color: var(--bone-read); line-height: 1.3; text-align: right; }
 
+/* ---------- reduced motion: things still change, but nothing travels ---------- */
+/* leaders, pins and rows appear and go with a short cross-fade instead of drawing, scaling and unfolding */
+@media (prefers-reduced-motion: reduce) {
+  .leaders .ld, .leaders .ld.on { stroke-dashoffset: 0; opacity: 0; transition: opacity 160ms linear, stroke var(--fade) var(--ease); }
+  .leaders .ld.on { opacity: 1; }
+  .leaders .pin, .leaders .pin.on { transform: none; transition: opacity 160ms linear, stroke var(--fade) var(--ease); }
+  .sym, .sym > button { transition: opacity 160ms linear; }
+  .co.fresh .sym.on { transition-delay: 0s; }
+  .rail input:hover::-webkit-slider-thumb { transform: none; }
+}
+
 /* ---------- stacked: tablets and phones, and short screens ---------- */
 @media (max-width: 1099px), (max-height: 699px) {
-  .bench { row-gap: var(--s4); }
+  .bench { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); }
+  .top, .inputs, .plate { grid-row: auto; }
+  .bench::after { display: none; }
   .inputs { display: block; }
-  .ctl { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ctl { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .ctl .ro, .ctl .track, .ctl .rail, .ctl .ticks { grid-column: 1 !important; grid-row: auto; }
   .ctl .ro { margin: 0 0 var(--s1); }
   .ctl-time { margin-top: var(--s4); }
   .ctl-time .ro { margin-left: 0; }
-  .plate { grid-template-columns: 1fr; row-gap: var(--s5); }
+  .plate { display: grid; grid-template-columns: 1fr; row-gap: var(--s5); }
   .binds { grid-template-rows: auto auto auto; }
   .rose-box { height: min(92vw, 460px); }
+  .why { height: auto; min-height: calc(4 * 1.5em + var(--s2) + 1px); display: block; -webkit-line-clamp: none; line-clamp: none; }
   .stage { display: flex; flex-direction: column; gap: var(--s3); }
   .figbox, .leaders { position: relative; }
   .leaders { display: none; }

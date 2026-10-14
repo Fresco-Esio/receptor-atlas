@@ -8,14 +8,16 @@
    or time changes; positions are found once per screen size (on load and after a resize settles). The figure is rasterised
    into an occupancy grid (its silhouette and solid bodies) and the circuit routes into a second grid. Each box goes in the
    free cell that gives it the cheapest leader:
-     cost   length, plus 1.5 x any sideways offset, plus 300 per circuit route crossed, plus 400 for passing within 16 px of
-            another region's node; a leader may never cross another leader or run through another box
+     cost   length (a 45 degree run at 1.25 x, a run over the drawing 0.75 more), 10 per turn, 300 per circuit route crossed, 400 for passing within 16 px of
+            another region's node; a leader may never cross another leader or run through a box
      sides  SIDES names the side of each region its box may sit on, in order of preference (prefrontal to the front,
             striatum and hypothalamus up, accumbens and amygdala down; body organs to the right)
-     bends  ELBOW names the regions whose leader rises from the region and turns across to its box (the hypothalamus)
+     shape  every leader runs only at 0, 45 and 90 degrees: it leaves its region straight and turns once (at 45 or 90
+            degrees), landing on a short horizontal shoulder level with the symptom row nearest the region (octi, ortho;
+            plate convention). EXIT fixes a region's leaving direction (the hypothalamus leaves upward)
    Placement is greedy, so five orders are tried and the cheapest kept. The figure is drawn as large as the free space
    allows: every scale from full size down to 50% is tried, a smaller figure costing 2.5 px of leader per px of width given
-   up. Three passes: strict sides with bends; any side (own sides preferred) with bends; anything. Every desktop size
+   up. Two passes: strict sides, then any side (own sides preferred). Every desktop size
    from 1280 x 720 to 2560 x 1440 is laid out by the first pass. */
 (function () {
   'use strict';
@@ -115,23 +117,15 @@
       wireTrace(b, { target: t.id });
     });
   }
-  function sizeRose() {
-    var box = $('#rosebox'), w = box.clientWidth, h = box.clientHeight;
-    /* the labels reach past the ring by about a label's width: keep 64 px of side room */
-    var s = Math.max(200, Math.min(w - 112, h));
-    var x = (w - s) / 2, y = Math.max(0, (h - s) / 2);
-    $('#roselayer').classList.toggle('small', s < 330);
-    [$('#rose'), $('#roselayer')].forEach(function (n) {
-      n.style.left = x + 'px'; n.style.top = y + 'px'; n.style.width = s + 'px'; n.style.height = s + 'px';
-    });
-  }
+  /* the rose's size is CSS's (v5.css .rose-box is a size container): it always fits its box, whatever the box does */
   function paintRose(e) {
     TARGETS.forEach(function (t, i) {
       var p = petals[t.id];
       if (!p) return;
       var s = SLOTS[i];
       p.setAttribute('d', e[i] > M.K.paintFloor ? wedge(s.center - s.half * 0.86, s.center + s.half * 0.86, R0 + M.petalFraction(DRUG, t.id, e[i]) * (RMAX - R0)) : '');
-      labels[t.id].hidden = !(e[i] > 0) && !(tween && tween.to[i] > 0);
+      /* a label fades with its petal (v5.css .lbl.gone), never pops */
+      labels[t.id].classList.toggle('gone', !(e[i] > 0) && !(tween && tween.to[i] > 0));
     });
   }
   function roseTo(target) {
@@ -149,23 +143,42 @@
 
   /* the key: the action colours this drug uses, the two shapes, and what a petal's length means */
   var CIRCLE = 'M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z', DIAMOND = 'M0 -8 L8 0 L0 8 L-8 0 Z';
+  /* a mark fills from the bottom by area, not by height, so an effect 30% built shows 30% of the shape inked (a circle or a
+     diamond holds little area near its bottom point). Returns the fill's top and height in the mark's own units */
+  function fillOf(adv, b) {
+    var hh = adv ? 8 : 7, h;
+    b = Math.max(0, Math.min(1, b));
+    if (adv) h = b <= 0.5 ? Math.sqrt(b / 2) : 1 - Math.sqrt((1 - b) / 2);
+    else {
+      var lo = 0, hi = 1;
+      for (var i = 0; i < 24; i++) {
+        var mid = (lo + hi) / 2, th = 2 * Math.acos(1 - 2 * mid);
+        if ((th - Math.sin(th)) / (2 * Math.PI) < b) lo = mid; else hi = mid;
+      }
+      h = (lo + hi) / 2;
+    }
+    return [hh - 2 * hh * h, 2 * hh * h];
+  }
   function buildKey() {
     var k = $('#key'); clear(k);
+    /* two columns that share their top line: what each colour does, and what each mark means */
+    var acts = el('div', 'key-col', k), marks = el('div', 'key-col', k);
     M.roseKeyItems(DRUG).forEach(function (it) {
-      var s = el('span', 'it', k);
+      var s = el('span', 'it', acts);
       el('i', 'sw', s).style.setProperty('--c', ACT[it.key]);
       el('span', '', s, cap(it.verb));
     });
     /* the shapes are drawn as they look when the effect is fully there; the third shows one still building */
     [[CIRCLE, 'relieves', 1], [DIAMOND, 'can cause', 1], [CIRCLE, 'building', 0.45]].forEach(function (pr, i) {
-      var s = el('span', 'it', k), v = svgEl('svg', { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, s);
+      var s = el('span', 'it', marks), v = svgEl('svg', { viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, s);
       var cp = svgEl('clipPath', { id: 'kc' + i }, svgEl('defs', {}, v));
       svgEl('path', { d: pr[0] }, cp);
-      svgEl('rect', { class: 'kf', x: -10, y: f1(10 - 20 * pr[2]), width: 20, height: f1(20 * pr[2]), 'clip-path': 'url(#kc' + i + ')' }, v);
+      var kf = fillOf(pr[0] === DIAMOND, pr[2]);
+      svgEl('rect', { class: 'kf', x: -10, y: f1(kf[0]), width: 20, height: f1(kf[1]), 'clip-path': 'url(#kc' + i + ')' }, v);
       svgEl('path', { d: pr[0] }, v);
       el('span', '', s, cap(pr[1]));
     });
-    el('span', 'len', k, 'Rings are binding strength (pKi): a longer petal binds more tightly.');
+    el('p', 'len', k, 'A longer petal binds more tightly (rings: pKi).');
   }
 
   /* =================================================================== the inputs */
@@ -197,9 +210,50 @@
     curve = svgEl('path', { class: 'curve' }, svg);
     var pk = $('#pk'); clear(pk);
     M.pkMarkers(DRUG).forEach(function (m) { el('span', '', pk, cap(m.text)).style.setProperty('--x', String(m.x)); });
-    $('#dose').addEventListener('input', function (e) { S.dose = +e.target.value; render(); });
-    $('#time').addEventListener('input', function (e) { S.t = M.hoursOfSlider(+e.target.value); render(); });
+    $('#dose').addEventListener('input', function (e) { S.dose = +e.target.value; changed(); });
+    $('#time').addEventListener('input', function (e) { S.t = M.hoursOfSlider(+e.target.value); changed(); });
+    /* keys move by steps a person would choose. The time rail has 1000 steps along its log axis, so an arrow moves to the
+       next clean time (1, 2, 3, 4, 6, 8, 12, 18 hours, then whole days, then whole weeks) and Page Up and Page Down to the
+       next labelled tick; on the dose rail Page Up and Page Down move 100 mg. Home and End keep their native meaning */
+    $('#time').addEventListener('keydown', function (e) {
+      var dir = { ArrowRight: 1, ArrowUp: 1, PageUp: 2, ArrowLeft: -1, ArrowDown: -1, PageDown: -2 }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      var list = Math.abs(dir) > 1 ? T_TICKS : T_STOPS, t = S.t;
+      var next = dir > 0 ? list.filter(function (h) { return h > t * 1.001; })[0] : list.filter(function (h) { return h < t * 0.999; }).pop();
+      if (next == null) return;
+      S.t = next; e.target.value = String(M.sliderOf(next)); changed();
+    });
+    $('#dose').addEventListener('keydown', function (e) {
+      if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+      e.preventDefault();
+      S.dose = Math.max(0, Math.min(DOSE_MAX, S.dose + (e.key === 'PageUp' ? 100 : -100)));
+      e.target.value = String(S.dose); changed();
+    });
   }
+  var T_STOPS = [1, 2, 3, 4, 6, 8, 12, 18, 24, 48, 72, 96, 120, 144, 168, 336, 504, 672, 840, 1008, 1176, 1344];
+  var T_TICKS = [1, 24, 168, 1344];
+  /* a change from either rail: draw it now, and once the hand stops (700 ms) say what came and went, for a screen reader
+     (the rail itself already speaks its new value) */
+  var sayBase = null, sayT = 0;
+  function changed() {
+    if (!sayBase) sayBase = (lastOn || []).slice();
+    render();
+    clearTimeout(sayT);
+    sayT = setTimeout(sayChange, 700);
+  }
+  function sayChange() {
+    var base = sayBase || [], now = lastOn || [];
+    sayBase = null;
+    var lab = function (id) { return symEls[id] ? symEls[id].label.toLowerCase() : null; };
+    var came = now.filter(function (id) { return base.indexOf(id) < 0; }).map(lab).filter(Boolean);
+    var went = base.filter(function (id) { return now.indexOf(id) < 0; }).map(lab).filter(Boolean);
+    var parts = [];
+    if (came.length) parts.push('Now showing ' + names3(came) + '.');
+    if (went.length) parts.push('Gone: ' + names3(went) + '.');
+    if (parts.length) say(parts.join(' '));
+  }
+  function say(text) { $('#say').textContent = text; }
   function renderInputs(snap) {
     $('#dose-n').textContent = String(snap.dose);
     $('#dose').setAttribute('aria-valuetext', snap.dose === 0 ? 'None' : snap.doseValueText + (snap.dose === DOSE_START ? ', the lowest starting dose' : ''));
@@ -271,7 +325,7 @@
 
   /* one callout per region: its name (shown on request, or while traced), then its symptoms */
   function buildCallouts() {
-    var host = $('#callouts'); clear(host);
+    var host = $('#callouts'); clear(host); clear($('#leaders'));
     $$('.fig-num', $('#figbox')).forEach(function (n) { n.remove(); });
     cos = {}; symEls = {};
     groups.forEach(function (g, gi) {
@@ -295,11 +349,14 @@
         svgEl('path', { class: 'o', d: shape }, v);
         el('span', 'lb', b, s.label);
         wireTrace(b, { symptom: s.id });
-        symEls[s.id] = { row: row, btn: b };
+        symEls[s.id] = { row: row, btn: b, adv: !!s.adv, label: s.label };
       });
       var num = el('span', 'fig-num', $('#figbox'), String(gi + 1));
       num.dataset.g = g.id;
-      cos[g.id] = { el: co, name: name, num: num, items: g.items };
+      /* the leader and its pin live as long as the callout: layout() moves them, so a resize never replays the entrance */
+      var line = svgEl('polyline', { class: 'ld', pathLength: '1' }, $('#leaders'));
+      var pin = svgEl('circle', { class: 'pin', r: PIN_R }, $('#leaders'));
+      cos[g.id] = { el: co, name: name, num: num, items: g.items, line: line, pin: pin };
     });
   }
 
@@ -318,9 +375,31 @@
     mind: { pfc: ['right', 'bottom'], str: ['bottom', 'right'], hyp: ['bottom', 'left'], nac: ['top', 'right'], amy: ['top'] },
     body: { head: ['left'], heart: ['left'], gut: ['left'], metab: ['left'] }
   };
-  /* the regions whose leader bends (always): it rises from the region and turns across to its callout. The hypothalamus sits under the
-     striatum's leader, so a straight leader to a box above it is rarely free; a bent one keeps it off the circuits */
-  var ELBOW = { mind: ['hyp'] };
+  /* a leader is drawn the way an anatomical plate draws one: it leaves its region on the vertical or the horizontal, turns
+     once at 45 degrees, and lands on a short horizontal shoulder level with the symptom nearest the region. Only 0, 45 and
+     90 degree runs, so every leader on the plate shares one set of angles. */
+  var SHOULDER = 18, LAND_GAP = 6, PIN_R = 7;
+  /* regions whose leader must leave in one direction. The hypothalamus leaves upward, then runs across to its callout
+     (the owner's bent leader, 2026-10-13): a leader straight across from it would cross the back of the hemisphere */
+  var EXIT = { mind: { hyp: 'up' } }, RISE = 40;   /* the first run is at least RISE px, so the turn reads as a bend, not a kink */
+  /* from a to s turning once at a right angle: vertical first, then horizontal */
+  function ortho(a, s) {
+    return Math.abs(s[1] - a[1]) < 0.5 || Math.abs(s[0] - a[0]) < 0.5 ? [a, s] : [a, [a[0], s[1]], s];
+  }
+  function leavesAs(pts, dir) {
+    var p = pts[0], q = pts[1], dx = q[0] - p[0], dy = q[1] - p[1];
+    return dir === 'up' ? Math.abs(dx) < 0.5 && dy < -RISE : dir === 'down' ? Math.abs(dx) < 0.5 && dy > RISE : true;
+  }
+  /* from a to s in at most two runs: straight first (vertical or horizontal), then 45 degrees; or the other way round */
+  function octi(a, s, diagFirst) {
+    var dx = s[0] - a[0], dy = s[1] - a[1], ax = Math.abs(dx), ay = Math.abs(dy), sx = Math.sign(dx), sy = Math.sign(dy), m = Math.min(ax, ay);
+    var mid = diagFirst ? [a[0] + sx * m, a[1] + sy * m]
+      : ay >= ax ? [a[0], a[1] + sy * (ay - ax)] : [a[0] + sx * (ax - ay), a[1]];
+    var pts = [a];
+    if (Math.hypot(mid[0] - a[0], mid[1] - a[1]) > 0.5 && Math.hypot(s[0] - mid[0], s[1] - mid[1]) > 0.5) pts.push(mid);
+    pts.push(s);
+    return pts;
+  }
   function rasterise(W, H, fx, fy, k, pad) {
     var cw = Math.ceil(W / CELL), ch = Math.ceil(H / CELL);
     var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
@@ -401,33 +480,47 @@
       var c = cos[id].el;
       c.classList.add('measure');
       c.style.left = '0px'; c.style.top = '0px'; c.style.width = ''; c.style.height = '';
-      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight) };
+      var row = c.querySelector('.sym');
+      out[id] = { w: Math.ceil(c.offsetWidth) + 2, h: Math.ceil(c.offsetHeight), row: row ? row.offsetHeight : 44 };
       c.classList.remove('measure');
     });
     return out;
   }
-  /* the cost of a leader path (a list of points), or null when it may not be drawn: it may not cross another leader or run
-     through another box, and it pays for its length, for each circuit route it crosses and for passing another region's node */
-  function scorePath(pts, id, r, anchors, rects, leaders, rg) {
-    var cost = 0, j, i;
+  /* the cost of a leader path (a list of points), or null when it may not be drawn. It pays for its length, for each circuit
+     route it crosses, for its runs over the drawing and for passing another region's node; it reaches its own box only by
+     the shoulder. None of this depends on the other boxes, so a solve works it out once for all its placement orders */
+  function scorePath(pts, id, r, anchors, rg, o) {
+    var cost = 0, i;
     for (i = 1; i < pts.length; i++) {
       var p = pts[i - 1], q = pts[i], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      cost += len + 300 * crossings(rg, p, q);
-      for (j = 0; j < rects.length; j++) if (segHitsRect(p, q, rects[j], 8)) return null;
-      for (j = 0; j < leaders.length; j++) for (var m = 1; m < leaders[j].length; m++) if (segX(p, q, leaders[j][m - 1], leaders[j][m])) return null;
+      /* a 45 degree run costs a little more than a straight one, and each turn costs 10 px */
+      var diag = Math.abs(q[0] - p[0]) > 0.5 && Math.abs(q[1] - p[1]) > 0.5;
+      cost += len * (diag ? 1.25 : 1) + (i > 1 ? 10 : 0) + 300 * crossings(rg, p, q);
+      /* a run over the drawing costs 0.75 again: the leader leaves the figure by the shortest way it can */
+      for (var t = 4; t < len; t += 8) if (busy(o, p[0] + (q[0] - p[0]) * t / len - 1, p[1] + (q[1] - p[1]) * t / len - 1, 2, 2)) cost += 6;
+      if (i < pts.length - 1 && segHitsRect(p, q, r, 4)) return null;
       for (var g in anchors) {
         if (g === id) continue;
-        var c = anchors[g], t = len ? Math.max(0, Math.min(1, ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / (len * len))) : 0;
-        if (Math.hypot(p[0] + t * (q[0] - p[0]) - c[0], p[1] + t * (q[1] - p[1]) - c[1]) < 16) cost += 400;
+        var c = anchors[g], u = len ? Math.max(0, Math.min(1, ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / (len * len))) : 0;
+        if (Math.hypot(p[0] + u * (q[0] - p[0]) - c[0], p[1] + u * (q[1] - p[1]) - c[1]) < 16) cost += 400;
       }
     }
-    if (cost - 0 < 20) return null;
-    /* an earlier leader may not run through this box */
-    for (j = 0; j < leaders.length; j++) for (m = 1; m < leaders[j].length; m++) if (segHitsRect(leaders[j][m - 1], leaders[j][m], r, 8)) return null;
-    return cost;
+    return cost < 20 ? null : cost;
+  }
+  /* whether a leader and its box are clear of the boxes and leaders already placed: a leader may not cross another leader
+     or run through a box, and an earlier leader may not run through this box */
+  function clearOf(pts, r, rects, leaders) {
+    var i, j, m;
+    for (i = 1; i < pts.length; i++) {
+      for (j = 0; j < rects.length; j++) if (segHitsRect(pts[i - 1], pts[i], rects[j], 8)) return false;
+      for (j = 0; j < leaders.length; j++) for (m = 1; m < leaders[j].length; m++) if (segX(pts[i - 1], pts[i], leaders[j][m - 1], leaders[j][m])) return false;
+    }
+    for (j = 0; j < leaders.length; j++) for (m = 1; m < leaders[j].length; m++) if (segHitsRect(leaders[j][m - 1], leaders[j][m], r, 8)) return false;
+    return true;
   }
   /* greedy placement depends on who chooses first, so several orders are tried and the cheapest kept */
-  function solve(W, H, box, k, fx, fy, strict, bend) {
+  /* cap: a layout costing this much or more cannot win, so a search that reaches it stops (branch and bound) */
+  function solve(W, H, box, k, fx, fy, strict, cap) {
     var o = rasterise(W, H, fx, fy, k, 10), rg = routeGrid(W, H, fx, fy, k), anchors = {}, ids = groups.map(function (g) { return g.id; });
     groups.forEach(function (g) { anchors[g.id] = anchorPx(g.id, fx, fy, k); });
     var area = function (id) { return box[id].w * box[id].h; };
@@ -438,48 +531,70 @@
       ids.slice().sort(function (a, b) { return anchors[a][1] - anchors[b][1]; }),
       ids.slice().sort(function (a, b) { return area(a) - area(b); })
     ];
-    var best = null;
+    var best = null, memo = {};
     orders.forEach(function (ord) {
-      var r = place1(W, H, box, k, fx, fy, strict, bend, o, rg, anchors, ord);
+      var r = place1(W, H, box, k, fx, fy, strict, o, rg, anchors, ord, best ? Math.min(cap, best.total) : cap, memo);
       if (r && (!best || r.total < best.total)) best = r;
     });
     return best;
   }
-  function place1(W, H, box, k, fx, fy, strict, bend, o, rg, anchors, order) {
-    var res = {}, leaders = [], rects = [], total = 0, sides = SIDES[S.view] || {};
-    var elbow = {}; (ELBOW[S.view] || []).forEach(function (id) { elbow[id] = true; });
+  function place1(W, H, box, k, fx, fy, strict, o, rg, anchors, order, cap, memo) {
+    var res = {}, leaders = [], rects = [], total = 0, sides = SIDES[S.view] || {}, exit = EXIT[S.view] || {};
     var creditH = 28, STEP = 8;
+    /* every leader runs over the drawing at least as far as its region is from open ground: part of the lower bound */
+    var deep = {};
+    order.forEach(function (id) {
+      var a = anchors[id], d = 0;
+      while (d < 400 && !(busy(o, a[0] - d - 1, a[1] - 1, 2, 2) === 0 || busy(o, a[0] + d - 1, a[1] - 1, 2, 2) === 0 ||
+        busy(o, a[0] - 1, a[1] - d - 1, 2, 2) === 0 || busy(o, a[0] - 1, a[1] + d - 1, 2, 2) === 0 ||
+        busy(o, a[0] - d * 0.7 - 1, a[1] - d * 0.7 - 1, 2, 2) === 0 || busy(o, a[0] + d * 0.7 - 1, a[1] - d * 0.7 - 1, 2, 2) === 0 ||
+        busy(o, a[0] - d * 0.7 - 1, a[1] + d * 0.7 - 1, 2, 2) === 0 || busy(o, a[0] + d * 0.7 - 1, a[1] + d * 0.7 - 1, 2, 2) === 0)) d += 4;
+      deep[id] = 6 * Math.max(0, Math.floor(d / 8) - 4);
+    });
     for (var n = 0; n < order.length; n++) {
-      var id = order[n], b = box[id], a = anchors[id], best = null;
+      var id = order[n], b = box[id], a = anchors[id], best = null, cands = [];
+      /* every free cell, with a lower bound on its leader's cost (the shortest 0/45/90 path); they are tried cheapest bound
+         first, and the search stops at the first bound that cannot beat the best leader found */
       for (var y = 0; y + b.h <= H - creditH; y += STEP) {
         for (var x = 0; x + b.w <= W; x += STEP) {
           if (busy(o, x, y, b.w, b.h)) continue;
           var r = { x: x, y: y, w: b.w, h: b.h }, bad = false;
           for (var j = 0; j < rects.length && !bad; j++) if (rectsHit(r, rects[j], 24)) bad = true;
           if (bad) continue;
-          /* each box can be reached by a straight leader, and (for the regions in ELBOW) by a bent one that rises from the
-             region and turns across to the box's side */
-          var paths = [];
           var at = attach(r, a);
-          /* strict: only the region's own sides; otherwise another side is allowed but costs 240 px */
+          /* strict: only the region's own sides (a second choice costs 100 px); otherwise another side costs 240 px */
           var rank = sides[id] ? sides[id].indexOf(at.side) : 0;
-          if (!(elbow[id] && bend) && (rank >= 0 || !strict)) {
-            /* a straight leader that runs up, down or across reads fastest: an offset costs more than length */
-            var off = at.side === 'top' || at.side === 'bottom' ? Math.abs(at.x - a[0]) : Math.abs(at.y - a[1]);
-            paths.push({ pts: [a, [at.x, at.y]], at: at, extra: 1.5 * off + (rank >= 0 ? 60 * rank : 240) + (at.side === 'left' || at.side === 'right' ? 24 : 0) });
-          }
-          if (elbow[id]) {
-            /* the turn is as low on the box's side as it can be while still rising at least 32 px from the region */
-            var ey = Math.min(r.y + r.h - 20, a[1] - 32), right = r.x > a[0], ex = right ? r.x : r.x + r.w;
-            if (ey >= r.y + 16 && (right ? r.x - a[0] : a[0] - r.x - r.w) > 24)
-              paths.push({ pts: [a, [a[0], ey], [ex, ey]], at: { x: ex, y: ey, side: right ? 'left' : 'right', elbow: true }, extra: 40 });
-          }
-          paths.forEach(function (P) {
-            var c = scorePath(P.pts, id, r, anchors, rects, leaders, rg);
-            if (c == null) return;
-            c += P.extra;
-            if (!best || c < best.cost) best = { r: r, at: P.at, pts: P.pts, cost: c };
+          if (rank < 0 && strict) continue;
+          var extra = rank >= 0 ? 100 * rank : 240;
+          /* the leader lands on the symptom row nearest the region (the box's bottom row if the region is below its middle,
+             else its top row), from the box's side nearer the region */
+          var end = a[1] > r.y + r.h / 2, rowY = end ? r.y + r.h - b.row / 2 : r.y + b.row / 2;
+          var fromRight = a[0] > r.x + r.w / 2, ex = fromRight ? r.x + r.w + LAND_GAP : r.x - LAND_GAP;
+          var Sh = [ex + (fromRight ? SHOULDER : -SHOULDER), rowY];
+          var ddx = Math.abs(Sh[0] - a[0]), ddy = Math.abs(Sh[1] - a[1]);
+          var lb = Math.max(ddx, ddy) + 0.6 * Math.min(ddx, ddy) + SHOULDER + extra + deep[id];
+          if (total + lb >= cap) continue;
+          cands.push({ r: r, at: { side: at.side, end: end, fromRight: fromRight }, E: [ex, rowY], Sh: Sh, extra: extra, lb: lb });
+        }
+      }
+      cands.sort(function (p, q) { return p.lb - q.lb; });
+      var seen = memo[id] || (memo[id] = {});
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cd = cands[ci], key = cd.r.x * 8192 + cd.r.y;
+        if (best && cd.lb >= best.cost) break;
+        /* the three shapes and their costs, worked out once per solve */
+        var opts = seen[key];
+        if (!opts) {
+          opts = seen[key] = [];
+          [octi(a, cd.Sh, false), octi(a, cd.Sh, true), ortho(a, cd.Sh)].forEach(function (route) {
+            if (exit[id] && !leavesAs(route, exit[id])) return;
+            var pts = route.concat([cd.E]), c = scorePath(pts, id, cd.r, anchors, rg, o);
+            if (c != null) opts.push({ pts: pts, c: c + cd.extra });
           });
+        }
+        for (var oi = 0; oi < opts.length; oi++) {
+          var op = opts[oi];
+          if (total + op.c < cap && (!best || op.c < best.cost) && clearOf(op.pts, cd.r, rects, leaders)) best = { r: cd.r, at: cd.at, pts: op.pts, cost: op.c };
         }
       }
       if (!best) return null;
@@ -503,56 +618,66 @@
         c.num.style.top = ((a[1] - VB[1]) * k - (S.view === 'mind' ? 16 : 0)) + 'px';
       });
       placed = {};
-      clear($('#leaders'));
+      render();
       return;
     }
     fb.style.margin = '';
     var W = stage.clientWidth, H = stage.clientHeight, box = measure();
     var kMax = Math.min(W / VB[2], (H - 28) / VB[3]), sol = null;
-    /* every scale from full size down to 60% is tried; a smaller figure costs 2.5 px of leader for each px of width it gives up */
+    /* every scale from full size down to 50% is tried; a smaller figure costs 2.5 px of leader for each px of width it gives up */
     var bestScore = Infinity;
-    /* first with every box on its region's own side; then any side, the bent leaders still bent; then anything */
-    for (var pass = 0; pass < 3 && !sol; pass++)
+    /* first with every box on its region's own side, then with any side (its own preferred) */
+    for (var pass = 0; pass < 2 && !sol; pass++)
     for (var f = 1; f >= 0.5; f -= 0.04) {
       var k = kMax * f, wf2 = VB[2] * k, hf = VB[3] * k;
       /* the figure sits centred across the stage, at the middle, top or bottom */
       var tries = [[(W - wf2) / 2, (H - 28 - hf) / 2], [(W - wf2) / 2, 0], [(W - wf2) / 2, H - 28 - hf]];
       var bestT = null;
-      tries.forEach(function (t) { var s = solve(W, H, box, k, t[0], t[1], pass === 0, pass < 2); if (s && (!bestT || s.total < bestT.total)) bestT = s; });
+      /* the smaller figure's penalty alone already loses: no smaller scale can win either */
+      var penalty = 2.5 * (kMax - k) * VB[2];
+      if (penalty >= bestScore) break;
+      tries.forEach(function (t) {
+        var s = solve(W, H, box, k, t[0], t[1], pass === 0, Math.min(bestScore - penalty, bestT ? bestT.total : Infinity));
+        if (s && (!bestT || s.total < bestT.total)) bestT = s;
+      });
       if (bestT) {
-        var score = bestT.total + 2.5 * (kMax - k) * VB[2];
+        var score = bestT.total + penalty;
         if (score < bestScore) { bestScore = score; sol = bestT; sol.pass = pass; }
       }
     }
-    if (!sol) { clear($('#leaders')); placed = {}; return; }
+    if (!sol) { placed = {}; render(); return; }
     var k2 = sol.k;
-    $('#stage').dataset.pass = String(sol.pass);   /* which pass found the layout: 0 strict, 1 bent leaders kept, 2 anything (for checks) */
+    $('#stage').dataset.pass = String(sol.pass);   /* which pass found the layout: 0 strict, 1 any side (for checks) */
     fb.style.left = sol.fx + 'px'; fb.style.top = sol.fy + 'px';
     fb.style.width = (VB[2] * k2) + 'px'; fb.style.height = (VB[3] * k2) + 'px';
-    var lsvg = $('#leaders'); clear(lsvg);
     placed = {};
     Object.keys(sol.res).forEach(function (id) {
       var r = sol.res[id].r, at = sol.res[id].at, a = sol.anchors[id], c = cos[id].el;
       c.style.left = r.x + 'px'; c.style.top = r.y + 'px'; c.style.width = r.w + 'px'; c.style.height = r.h + 'px';
-      /* the symptoms sit on the side the leader arrives from; the name sits on the far side */
-      var fromBelow = at.side === 'bottom' || at.elbow || ((at.side === 'left' || at.side === 'right') && a[1] > r.y + r.h / 2);
-      c.classList.toggle('below', fromBelow);
-      c.classList.toggle('rt', at.side === 'right');
-      /* the leader stops 8 px short of the box */
-      var pts = sol.res[id].pts.map(function (p) { return p.slice(); }), n = pts.length, u = pts[n - 2], v = pts[n - 1];
-      var dl = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1;
-      pts[n - 1] = [v[0] - (v[0] - u[0]) / dl * 8, v[1] - (v[1] - u[1]) / dl * 8];
-      var line = svgEl('polyline', { class: 'ld', points: pts.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' ') }, lsvg);
-      var dot = svgEl('circle', { class: 'dot', cx: f1(a[0]), cy: f1(a[1]), r: 3 }, lsvg);
+      /* the symptoms sit at the end the leader lands on; the name sits at the far end. A leader landing from the right
+         meets right-set rows, marks on the right, the way a plate sets the labels on the figure's left */
+      c.classList.toggle('below', at.end);
+      c.classList.toggle('rt', at.fromRight);
+      /* the leader starts on the pin's ring, not at its centre */
+      var pts = sol.res[id].pts.map(function (p) { return p.slice(); }), p0 = pts[0], p1 = pts[1];
+      var d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+      pts[0] = [p0[0] + (p1[0] - p0[0]) / d0 * PIN_R, p0[1] + (p1[1] - p0[1]) / d0 * PIN_R];
+      var line = cos[id].line, dot = cos[id].pin;
+      line.setAttribute('points', pts.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' '));
+      dot.setAttribute('cx', f1(a[0])); dot.setAttribute('cy', f1(a[1]));
       placed[id] = { line: line, dot: dot, at: at, a: a, r: r };
     });
+    /* commit the hidden state of any leader not yet shown, then ask for the resting one in the same task: the entrance runs
+       even in a tab that is not painting frames */
+    void $('#leaders').getBoundingClientRect();
     render();
   }
 
   /* =================================================================== render */
   function visible(s) { return s.phase === 'arriving' || s.phase === 'present'; }
+  /* the pointer or focus previews a trace even while another is held; moving away returns to the held one */
   function traceSets(snap) {
-    var ref = held || hover;
+    var ref = hover || held;
     if (!ref) return null;
     if (ref.symptom) {
       var s = snap.symptoms.filter(function (x) { return x.id === ref.symptom; })[0];
@@ -565,6 +690,8 @@
   }
 
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  /* a list of names in a sentence that has to fit four lines: three names, then how many more */
+  function names3(a) { return a.length <= 3 ? list(a) : a.slice(0, 3).join(', ') + ' and ' + (a.length - 3) + ' more'; }
   /* what just left the figure, and why: the last change is said until the next one (Nielsen: visibility of status) */
   var lastOn = null, gone = '';
   function noteChanges(snap) {
@@ -576,9 +703,9 @@
       if (left.length) {
         var dose = left.filter(function (s) { return s.phase === 'off'; }), time = left.filter(function (s) { return s.phase !== 'off'; });
         var parts = [];
-        if (dose.length && S.dose === 0) parts.push('<b>' + list(dose.map(function (s) { return s.label; })) + '</b>: no dose, so nothing is bound.');
-        else if (dose.length) parts.push('<b>' + list(dose.map(function (s) { return s.label; })) + '</b>: ' + S.dose + ' mg does not reach ' + list([].concat.apply([], dose.map(function (s) { return s.via; })).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(M.labelOf)) + '.');
-        if (time.length) parts.push('<b>' + list(time.map(function (s) { return s.label; })) + '</b>: not yet, usually from ' + list(time.map(function (s) { return M.fmtSpan(s.on[0]); })) + '.');
+        if (dose.length && S.dose === 0) parts.push('<b>' + names3(dose.map(function (s) { return s.label; })) + '</b>: no dose, so nothing is bound.');
+        else if (dose.length) parts.push('<b>' + names3(dose.map(function (s) { return s.label; })) + '</b>: ' + S.dose + ' mg does not reach ' + list([].concat.apply([], dose.map(function (s) { return s.via; })).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(M.labelOf)) + '.');
+        if (time.length) parts.push('<b>' + names3(time.map(function (s) { return s.label; })) + '</b>: not yet, usually from ' + names3(time.map(function (s) { return M.fmtSpan(s.on[0]); })) + '.');
         gone = 'Gone. ' + parts.join(' ');
       } else if (now.length > lastOn.length) gone = '';
     }
@@ -600,10 +727,11 @@
       e.btn.setAttribute('aria-hidden', on ? 'false' : 'true');
       e.btn.style.setProperty('--c', ACT[s.colourKey]);
       e.btn.classList.toggle('held', !!held && held.symptom === id);
+      e.btn.setAttribute('aria-pressed', String(!!held && held.symptom === id));
       e.btn.setAttribute('aria-label', M.plain(s.sentence));
       /* an effect that has just begun shows a sliver of fill, so it never reads as an empty outline */
-      var f = on ? Math.max(0.3, Math.min(1, s.built)) : 0, r = e.btn.querySelector('.f');
-      r.setAttribute('y', f1(11 - 22 * f)); r.setAttribute('height', f1(22 * f));
+      var f = on ? Math.max(0.3, Math.min(1, s.built)) : 0, r = e.btn.querySelector('.f'), fy = fillOf(e.adv, f);
+      r.setAttribute('y', f1(fy[0])); r.setAttribute('height', f1(fy[1]));
     });
 
     /* regions: a callout shows when it holds a symptom that is happening; its name shows on request or while traced */
@@ -612,17 +740,24 @@
       var c = cos[g.id], live = g.items.filter(function (s) { return visible(bySym[s.id]); });
       var shown = live.length > 0, traced = !!tr && tr.anchors.indexOf(g.id) >= 0;
       var key = shown ? (traced && tr.key ? tr.key : bySym[live[0].id].colourKey) : null;
+      /* a callout that has just appeared plays its entrance: the leader draws out from the region, then the rows unfold
+         (v5.css .co.fresh). Rows that arrive in a callout already showing open at once */
+      if (shown && !c.wasShown && !reduce) {
+        c.el.classList.add('fresh');
+        clearTimeout(c.freshT);
+        c.freshT = setTimeout(function () { c.el.classList.remove('fresh'); }, 900);
+      }
+      c.wasShown = shown;
       c.el.classList.toggle('off', !shown && !S.names);
       c.el.classList.toggle('unnamed', !S.names && !traced);
       c.el.classList.toggle('traced', traced);
       c.num.classList.toggle('off', !shown);
-      var p = placed[g.id];
-      if (p) {
-        p.line.classList.toggle('on', shown || S.names);
-        p.line.classList.toggle('quiet', !shown);
-        p.line.classList.toggle('traced', traced);
-        p.dot.classList.toggle('on', shown || S.names);
-      }
+      [c.line, c.pin].forEach(function (n) {
+        n.classList.toggle('on', shown || S.names);
+        /* a leader off the trace goes quiet, so the traced one reads as the path from region to symptom */
+        n.classList.toggle('quiet', !shown || (!!tr && !traced));
+        n.classList.toggle('traced', traced);
+      });
       var dim = !!tr && !traced;
       if (S.view === 'mind') {
         var reg = drug.regions.filter(function (r) { return r.id === g.id; })[0];
@@ -660,17 +795,40 @@
       var on = !!tr && tr.targets.indexOf(t.id) >= 0;
       petals[t.id].classList.toggle('hollow', !!tr && !on);
       labels[t.id].classList.toggle('on', on);
+      labels[t.id].classList.toggle('held', !!held && held.target === t.id);
+      labels[t.id].setAttribute('aria-pressed', String(!!held && held.target === t.id));
     });
 
     /* why: the traced sentence, or what to do */
     var why = $('#why');
-    if (tr && (held || hover).symptom) richText(why, bySym[(held || hover).symptom].sentence);
-    else if (tr && (held || hover).target) {
-      var names = function (pol) { return tr.symptoms.map(function (id) { return bySym[id]; }).filter(function (x) { return x.polarity === pol; }).map(function (x) { return x.label.toLowerCase(); }); };
-      var rel = names('relieve'), cau = names('cause'), more = [];
-      if (rel.length) more.push('relieves ' + list(rel));
-      if (cau.length) more.push('can cause ' + list(cau));
-      richText(why, M.traceFor(DRUG, held || hover, { dose: S.dose, t: S.t }).detail + (more.length ? ' Here it ' + more.join(' and ') + '.' : ' Nothing it drives is showing yet.'));
+    var ref = hover || held;
+    if (tr && ref.symptom) richText(why, bySym[ref.symptom].sentence);
+    else if (tr && ref.target) {
+      /* what the target drives on this figure, then on the other one: the brain view does not claim the body's symptoms.
+         "Here: relieves a and b; can cause c. In the body: can cause d." The box holds four lines, so the sentence is set in
+         the first form that fits, most names first: every name, then three names and how many more, then how many. This
+         figure's symptoms are counted before the other figure's (they are traced on it, so a count loses little) */
+      var mine = Object.keys(symEls);
+      var drives = function (ids, form, shown) {
+        var by = function (pol) { return ids.map(function (id) { return bySym[id]; }).filter(function (x) { return x.polarity === pol; }).map(function (x) { return x.label.toLowerCase(); }); };
+        var rel = by('relieve'), cau = by('cause');
+        if (form === 'count' && shown) {
+          return rel.length && cau.length ? 'relieves ' + rel.length + ' of the symptoms shown and can cause ' + cau.length
+            : rel.length ? 'relieves ' + rel.length + ' of the symptoms shown' : cau.length ? 'can cause ' + cau.length + ' of the symptoms shown' : '';
+        }
+        var name = function (a) { return form === 'all' ? list(a) : form === 'three' ? names3(a) : a.length + (a.length === 1 ? ' symptom' : ' symptoms'); };
+        return [rel.length ? 'relieves ' + name(rel) : '', cau.length ? 'can cause ' + name(cau) : ''].filter(Boolean).join('; ');
+      };
+      var detail = M.traceFor(DRUG, ref, { dose: S.dose, t: S.t }).detail;
+      var hereIds = tr.symptoms.filter(function (id) { return mine.indexOf(id) >= 0; }), thereIds = tr.symptoms.filter(function (id) { return mine.indexOf(id) < 0; });
+      var forms = [['all', 'all'], ['three', 'all'], ['all', 'three'], ['three', 'three'], ['count', 'all'], ['count', 'three'], ['all', 'count'], ['three', 'count'], ['count', 'count']];
+      for (var fi = 0; fi < forms.length; fi++) {
+        var here = drives(hereIds, forms[fi][0], true), there = drives(thereIds, forms[fi][1], false);
+        richText(why, detail +
+          (here ? ' Here: ' + here + '.' : there ? ' Nothing it drives shows here.' : ' Nothing it drives is showing yet.') +
+          (there ? ' In the ' + (S.view === 'mind' ? 'body' : 'brain') + ': ' + there + '.' : ''));
+        if (why.scrollHeight <= why.clientHeight + 1) break;
+      }
     }
     else if (gone && S.dose > 0) richText(why, gone);
     else {
@@ -690,11 +848,13 @@
       e.stopPropagation();
       held = held && (held.symptom || held.target) === (ref.symptom || ref.target) ? null : ref;
       render();
-      $('#say').textContent = held ? $('#why').textContent : '';
+      say(held ? 'Held: ' + (ref.symptom ? symEls[ref.symptom].label : M.labelOf(ref.target)) + '. Escape releases it.' : 'Released.');
     });
   }
-  document.addEventListener('click', function () { if (held) { held = null; render(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && held) { held = null; render(); } });
+  function release() { if (held) { held = null; render(); say('Released.'); } }
+  /* a click elsewhere releases a held trace, except on the rails and the tools */
+  document.addEventListener('click', function (e) { if (!e.target.closest('.inputs, .tools')) release(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') release(); });
 
   /* =================================================================== the tools */
   function setView(v) {
@@ -702,7 +862,8 @@
     S.view = v; held = null; hover = null; lastOn = null; gone = '';
     $('#v-mind').setAttribute('aria-pressed', String(v === 'mind'));
     $('#v-body').setAttribute('aria-pressed', String(v === 'body'));
-    mountFigure(); render(); layout();
+    mountFigure(); layout();
+    if (!reduce) { var fb = $('#figbox'); fb.classList.remove('enter'); void fb.offsetWidth; fb.classList.add('enter'); }
   }
   $('#v-mind').addEventListener('click', function () { setView('mind'); });
   $('#v-body').addEventListener('click', function () { setView('body'); });
@@ -717,7 +878,6 @@
   buildRose(); buildKey(); buildInputs(); mountFigure();
   $('#dose').value = String(S.dose);
   $('#time').value = String(M.sliderOf(S.t));
-  render();
   /* each readout is as wide as its widest value, measured in the loaded font, so the rails beside them never move */
   function sizeReadouts() {
     [['#dose-n', null, ['0', '25', '300', '800', '888']],
@@ -732,7 +892,7 @@
       ro.style.width = Math.ceil(w + 2) + 'px';
     });
   }
-  function relayout() { sizeReadouts(); sizeRose(); layout(); }
+  function relayout() { sizeReadouts(); layout(); }
   var rq = 0;
   /* the callout search takes 0.2 to 0.4 s, so a resize waits until the window has stopped moving */
   window.addEventListener('resize', function () { clearTimeout(rq); rq = setTimeout(relayout, 180); });
