@@ -1,0 +1,8 @@
+{
+ "pairs": [
+  {"name": "frontal", "src": [1007.1, 328.8], "dst": [7, 232]},
+  {"name": "occipital", "src": [10.4, 388.8], "dst": [589.5, 316]},
+  {"name": "vertex", "src": [538, 9], "dst": [285, 60]},
+  {"name": "temporal", "src": [658, 582.8], "dst": [231, 392]}
+ ]
+}

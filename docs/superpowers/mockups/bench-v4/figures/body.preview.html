@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body figure preview</title>
+<style>
+  :root {
+    --fig-line: oklch(92% 0.008 280);
+    --fig-fine: oklch(76% 0.01 280);
+    --fig-fill: oklch(21% 0.02 280);
+    --fig-accent: oklch(74% 0.11 62);
+  }
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+  html, body {
+    margin: 0;
+    background: oklch(16% 0.018 280);
+    color: oklch(80% 0.01 280);
+    font: 14px/1.4 system-ui, sans-serif;
+  }
+  main { width: 900px; margin: 0 auto; padding: 24px 0 40px; }
+  svg.fig { display: block; width: 900px; height: auto; overflow: visible; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .anchor { fill: var(--fig-accent); }
+  .lead { fill: none; stroke: oklch(55% 0.02 280); stroke-width: 1px; stroke-dasharray: 2 4; }
+  .route { fill: none; stroke: var(--fig-accent); stroke-width: 1.4px; stroke-dasharray: 5 7; }
+  .tag { font: 15px/1 system-ui, sans-serif; fill: oklch(84% 0.01 280); }
+  .tag.slot { fill: oklch(64% 0.015 280); }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">Body figure preview</h1>
+  <svg class="fig" id="fig" role="img" aria-label="Standing human figure, front view, with organ outlines"></svg>
+</main>
+<script src="body.js"></script>
+<script>
+  (function () {
+    var F = window.BenchFigures.body;
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.getElementById('fig');
+    svg.setAttribute('viewBox', F.viewBox.join(' '));
+    svg.innerHTML = F.markup;
+
+    var layer = document.createElementNS(NS, 'g');
+    layer.setAttribute('class', 'preview-layer');
+    svg.appendChild(layer);
+
+    function el(name, attrs, text) {
+      var e = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text != null) e.textContent = text;
+      layer.appendChild(e);
+      return e;
+    }
+
+    Object.keys(F.routes).forEach(function (k) {
+      el('path', { class: 'route', d: F.routes[k], 'vector-effect': 'non-scaling-stroke' });
+    });
+
+    Object.keys(F.labelSlots).forEach(function (k) {
+      var s = F.labelSlots[k], a = F.anchors[k];
+      el('path', { class: 'lead', d: 'M' + a[0] + ' ' + a[1] + ' L' + s.at[0] + ' ' + s.at[1] });
+      var left = s.side === 'left';
+      el('text', {
+        class: 'tag slot', x: s.at[0] + (left ? -8 : 8), y: s.at[1] + 5,
+        'text-anchor': left ? 'end' : 'start'
+      }, k);
+    });
+
+    Object.keys(F.anchors).forEach(function (k) {
+      var a = F.anchors[k];
+      el('circle', { class: 'anchor', cx: a[0], cy: a[1], r: 3.2 });
+      el('text', { class: 'tag', x: a[0] + 6, y: a[1] - 6 }, k);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+[{"name":"hour1","js":"var t=document.getElementById('time');t.value=0;t.dispatchEvent(new Event('input'))","wait":900,"shot":true},
+ {"name":"drop","js":"var t=document.getElementById('time');t.value=808;t.dispatchEvent(new Event('input'));var d=document.getElementById('dose');d.value=100;d.dispatchEvent(new Event('input'))","wait":900,"shot":true},
+ {"name":"petal","js":"var d=document.getElementById('dose');d.value=300;d.dispatchEvent(new Event('input'));document.querySelector('.lbl[data-t=\"h1\"]').click()","wait":900,"shot":true}]

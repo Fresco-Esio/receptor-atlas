@@ -1,0 +1,1 @@
+[{"name":"figure","js":"window.BENCH_GRID={x:[64,505.6,561.6,861.6,1556,1856]};document.getElementById('brain').setAttribute('data-figure','');['r-cortex','r-brainstem','r-cerebellum'].forEach(function(id){var e=document.getElementById(id); if(e) e.setAttribute('data-outline','');});","wait":300,"shot":false,"audit":true}]

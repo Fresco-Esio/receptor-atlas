@@ -1,0 +1,10 @@
+{"viewport":"1440x900","dose":"300 mg","time":"2 weeks","hScroll":false,"vScroll":false,
+"share":{"brain":0.163,"rose":0.087,"key":0.143},
+"shareComparing":{"brain":0.126,"rose":0.087,"key":0.158},
+"contrast":{"symptom":{"n":10,"minContrast":7.69,"px":25.2},"region":{"n":5,"minContrast":5.47,"px":15.1},"roseLabelEngaged":{"n":8,"minContrast":15.47,"px":14.3},"ringTick":{"n":4,"minContrast":5.47,"px":12.1},"brainLabel":{"n":4,"minContrast":5.47,"px":12},"ticks":{"n":9,"minContrast":5.47,"px":13.4},"keynote":{"n":2,"minContrast":5.47,"px":15.1}},
+"leaderInsideBrain":0.22,"tickError":0,
+"keyboard":{"roseLabels":"8/8","symptoms":"10/10","sliders":"2/2"},
+"aria":{"dose":"300 mg a day","time":"2 weeks after starting","live":"polite"},
+"restingText":"","viaVisibleAtRest":0,"compare":true,
+"roseTweenSequences":{"400>50":"a1,h1","800>25>300":"net,d2,5ht1a,5ht2a,5ht2c,a1,h1,m1","compare600vs50":{"petals":"a1,h1","ghosts":8}},
+"mobile375":{"hScroll":false,"overflowingElements":0,"docHeight":1707,"symptomPx":25.2}}

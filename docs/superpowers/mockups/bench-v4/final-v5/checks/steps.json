@@ -1,0 +1,3 @@
+[{"name":"held","js":"document.querySelector('[data-s=\"sleepon\"]').click()","wait":700,"shot":true},
+ {"name":"early","js":"document.body.click();var d=document.getElementById('dose');d.value=100;d.dispatchEvent(new Event('input'));var t=document.getElementById('time');t.value=250;t.dispatchEvent(new Event('input'))","wait":900,"shot":true},
+ {"name":"names","js":"document.getElementById('names').click()","wait":700,"shot":true}]

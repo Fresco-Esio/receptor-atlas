@@ -1,0 +1,3 @@
+[
+ {"name":"probe","wait":300,"shot":false,"read":"return {info: window.BenchAtlas.layoutInfo(), cross: window.BenchAtlas.leaderCrossings(), groups:[...document.querySelectorAll('.group')].filter(g=>g.offsetParent).map(g=>[g.dataset.anchor,g.offsetTop,g.offsetHeight])};"}
+]

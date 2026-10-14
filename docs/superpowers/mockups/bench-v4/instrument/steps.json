@@ -1,0 +1,80 @@
+[
+ {
+  "name": "dose50",
+  "js": "const r=document.querySelector('#dose'); r.value=50; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 1400,
+  "audit": true
+ },
+ {
+  "name": "dose800",
+  "js": "const r=document.querySelector('#dose'); r.value=800; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 1400,
+  "audit": true
+ },
+ {
+  "name": "dose300",
+  "js": "const r=document.querySelector('#dose'); r.value=300; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 1400
+ },
+ {
+  "name": "time1h",
+  "js": "const r=document.querySelector('#time'); r.value=0; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 900,
+  "audit": true
+ },
+ {
+  "name": "time2wk",
+  "js": "const r=document.querySelector('#time'); r.value=808; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 900
+ },
+ {
+  "name": "body",
+  "js": "document.querySelector('#v-body').click();",
+  "wait": 1200,
+  "audit": true
+ },
+ {
+  "name": "body800",
+  "js": "const r=document.querySelector('#dose'); r.value=800; r.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#v-body').click();",
+  "wait": 1400,
+  "audit": true
+ },
+ {
+  "name": "mindAgain",
+  "js": "document.querySelector('#v-mind').click();",
+  "wait": 1200
+ },
+ {
+  "name": "compare400then50",
+  "js": "const r=document.querySelector('#dose'); r.value=400; r.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#pin').click();",
+  "wait": 900
+ },
+ {
+  "name": "compare50",
+  "js": "const r=document.querySelector('#dose'); r.value=50; r.dispatchEvent(new Event('input',{bubbles:true}));",
+  "wait": 1400,
+  "audit": true
+ },
+ {
+  "name": "clearPin",
+  "js": "document.querySelector('#pin').click();",
+  "wait": 800
+ },
+ {
+  "name": "hoverDmood",
+  "js": "const r=document.querySelector('#dose'); r.value=300; r.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-trace=\"s:dmood\"]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));",
+  "wait": 900,
+  "audit": true
+ },
+ {
+  "name": "heldSleepOnset",
+  "js": "document.querySelector('[data-trace=\"s:dmood\"]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));document.querySelector('[data-trace=\"s:sleepon\"]').click();",
+  "wait": 900,
+  "audit": true
+ },
+ {
+  "name": "escape",
+  "js": "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));",
+  "wait": 700
+ }
+]

@@ -1,0 +1,580 @@
+/* ==========================================================================
+   THE INSTRUMENT. Medication bench, bench-v4.
+
+   GRID, decided on paper before any markup.
+
+   Canvas. One viewport, 100svh tall on desktop. No block may scroll vertically at
+   1280x720, 1440x900 or 1920x1080 in any state. Phones (under 900 px wide) stack
+   into one column and may scroll.
+
+   Columns (desktop). Three tracks and two gutters:
+     [ rose  ]  G  [ figure ]  G  [ register ]
+     rose    1fr, figure 1fr, register clamp(360px, 31vw, 600px).
+     G       clamp(20px, 2.2vw, 44px).
+     Outer margin M = clamp(28px, 3.4vw, 72px) on both sides.
+   Distinct left edges, by design: 3.
+     M        title, rose, dose control
+     C2       figure, time readout, time track (the track starts on the figure's edge)
+     C3       register, register header, detail line
+   Distinct right edges: 2. W - M for the register and the track; the header controls
+   end on the same line.
+
+   Rows (desktop). Three bands and two row gaps:
+     head        clamp(72px, 10svh, 112px)    title, provisional flag, Mind/Body, Replay
+     instruments 1fr                          rose, figure, register (all share one top line)
+     controls    clamp(150px, 21svh, 220px)   dose (under the rose), time (across figure and register)
+     row gap     clamp(14px, 2.2svh, 30px)
+   Distinct top edges: 3 (head, instruments, controls). Dose and time readouts share one line.
+
+   Register rhythm. Every register row is one row module, rm = clamp(25px, 3.6svh, 38px).
+   Headings and symptom rows both sit on row lines; gaps between groups are one half module.
+
+   Type scale (px). Five steps only, each at least 1.2x the one below: 14, 17, 22, 40, 52.
+     14  ticks, minor labels
+     17  body, detail line, via lists, scale labels
+     22  symptom names, region headings, compare numerals and units
+     40  readout numerals (dose, time)
+     52  title (drug name, set in Marcellus caps)
+   Fonts: Marcellus (display, numerals, headings), Schibsted Grotesk (everything else).
+   No mono. No uppercase small labels. No eyebrow headings.
+
+   Figures. Every figure sits in a box whose aspect ratio matches its viewBox, so HTML
+   labels can be placed by percentage and stay exact. Figure text is HTML, sized in px on
+   the scale above, so text does not grow with the figure. Strokes are non-scaling, in two
+   weights only: 1 px (hairlines, routes at rest, leaders, spokes) and 2 px (contours,
+   rings, lit routes and marks).
+
+   Colour. Wall: Archive atrium. Ink: Archive bone family. Structure: Archive brass at 28%
+   and 14%. Action: four hues, each distinct from brass by delta E > 20 and above 3:1 on
+   the wall (see the tokens). Vermilion is kept for the Mind/Body selection only.
+
+   Phone (under 900 px). One column in this order: header, rose, rose key, dose control,
+   figure, register, detail, time control. Leaders are hidden. No horizontal scroll.
+   ========================================================================== */
+
+:root {
+  /* wall and ink (derived directly from the Archive's tokens.css) */
+  --wall:        oklch(17% 0.012 75);   /* wall-atrium */
+  --wall-deep:   oklch(14% 0.01 75);    /* wall-vault */
+  --bone:        oklch(93% 0.012 85);
+  --bone-read:   oklch(86% 0.013 85);
+  --bone-dim:    oklch(72% 0.015 85);
+  --bone-faint:  oklch(63% 0.013 85);
+  --brass:       oklch(70% 0.055 80);
+  --brass-line:  oklch(70% 0.055 80 / 0.28);
+  --brass-faint: oklch(70% 0.055 80 / 0.14);
+  --vermilion:   oklch(62% 0.19 35);
+
+  /* action colours. blocks, reuptake and activates come straight from the Archive's
+     action tokens; partially activates is a bench token derived from the celestial
+     wall hue (280), lifted to 80% so it stays clear of brass. */
+  --act-an: oklch(66% 0.185 38);    /* blocks              (Archive --hue-amber)  */
+  --act-pa: oklch(80% 0.09 300);    /* partially activates (bench token, from 280) */
+  --act-ri: oklch(72% 0.10 245);    /* blocks reuptake     (Archive --hue-blue)   */
+  --act-ag: oklch(78% 0.085 158);   /* activates           (Archive --hue-green)  */
+
+  /* one easing curve everywhere */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tween: 420ms;
+
+  /* type steps */
+  --t-14: 14px;
+  --t-17: 17px;
+  --t-22: 22px;
+  --t-40: 40px;
+  --t-52: 52px;
+  --display: "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --body: "Schibsted Grotesk", system-ui, sans-serif;
+
+  /* layout */
+  --m: clamp(28px, 3.4vw, 72px);
+  --g: clamp(20px, 2.2vw, 44px);
+  --head-h: clamp(64px, 9svh, 100px);
+  --ctl-h: clamp(184px, 24svh, 260px);
+  --row-gap: clamp(12px, 1.8svh, 24px);
+  --rm: clamp(24px, 3.1svh, 33px);
+  --reg-w: clamp(360px, 31vw, 600px);
+
+  /* figure strokes: two weights, both non-scaling */
+  --fig-line: var(--bone-dim);
+  --fig-fine: var(--brass-line);
+  --fig-route: var(--brass-line);
+  --fig-accent: var(--bone-faint);
+  --fig-fill: var(--wall);
+  --fig-w: 2px;
+  --fig-w-fine: 1px;
+  --fig-w-ring: 2px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html, body { height: 100%; }
+html { font-size: 16px; }
+body {
+  background: var(--wall);
+  color: var(--bone-read);
+  font-family: var(--body);
+  font-size: var(--t-17);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+::selection { background: oklch(62% 0.19 35 / 0.35); color: var(--bone); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+h2.sr-only { font-size: 17px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- the page grid ---------- */
+.bench {
+  height: 100svh;
+  min-height: 680px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--reg-w);
+  grid-template-rows: var(--head-h) minmax(0, 1fr) var(--ctl-h);
+  grid-template-areas:
+    "head head head"
+    "rose fig reg"
+    "dose time time";
+  column-gap: var(--g);
+  row-gap: var(--row-gap);
+  padding: clamp(14px, 2.4svh, 28px) var(--m) clamp(12px, 2svh, 24px);
+}
+
+/* ---------- head ---------- */
+.head {
+  grid-area: head;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--g);
+  border-bottom: 1px solid var(--brass-faint);
+  padding-bottom: clamp(8px, 1.4svh, 16px);
+}
+.title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--t-52);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.flag {
+  font-size: var(--t-17);
+  color: var(--bone-dim);
+  justify-self: start;
+  padding-left: clamp(8px, 1.4vw, 24px);
+}
+.tools { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); }
+.seg { display: inline-flex; gap: 0; }
+.seg button {
+  font-size: var(--t-22);
+  color: var(--bone-dim);
+  padding: 4px 0 6px;
+  margin-right: clamp(14px, 1.6vw, 28px);
+  border-bottom: 2px solid transparent;
+  transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.seg button:last-child { margin-right: 0; }
+.seg button:hover { color: var(--bone); }
+.seg button[aria-pressed="true"] { color: var(--bone); border-bottom-color: var(--vermilion); }
+.linkbtn {
+  font-size: var(--t-17);
+  color: var(--bone-dim);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--brass-line);
+  transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.linkbtn:hover, .linkbtn[aria-pressed="true"] { color: var(--bone); border-bottom-color: var(--brass); }
+
+/* ---------- rose (the drug) ---------- */
+.rose-col {
+  grid-area: rose;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.rose-box {
+  position: relative;
+  width: min(100%, calc(100svh - var(--head-h) - var(--ctl-h) - 7svh - 120px));
+  aspect-ratio: 1 / 1;
+  flex: none;
+}
+.rose-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rose-box .ring { fill: none; stroke: var(--brass-faint); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rose-box .ring.outer { stroke: var(--brass-line); }
+.rose-box .ring.edge { stroke: var(--brass-line); stroke-width: 2px; }
+.rose-box .spoke { stroke: var(--brass-faint); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.petal { fill-opacity: 0.9; stroke: var(--wall); stroke-width: 1px; vector-effect: non-scaling-stroke; cursor: pointer; transition: opacity 0.4s var(--ease); }
+.petal.dim { opacity: 0.16; }
+.ghost { fill: none; stroke: var(--bone-read); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 5 4; pointer-events: none; }
+.rose-labels { position: absolute; inset: 0; pointer-events: none; }
+/* pKi ticks sit in a knock-out: a wall-coloured gap cut into the ring they name (an engraved-scale convention) */
+.tick {
+  position: absolute;
+  font-size: var(--t-14);
+  color: var(--bone-faint);
+  background: var(--wall);
+  padding: 0 3px;
+  white-space: nowrap;
+  line-height: 1.15;
+  transform: translate(-100%, 0);
+}
+.axis {
+  position: absolute;
+  font-size: var(--t-17);
+  line-height: 1.1;
+  color: var(--bone);
+  white-space: nowrap;
+  pointer-events: auto;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  cursor: pointer;
+  transition: color 0.4s var(--ease);
+}
+.axis.dim { color: var(--bone-dim); }
+.axis.held { color: var(--brass); text-decoration: underline 1px var(--brass); text-underline-offset: 0.2em; }
+.axis[aria-pressed="true"] { color: var(--brass); }
+.rosekey {
+  width: calc(200% + var(--g));
+  margin-top: clamp(10px, 1.6svh, 18px);
+  font-size: var(--t-17);
+  color: var(--bone-dim);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0 clamp(12px, 1.2vw, 22px);
+  white-space: nowrap;
+  overflow: visible;
+}
+.rosekey .len { color: var(--bone-read); }
+.rosekey span.sw { display: inline-flex; align-items: center; gap: 8px; }
+.rosekey i { display: inline-block; width: 12px; height: 12px; background: var(--c); flex: none; }
+
+/* ---------- figure (the where) ---------- */
+.fig-col {
+  grid-area: fig;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.fig-box { position: relative; width: 100%; aspect-ratio: 520 / 440; flex: none; }
+.fig-box.is-body { width: auto; height: calc(100% - 66px); aspect-ratio: 480 / 1028; }
+.fig-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fig-labels { position: absolute; inset: 0; pointer-events: none; }
+.fig-labels .src {
+  position: absolute;
+  font-size: var(--t-17);
+  color: var(--bone-read);
+  white-space: nowrap;
+  line-height: 1;
+  transform: translate(0, -50%);
+  transition: color 0.5s var(--ease);
+}
+.fig-labels .src.lit { color: var(--bone); }
+.fig-labels .src.dim { color: var(--bone-dim); }
+[data-view="body"] .fig-labels { display: none; }
+.reveal { animation: reveal 1.3s var(--ease) both; }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* figure geometry: the structures */
+.bs .stroke { stroke: var(--fig-line); }
+.bs .stroke.fine { stroke: var(--fig-fine); }
+.bs .route { stroke: var(--fig-route); stroke-width: var(--fig-w-fine); transition: stroke 0.6s var(--ease), stroke-width 0.6s var(--ease); }
+.bs .route.lit { stroke: var(--c); stroke-width: var(--fig-w); }
+.bs .route.dim { stroke: var(--brass-faint); }
+.bs .region { stroke: var(--brass); stroke-width: var(--fig-w-ring); fill: var(--fig-fill); transition: stroke 0.6s var(--ease); }
+.bs .region.lit { stroke: var(--c); }
+.bs .region.dim { stroke: var(--brass-faint); }
+.bs .source { fill: var(--bone-faint); transition: fill 0.6s var(--ease); }
+.bs .source.lit { fill: var(--c); }
+.bs .source.dim { fill: var(--brass-line); }
+.bs .construction { stroke: var(--brass-faint); }
+.bs .region, .bs .source, .bs .route { transition-property: stroke, fill, stroke-width; }
+
+/* body figure: its inline styles are overridden with !important so one weight rule holds */
+.body-figure .contour { stroke: var(--fig-line) !important; stroke-width: 2px !important; }
+.body-figure .region { stroke: var(--fig-fine) !important; stroke-width: 1px !important; fill: transparent !important; transition: stroke 0.6s var(--ease), fill 0.6s var(--ease); }
+.body-figure .region.lit { stroke: var(--c) !important; fill: var(--c-fill) !important; }
+.body-figure .region.dim { stroke: var(--brass-faint) !important; }
+.srcleader { stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pin-btn { align-self: flex-start; margin-top: 14px; }
+.bench { position: relative; }
+.time-main .spark-wrap, .time-main .scale, .time-main .rail-row, .dose .rail-row, .dose .scale { margin-inline: 6.5px; }
+.time-main .rail-row input[type=range], .dose .rail-row input[type=range] { left: -6.5px; right: -6.5px; width: auto; }
+.dose .scale, .time-main .scale { height: 30px; }
+.body-figure path { vector-effect: non-scaling-stroke; }
+
+/* the leader layer and the nodes */
+.leaders { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.leaders path { fill: none; stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; transition: stroke 0.5s var(--ease); }
+.leaders path.dim { stroke: var(--brass-faint); }
+.leaders path.lit { stroke: var(--c); }
+.node { fill: var(--wall); stroke: var(--brass); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.node.lit { stroke: var(--c); stroke-width: 2px; }
+
+/* ---------- register (the symptoms) ---------- */
+.reg-col {
+  grid-area: reg;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--brass-faint);
+  padding-left: clamp(12px, 1.4vw, 28px);
+}
+.cols {
+  display: grid;
+  grid-template-columns: 52px 52px minmax(0, 1fr);
+  align-items: end;
+  min-height: var(--rm);
+  padding-bottom: 4px;
+  visibility: hidden;
+}
+.is-comparing .cols { visibility: visible; }
+.cols .cn { font-family: var(--display); font-size: var(--t-22); color: var(--bone); text-align: center; line-height: 1; }
+.cols .cu { font-size: var(--t-17); color: var(--bone-dim); padding-left: 10px; white-space: nowrap; }
+.cols .cn.now { color: var(--bone); }
+.key-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.key-list { list-style: none; display: none; flex-direction: column; gap: calc(var(--rm) * 0.3); }
+.key-list.on { display: flex; }
+.grp { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.6s var(--ease), margin 0.6s var(--ease), visibility 0s linear 0s; }
+.grp > .grp-in { min-height: 0; overflow: hidden; }
+.grp.is-empty { grid-template-rows: 0fr; margin-top: calc(var(--rm) * -0.4); visibility: hidden; transition: grid-template-rows 0.6s var(--ease), margin 0.6s var(--ease), visibility 0s linear 0.6s; }
+.rgn {
+  font-family: var(--display);
+  font-size: var(--t-22);
+  line-height: var(--rm);
+  color: var(--bone);
+  letter-spacing: 0.01em;
+  display: block;
+  padding-left: 0;
+}
+.rgn.dim { color: var(--bone-dim); }
+.rgn.lit-rule { color: var(--brass); }
+.syms { list-style: none; display: flex; flex-direction: column; }
+.row { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.6s var(--ease), visibility 0s linear 0s; }
+.row > .row-in { min-height: 0; overflow: hidden; }
+.row.gone { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.6s var(--ease), visibility 0s linear 0.6s; }
+.sym {
+  display: grid;
+  grid-template-columns: 52px 52px minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: var(--rm);
+  line-height: var(--rm);
+  text-align: left;
+  border-left: 2px solid transparent;
+  padding-left: 0;
+  transition: border-color 0.4s var(--ease);
+}
+.sym:disabled { cursor: default; }
+.sym .nm {
+  font-size: var(--t-22);
+  line-height: var(--rm);
+  color: var(--bone);
+  white-space: nowrap;
+  transition: color 0.5s var(--ease);
+}
+.sym.pending .nm, .sym.only-pin .nm { color: var(--bone-dim); }
+.sym.dim .nm { color: var(--bone-dim); }
+.sym.held .nm { color: var(--brass); text-decoration: underline 1px var(--brass); text-underline-offset: 0.22em; }
+.sym .via {
+  visibility: hidden;
+  margin-left: 14px;
+  font-size: var(--t-17);
+  color: var(--c, var(--bone-read));
+  white-space: nowrap;
+}
+.sym.kept .via, .sym:focus-visible .via, .sym:hover .via { visibility: visible; }
+.sym.kept .via { color: var(--bone-read); }
+.sym.kept .via .tg { color: var(--c); }
+.sym:focus-visible { outline-offset: -1px; }
+.mk { width: 22px; height: 22px; overflow: visible; justify-self: center; }
+.mk .shape { fill: none; stroke: var(--bone-faint); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: stroke 0.5s var(--ease); }
+.mk .fillshape { fill: var(--c); transition: fill 0.5s var(--ease); }
+.mk.live .shape { stroke: var(--c); }
+.mk.absent .shape { stroke: transparent; }
+.mk.absent .fillshape { fill: transparent; }
+.mk.pin-mk { display: block; }
+.mk.pin-mk.absent .shape { stroke: transparent; }
+.is-comparing .mk.pin-mk { visibility: visible; }
+.mk.pin-mk { visibility: hidden; }
+.is-comparing .mk.pin-mk { visibility: visible; }
+.detail {
+  width: 100%;
+  margin-top: auto;
+  padding-top: clamp(8px, 1.4svh, 14px);
+  font-size: var(--t-17);
+  line-height: 1.45;
+  color: var(--bone-dim);
+  min-height: calc(2 * 1.45em);
+  max-width: 60ch;
+}
+.detail b { font-weight: 400; color: var(--bone); }
+
+/* ---------- controls: dose (under the rose) and time (across the figure and register) ---------- */
+.dose {
+  grid-area: dose;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  padding-top: clamp(10px, 1.8svh, 18px);
+  border-top: 1px solid var(--brass-faint);
+}
+.time {
+  grid-area: time;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--reg-w);
+  column-gap: var(--g);
+  align-items: start;
+  padding-top: clamp(10px, 1.4svh, 16px);
+  border-top: 1px solid var(--brass-faint);
+  min-width: 0;
+}
+.time-main { grid-column: 2 / 4; min-width: 0; display: flex; flex-direction: column; }
+.readout { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+.readout .num {
+  font-family: var(--display);
+  font-size: var(--t-40);
+  line-height: 1;
+  color: var(--bone);
+  font-variant-numeric: lining-nums;
+}
+.readout .unit { font-size: var(--t-22); color: var(--bone-read); }
+.rail-row { position: relative; height: 26px; margin-top: clamp(6px, 1svh, 12px); }
+.rail-line { position: absolute; left: 0; right: 0; top: 15px; height: 1px; background: var(--brass-line); }
+.pin-tick { position: absolute; top: 6px; width: 1px; height: 20px; background: var(--bone-read); transform: translateX(-0.5px); display: none; }
+.is-comparing .pin-tick { display: block; }
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]:focus { outline: none; }
+input[type=range]:focus-visible::-webkit-slider-thumb { outline: 1px solid var(--brass); outline-offset: 3px; }
+input[type=range]::-webkit-slider-runnable-track { height: 32px; background: transparent; }
+input[type=range]::-moz-range-track { height: 32px; background: transparent; }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  margin-top: 9.5px;
+  background: var(--bone);
+  border: 1px solid var(--wall);
+  box-shadow: 0 0 0 1px var(--brass);
+  transform: rotate(45deg);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px; height: 12px;
+  background: var(--bone);
+  border: 1px solid var(--wall);
+  box-shadow: 0 0 0 1px var(--brass);
+  transform: rotate(45deg);
+  border-radius: 0;
+}
+.scale { position: relative; height: 30px; margin-top: 4px; }
+.scale .mj, .scale .mn { position: absolute; top: 0; width: 1px; background: var(--brass-line); transform: translateX(-0.5px); }
+.scale .mj { height: 12px; }
+.scale .mn { height: 6px; background: var(--brass-faint); }
+.scale .lbl {
+  position: absolute;
+  top: 10px;
+  font-size: var(--t-14);
+  color: var(--bone-faint);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  line-height: 1.2;
+}
+.scale .lbl.first { transform: none; }
+.scale .lbl.last { transform: translateX(-100%); }
+.scale .lbl.fs17 { font-size: var(--t-17); color: var(--bone-read); }
+.spark-wrap { position: relative; height: clamp(36px, 5.6svh, 72px); margin-top: clamp(24px, 2.8svh, 34px); }
+.spark-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spark-area { fill: var(--brass-faint); }
+.spark-line { fill: none; stroke: var(--brass); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.pk-mark { stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pk-label {
+  position: absolute;
+  top: -22px;
+  font-size: var(--t-17);
+  color: var(--bone-read);
+  white-space: nowrap;
+  line-height: 1;
+  transform: translate(-1px, 0);
+}
+.pk-rule { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--brass-faint); }
+.now-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bone-faint); transform: translateX(-0.5px); }
+.scale-scale-note {
+  position: absolute;
+  right: 0;
+  top: -30px;
+  font-size: var(--t-14);
+  color: var(--bone-faint);
+  white-space: nowrap;
+}
+
+/* ---------- arrival: the instruments draw in, then the drug fills them ---------- */
+.intro .rose-box .ring { animation: fade-in 0.8s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.intro .rose-box .spoke { animation: fade-in 0.6s var(--ease) both; animation-delay: calc(0.2s + var(--i, 0) * 30ms); }
+.intro .rail-line { animation: scale-x 0.9s var(--ease) both; transform-origin: left; animation-delay: 0.25s; }
+.intro .spark-wrap, .intro .scale, .intro .readout, .intro .seg, .intro .linkbtn, .intro .rosekey, .intro .detail, .intro .syms, .intro .cols { animation: fade-in 0.7s var(--ease) both; animation-delay: 0.5s; }
+.intro .leaders { animation: fade-in 0.6s var(--ease) both; animation-delay: 1.1s; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scale-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- phone and narrow: one column, scrolls ---------- */
+@media (max-width: 900px) {
+  .bench {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "head"
+      "rose"
+      "dose"
+      "fig"
+      "reg"
+      "time";
+    row-gap: 28px;
+    padding: 16px 16px 40px;
+  }
+  .title { font-size: 40px; }
+  .head { grid-template-columns: 1fr; row-gap: 10px; }
+  .flag { padding-left: 0; }
+  .tools { justify-content: flex-start; }
+  .rose-col { max-width: 420px; width: 100%; margin: 0 auto; }
+  .dose { border-top: 0; padding-top: 0; }
+  .fig-col { min-height: 0; }
+  .fig-box.is-body { height: auto; width: min(100%, 360px); }
+  .reg-col { border-left: 0; padding-left: 0; }
+  .leaders { display: none; }
+  .time { grid-template-columns: minmax(0, 1fr); border-top: 0; padding-top: 0; }
+  .time-main { grid-column: 1; }
+  .rosekey { width: 100%; flex-wrap: wrap; white-space: normal; row-gap: 6px; }
+  .fig-labels .src { font-size: 14px; }
+  .spark-wrap { margin-top: 50px; }
+  .pk-label.r2 { top: -44px; }
+  .key-list { display: flex; }
+}
+@media (max-width: 380px) {
+  .title { font-size: 34px; }
+}
+
+/* ---------- reduced motion: no intro, no tween, no transitions that move ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
+}

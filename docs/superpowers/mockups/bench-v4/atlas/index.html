@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" class="is-intro drawing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quetiapine on the bench</title>
+<meta name="description" content="Medication bench: a dose and a time, the receptor targets they engage, the specific symptoms they relieve or can cause, and where in the brain or body they act.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<main class="bench" id="bench" data-view="mind" data-region="bench">
+
+  <header class="head" data-region="head">
+    <h1 class="drug">Quetiapine</h1>
+    <div class="tools">
+      <p class="note">Prototype: symptom data provisional</p>
+      <div class="seg" role="group" aria-label="Figure">
+        <button type="button" id="view-mind" aria-pressed="true">Mind</button>
+        <button type="button" id="view-body" aria-pressed="false">Body</button>
+      </div>
+      <button type="button" class="link" id="replay">Replay</button>
+    </div>
+  </header>
+
+  <section class="instrument" data-region="instrument" aria-label="Dose and receptor targets">
+    <div class="dose" data-region="dose">
+      <p class="readout"><span class="num" id="dose-num">300</span><span class="unit">mg a day</span></p>
+      <div class="rail" id="dose-rail">
+        <input type="range" id="dose" min="25" max="800" step="25" value="300" aria-label="Daily dose" aria-valuetext="300 mg a day">
+        <span class="pin-tick" id="pin-tick" hidden></span>
+      </div>
+      <ul class="ticks" id="dose-ticks"></ul>
+      <button type="button" class="link" id="pin" aria-pressed="false">Compare with another dose</button>
+    </div>
+
+    <div class="rose-box" id="rose-box" data-region="rose">
+      <svg id="rose" class="rose" role="group" aria-labelledby="rose-title rose-desc">
+        <title id="rose-title">Receptor targets</title>
+        <desc id="rose-desc">Targets engaged at this dose. A petal appears for each, growing with the dose up to its binding strength; colour is the action.</desc>
+      </svg>
+    </div>
+
+  </section>
+
+  <div class="figure" id="figure" data-region="figure">
+    <div class="col col-left" id="col-left" data-region="col-left">
+      <div class="cmp" id="cmp" hidden>
+        <span class="cmp-pin" id="cmp-pin"></span>
+        <span class="cmp-now" id="cmp-now"></span>
+        <span class="cmp-unit" id="cmp-unit"></span>
+      </div>
+    </div>
+    <div class="stage" id="stage" data-region="stage">
+      <svg class="fig only-mind" id="brain" role="img" aria-labelledby="brain-title" focusable="false">
+        <title id="brain-title">Sagittal section of the brain, with the circuits this drug changes</title>
+        <g id="brain-g"></g>
+      </svg>
+      <svg class="fig only-body" id="body" role="img" aria-labelledby="body-title" focusable="false">
+        <title id="body-title">Standing figure, with the organs this drug affects</title>
+        <g id="body-g"></g>
+      </svg>
+    </div>
+    <div class="col col-right" id="col-right" data-region="col-right">
+      <div class="key" id="key" data-region="key">
+        <p class="rose-key" id="rose-key"></p>
+        <p class="legend">Circle relieves. Diamond can cause. The fill rises as the effect builds.</p>
+      </div>
+    </div>
+    <svg class="overlay" id="overlay" aria-hidden="true" focusable="false"></svg>
+  </div>
+
+  <section class="time" data-region="time" aria-label="Time since starting">
+    <div class="time-read" data-region="time-read">
+      <p class="readout"><span class="num" id="time-num">2</span><span class="unit" id="time-unit">weeks in</span></p>
+      <p class="detail" id="detail" role="status" aria-live="polite"></p>
+    </div>
+    <div class="track" id="track" data-region="track">
+      <svg class="curve" id="curve" aria-hidden="true" focusable="false"></svg>
+      <div class="rail">
+        <input type="range" id="time" min="0" max="1000" step="1" value="808" aria-label="Time since starting" aria-valuetext="2 weeks after starting">
+      </div>
+      <ul class="ticks" id="time-ticks"></ul>
+    </div>
+  </section>
+
+</main>
+
+<script src="../data/quetiapine.js"></script>
+<script src="../model.js"></script>
+<script src="../figures/brain-anatomical.js"></script>
+<script src="../figures/body.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

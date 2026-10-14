@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Bench, The Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<main class="bench intro" id="bench" data-view="mind">
+
+  <header class="head" data-region="header">
+    <h1 class="title" id="title">Quetiapine</h1>
+    <p class="flag">Prototype: symptom data provisional</p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="What the figure shows">
+        <button type="button" id="v-mind" aria-pressed="true">Mind</button>
+        <button type="button" id="v-body" aria-pressed="false">Body</button>
+      </div>
+      <button type="button" class="linkbtn" id="replay">Replay</button>
+    </div>
+  </header>
+
+  <section class="rose-col" data-region="rose" aria-labelledby="rose-h">
+    <h2 class="sr-only" id="rose-h">Targets</h2>
+    <div class="rose-box" id="rose-box">
+      <svg id="rose" viewBox="0 0 500 500" role="group" aria-label="Targets engaged at this dose. A petal appears for each, growing with the dose up to its binding strength; colour is the action."></svg>
+      <div class="rose-labels" id="rose-labels"></div>
+    </div>
+    <p class="rosekey" id="rosekey"></p>
+  </section>
+
+  <section class="fig-col" data-region="figure" aria-label="Where it acts">
+    <div class="fig-box" id="fig-box">
+      <svg id="fig" viewBox="40 66 520 440" role="img" aria-label="Sagittal brain, frontal lobe on the right, with the circuits this drug reaches lit"></svg>
+      <div class="fig-labels" id="fig-labels"></div>
+    </div>
+    <p class="detail" id="detail" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="reg-col" data-region="register" aria-label="Symptoms">
+    <div class="cols" id="cols" aria-hidden="true">
+      <span></span><span></span>
+      <span class="cu" id="cols-unit"></span>
+    </div>
+    <div class="key-wrap" id="key-wrap">
+      <ul class="key-list on" id="key-mind"></ul>
+      <ul class="key-list" id="key-body"></ul>
+    </div>
+  </section>
+
+  <section class="dose" data-region="dose" aria-label="Dose">
+    <div class="readout">
+      <span class="num" id="dose-num">300</span>
+      <span class="unit" id="dose-unit">mg a day</span>
+    </div>
+    <div class="rail-row" data-region="dose-rail">
+      <span class="rail-line"></span>
+      <span class="pin-tick" id="pin-tick"></span>
+      <input type="range" id="dose" min="25" max="800" step="25" value="300" aria-label="Daily dose">
+    </div>
+    <div class="scale" id="dose-scale"></div>
+    <button type="button" class="linkbtn pin-btn" id="pin" aria-pressed="false">Compare with another dose</button>
+  </section>
+
+  <section class="time" data-region="time" aria-label="Time since starting">
+    <div class="time-main">
+      <div class="readout">
+        <span class="num" id="time-num">2</span>
+        <span class="unit" id="time-unit">weeks in</span>
+      </div>
+      <div class="spark-wrap" id="spark-wrap" data-region="track">
+        <div class="pk-rule"></div>
+        <svg id="spark" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="pk-labels"></div>
+        <div class="now-line" id="now-line"></div>
+      </div>
+      <div class="rail-row" data-region="time-rail">
+        <span class="rail-line"></span>
+        <input type="range" id="time" min="0" max="1000" step="1" value="808" aria-label="Time since starting">
+      </div>
+      <div class="scale" id="time-scale"></div>
+    </div>
+  </section>
+
+</main>
+<script src="../data/quetiapine.js"></script>
+<script src="../model.js"></script>
+<script src="../figures/brain-schematic.js"></script>
+<script src="../figures/body.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

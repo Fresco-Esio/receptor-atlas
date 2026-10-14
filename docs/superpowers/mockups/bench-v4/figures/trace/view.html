@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plate viewer</title>
+<!-- Zoomed plate viewer with a plate-pixel grid and overlay layers. Used to read coordinates and check fits.
+     Hash JSON: { src, scale, crop:[x0,y0,x1,y1] (plate px), grid (px step), layers:[{d|pts, stroke, w, fill, dash, dot}] } -->
+<style>html,body{margin:0;background:#fff} svg{display:block} text{font:2.6px sans-serif;fill:#c00}</style>
+</head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async () => {
+  const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  const img = new Image(); img.src = cfg.src; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight, K = cfg.scale || 4;
+  const [x0, y0, x1, y1] = cfg.crop || [0, 0, W, H];
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.getElementById('s');
+  s.setAttribute('width', (x1 - x0) * K); s.setAttribute('height', (y1 - y0) * K);
+  s.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; s.appendChild(e); return e; };
+  el('image', { href: cfg.src, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none' });
+  const g = cfg.grid || 10;
+  for (let x = Math.ceil(x0 / g) * g; x <= x1; x += g) { el('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: x % (g * 5) === 0 ? '#06c' : '#6cf', 'stroke-width': x % (g * 5) === 0 ? 1.4 : 0.5, 'vector-effect': 'non-scaling-stroke', opacity: 0.7 }); if (x % (g * 2) === 0) el('text', { x: x + 0.6, y: y0 + 3 }, x); }
+  for (let y = Math.ceil(y0 / g) * g; y <= y1; y += g) { el('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: y % (g * 5) === 0 ? '#06c' : '#6cf', 'stroke-width': y % (g * 5) === 0 ? 1.4 : 0.5, 'vector-effect': 'non-scaling-stroke', opacity: 0.7 }); if (y % (g * 2) === 0) el('text', { x: x0 + 0.6, y: y + 3 }, y); }
+  for (const L of (cfg.layers || [])) {
+    if (L.d) el('path', { d: L.d, fill: L.fill || 'none', stroke: L.stroke || '#e0f', 'stroke-width': L.w || 1.2, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': L.dash || null, opacity: L.opacity ?? 1 });
+    if (L.pts) L.pts.forEach((p, i) => { el('circle', { cx: p[0], cy: p[1], r: L.r || 0.9, fill: L.stroke || '#e0f' }); if (L.label) el('text', { x: p[0] + 1.2, y: p[1] - 1 }, p[2] ?? i); });
+  }
+  window.VIEW_READY = true;
+})().catch(e => { document.body.textContent = String(e); window.VIEW_READY = true; });
+</script></body></html>

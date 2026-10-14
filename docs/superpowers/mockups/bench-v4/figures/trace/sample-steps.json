@@ -1,0 +1,1 @@
+[{"name":"s","js":"for(let i=0;i<100&&!window.SAMPLE_READY;i++)await new Promise(r=>setTimeout(r,50))","wait":100,"shot":false,"read":"return window.SAMPLE"}]

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brainSchematic preview</title>
+<style>
+  :root {
+    --fig-line: oklch(93% 0.012 85);
+    --fig-fine: oklch(72% 0.02 85 / 0.62);
+    --fig-accent: oklch(64% 0.19 35);
+    --fig-route: oklch(72% 0.02 85 / 0.7);
+    --fig-fill: none;
+    --fig-w: 1.4;
+    --fig-w-fine: 0.8;
+    --fig-w-ring: 1.2;
+  }
+  html, body { margin: 0; background: oklch(16% 0.018 280); color: oklch(93% 0.012 85); }
+  body { min-height: 100vh; display: grid; place-items: start center; padding: 24px 16px; box-sizing: border-box; }
+  #stage { width: 900px; max-width: 100%; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .dbg-anchor { fill: oklch(80% 0.14 230); }
+  .dbg-route { fill: none; stroke: oklch(80% 0.14 230 / 0.9); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .dbg-label { font: 10px ui-monospace, monospace; fill: oklch(80% 0.14 230); }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <h1 class="sr-only">brainSchematic preview</h1>
+  <svg id="fig" role="img" aria-label="Midsagittal brain circuit plate, frontal pole left"></svg>
+</main>
+<script src="brain-schematic.js"></script>
+<script>
+(function () {
+  var F = window.BenchFigures && window.BenchFigures.brainSchematic;
+  var svg = document.getElementById('fig');
+  if (!F) { svg.outerHTML = '<p>brainSchematic failed to load</p>'; return; }
+  var clean = /(^|[?&])clean(=|&|$)/.test(location.search);
+  var NS = 'http://www.w3.org/2000/svg';
+  svg.setAttribute('viewBox', F.viewBox.join(' '));
+  svg.innerHTML = F.markup;
+  var overlay = document.createElementNS(NS, 'g');
+  overlay.setAttribute('class', 'overlay');
+  if (!clean) {
+    Object.keys(F.routes).forEach(function (id) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', 'dbg-route'); p.setAttribute('d', F.routes[id]);
+      overlay.appendChild(p);
+    });
+    Object.keys(F.anchors).forEach(function (id) {
+      var a = F.anchors[id];
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('class', 'dbg-anchor'); c.setAttribute('cx', a[0]); c.setAttribute('cy', a[1]); c.setAttribute('r', 1.6);
+      overlay.appendChild(c);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('class', 'dbg-label'); t.setAttribute('x', a[0] + 6); t.setAttribute('y', a[1] - 6);
+      t.textContent = id;
+      overlay.appendChild(t);
+    });
+    Object.keys(F.labelSlots).forEach(function (id) {
+      var s = F.labelSlots[id];
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('class', 'dbg-anchor'); c.setAttribute('cx', s.at[0]); c.setAttribute('cy', s.at[1]); c.setAttribute('r', 2);
+      c.style.fill = 'oklch(80% 0.16 140)';
+      overlay.appendChild(c);
+    });
+  }
+  svg.appendChild(overlay);
+})();
+</script>
+</body>
+</html>

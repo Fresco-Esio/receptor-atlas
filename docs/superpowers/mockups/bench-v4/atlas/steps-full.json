@@ -1,0 +1,12 @@
+[
+ {"name":"dose50","js":"const d=document.getElementById('dose');d.value=50;d.dispatchEvent(new Event('input'));","wait":1200,"audit":true},
+ {"name":"dose800","js":"const d=document.getElementById('dose');d.value=800;d.dispatchEvent(new Event('input'));","wait":1200,"audit":true},
+ {"name":"dose300-1h","js":"const d=document.getElementById('dose');d.value=300;d.dispatchEvent(new Event('input'));const t=document.getElementById('time');t.value=0;t.dispatchEvent(new Event('input'));","wait":1200,"audit":true},
+ {"name":"dose300-2wk","js":"const t=document.getElementById('time');t.value=808;t.dispatchEvent(new Event('input'));","wait":900},
+ {"name":"hold-hall","js":"document.querySelector('[data-sym=\"hall\"]').click();","wait":900,"audit":true},
+ {"name":"hover-dmood","js":"document.querySelector('[data-sym=\"hall\"]').click();document.querySelector('[data-sym=\"hall\"]').click();document.querySelector('[data-sym=\"dmood\"]').dispatchEvent(new Event('mouseenter'));","wait":900},
+ {"name":"release","js":"document.querySelector('[data-sym=\"dmood\"]').dispatchEvent(new Event('mouseleave'));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));","wait":700},
+ {"name":"body","js":"document.getElementById('view-body').click();","wait":1300,"audit":true},
+ {"name":"body-dose800","js":"const d=document.getElementById('dose');d.value=800;d.dispatchEvent(new Event('input'));","wait":1200,"audit":true},
+ {"name":"mind-compare","js":"document.getElementById('view-mind').click();const d=document.getElementById('dose');d.value=400;d.dispatchEvent(new Event('input'));document.getElementById('pin').click();d.value=50;d.dispatchEvent(new Event('input'));","wait":1400,"audit":true}
+]

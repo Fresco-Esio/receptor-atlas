@@ -1,0 +1,1 @@
+[{"name":"out","js":"for(let i=0;i<200&&!window.TRACE;i++)await new Promise(r=>setTimeout(r,100))","wait":200,"shot":true,"read":"return window.TRACE"}]

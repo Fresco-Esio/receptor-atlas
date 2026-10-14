@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit self-test: voids</title>
+<style>
+html, body { margin: 0; background: #fff; color: #000; font: 16px/20px sans-serif; }
+body { width: 1000px; height: 600px; position: relative; overflow: hidden; }
+main { position: absolute; inset: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.t { position: absolute; margin: 0; white-space: nowrap; }
+svg.layer { position: absolute; left: 0; top: 0; }
+#mid { left: 10px; top: 300px; }
+</style>
+</head>
+<!-- Content: a bar across the top (y 10 to 30), a bar across the bottom (y 560 to 580), and one label on the left (y 300 to 318).
+     Expected: fullWidth about 264 (rows 30 to 300, the label blocks the rest). Columns (thirds): the left third is about 264
+     (its label splits it), the middle and right thirds are about 528 each (y 30 to 560). Largest about 528 at x 333 to 667.
+     The space above the top bar and below the bottom bar is margin, not a void, and must not be counted. -->
+<body>
+<main>
+<h1 class="sr" data-audit-ignore>Audit self-test: voids</h1>
+<svg class="layer" width="1000" height="600" viewBox="0 0 1000 600" aria-hidden="true">
+  <rect x="0" y="10" width="1000" height="20" fill="#000"/>
+  <rect x="0" y="560" width="1000" height="20" fill="#000"/>
+</svg>
+<p class="t" id="mid">Middle left</p>
+</main>
+</body>
+</html>

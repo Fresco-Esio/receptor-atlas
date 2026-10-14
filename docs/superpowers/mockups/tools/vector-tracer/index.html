@@ -1,0 +1,2030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector tracer</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #15171c; --panel: #1c1f26; --panel2: #242830; --line: #343a46;
+    --ink: #e2e6ee; --dim: #8b94a4; --acc: #5fc4ff; --acc2: #ffcc66; --bad: #ff8a8a; --canvas: #0e1014;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 12px/1.35 system-ui, "Segoe UI", sans-serif; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+  button, input, select { font: inherit; color: var(--ink); }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  button:hover { border-color: #56606f; }
+  button[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); }
+  button.pri { border-color: var(--acc); }
+  button.ic { padding: 1px 5px; font-size: 12px; }
+  input[type=number], input[type=text] { width: 74px; background: #15181e; border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+  input[type=text].wide { width: 100%; }
+  input[type=color] { width: 34px; height: 22px; padding: 0; border: 1px solid var(--line); background: none; }
+  input[type=range] { width: 110px; accent-color: var(--acc); }
+  select { background: #15181e; border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+  kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font: 12px ui-monospace, monospace; color: var(--dim); }
+  .dim { color: var(--dim); }
+  .tiny { font-size: 12px; }
+  .sep { width: 1px; height: 20px; background: var(--line); }
+  .grow { flex: 1; }
+  header.bar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header.bar .grp { display: flex; gap: 5px; align-items: center; }
+  .brand { font-size: 13px; font-weight: 600; margin: 0; }
+  .n58 { width: 58px; }
+  .docname { width: 140px !important; }
+  .work { display: grid; grid-template-columns: 236px minmax(0, 1fr) 270px; min-height: 0; }
+  .panel { overflow: auto; background: var(--panel); min-height: 0; }
+  #left { border-right: 1px solid var(--line); }
+  #right { border-left: 1px solid var(--line); }
+  .panel section { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .panel h2, .panel h3 { font-size: 12px; margin: 0 0 6px; color: var(--dim); font-weight: 600; text-transform: none; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 4px; border: 1px solid transparent; }
+  .lrow.act { border-color: var(--acc); background: rgba(95,196,255,.06); }
+  .lrow input.lname { order: -1; flex: 1 1 100%; min-width: 0; width: auto; background: transparent; border-color: transparent; }
+  .lrow .cnt { color: var(--dim); font-size: 12px; min-width: 16px; text-align: right; }
+  .shp { margin: 1px 0 1px 26px; padding: 1px 6px; border-radius: 3px; cursor: pointer; color: var(--dim); font-size: 12px; }
+  .shp:hover { color: var(--ink); }
+  .shp.sel { color: var(--acc); background: rgba(95,196,255,.1); }
+  .refrow { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 4px; cursor: pointer; }
+  .refrow.sel { background: rgba(95,196,255,.1); color: var(--acc); }
+  .refrow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fld { display: flex; align-items: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+  .fld > span { color: var(--dim); min-width: 70px; }
+  .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 5px 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 4px 0; }
+  .pair label { display: flex; align-items: center; gap: 4px; color: var(--dim); }
+  .pair input { width: 100%; min-width: 0; }
+  #stage { position: relative; min-width: 0; min-height: 0; background: var(--canvas); overflow: hidden; }
+  #svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #svg.panning, body.panning #svg { cursor: grabbing; }
+  body[data-tool="pen"] #svg { cursor: crosshair; }
+  body[data-tool="direct"] #svg { cursor: default; }
+  body[data-tool="hand"] #svg { cursor: grab; }
+  #content path { fill-rule: evenodd; }
+  #refs, #content, #ov { pointer-events: none; }
+  #ov .sel-outline { fill: none; stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .9; pointer-events: none; }
+  #ov .hl { stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .75; }
+  #ov .hc { fill: var(--canvas); stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .anc { fill: var(--canvas); stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .anc.on { fill: var(--acc2); stroke: var(--acc2); }
+  #ov .box { fill: none; stroke: var(--acc); stroke-dasharray: 4 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .bh { fill: var(--canvas); stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .stem { stroke: var(--acc); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .prev { fill: none; stroke: var(--acc2); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #ov .marq { fill: rgba(95,196,255,.08); stroke: var(--acc); stroke-dasharray: 3 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .hint { position: absolute; left: 10px; bottom: 8px; color: var(--dim); background: rgba(21,23,28,.8); padding: 3px 8px; border-radius: 4px; pointer-events: none; max-width: calc(100% - 20px); }
+  footer.status { display: flex; gap: 18px; align-items: center; padding: 4px 10px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); flex-wrap: wrap; }
+  #msg { color: var(--acc2); margin-left: auto; }
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; max-width: 560px; width: calc(100% - 40px); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog h3 { margin: 0 0 8px; font-size: 14px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 12px; }
+  .keys b { font-weight: 600; color: var(--ink); }
+  #projList button { display: block; width: 100%; text-align: left; margin: 3px 0; }
+  @media (max-width: 900px) { .work { grid-template-columns: 200px minmax(0,1fr) 230px; } }
+</style>
+</head>
+<body data-tool="select">
+<header class="bar">
+  <h1 class="brand">Vector tracer</h1>
+  <input id="docName" class="docname" type="text" value="untitled" aria-label="Document name" title="Used for Save and for exported file names">
+  <span class="sep"></span>
+  <div class="grp">
+    <button data-tool="select" title="Select (V)">Select <kbd>V</kbd></button>
+    <button data-tool="direct" title="Direct select (A)">Direct <kbd>A</kbd></button>
+    <button data-tool="pen" title="Pen (P)">Pen <kbd>P</kbd></button>
+    <button data-tool="hand" title="Hand (H)">Hand <kbd>H</kbd></button>
+  </div>
+  <span class="sep"></span>
+  <div class="grp"><button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button></div>
+  <span class="sep"></span>
+  <div class="grp"><button id="fit" title="Fit (F)">Fit</button><button id="one" title="100% (1)">1:1</button><span id="zoom" class="dim"></span></div>
+  <span class="sep"></span>
+  <div class="grp"><button id="addImg" title="Add a reference image (or drop / paste one onto the canvas)">Add image</button><button id="impSvg">Import SVG</button><button id="expSvg">Export SVG</button><button id="expJson">Export JSON</button></div>
+  <span class="sep"></span>
+  <div class="grp"><button id="newDoc">New</button><button id="openBtn">Open</button><button id="save" class="pri" title="Save (Ctrl+S)">Save</button><span id="saveState" class="dim"></span></div>
+  <span class="grow"></span>
+  <button id="helpBtn" title="Keyboard shortcuts (?)">Keys ?</button>
+</header>
+
+<div class="work">
+  <aside id="left" class="panel">
+    <section>
+      <div class="head"><h2>Layers</h2><button id="addLayer" title="New layer above the active one">+ Layer</button></div>
+      <div id="layers"></div>
+    </section>
+    <section>
+      <div class="head"><h2>Reference images</h2></div>
+      <div id="refList"></div>
+      <p class="dim tiny">Add, drop or paste an image. Several are allowed; each can be locked, hidden or faded.</p>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="Drawing canvas">
+      <g id="refs"></g>
+      <g id="content"></g>
+      <g id="ov"></g>
+    </svg>
+    <div id="hint" class="hint"></div>
+  </main>
+
+  <aside id="right" class="panel"><div id="inspector"></div></aside>
+</div>
+
+<footer class="status">
+  <span id="cur">x 0.0, y 0.0</span>
+  <span id="toolName"></span>
+  <span id="selInfo"></span>
+  <span id="msg"></span>
+</footer>
+
+<dialog id="helpDlg">
+  <h3>Keyboard</h3>
+  <div class="keys">
+    <b>V A P H</b><span>Select, direct, pen, hand tools</span>
+    <b>Space / middle drag</b><span>Pan (any tool). Wheel zooms around the cursor</span>
+    <b>F / 1</b><span>Fit the drawing / 100% (1 unit = 1 CSS px)</span>
+    <b>Ctrl+Z / Ctrl+Shift+Z</b><span>Undo / redo (Ctrl+Y also redoes)</span>
+    <b>Ctrl+S</b><span>Save (server: projects/ folder; plain file: download + autosave)</span>
+    <b>Ctrl+D / Ctrl+C / Ctrl+V</b><span>Duplicate / copy / paste shapes</span>
+    <b>Ctrl+A</b><span>Select all shapes (select tool) or all nodes (direct tool)</span>
+    <b>Arrows</b><span>Nudge selection by 1 unit; Shift = 10</span>
+    <b>Delete</b><span>Delete selected nodes, else selected shapes or reference</span>
+    <b>[ / ]</b><span>Send backward / bring forward. Shift = to back / to front</span>
+    <b>Pen: click</b><span>Corner node. Click and drag: smooth node with symmetric handles. Alt during drag breaks the handles</span>
+    <b>Pen: click first node</b><span>Close the path</span>
+    <b>Pen: click an open endpoint</b><span>Resume that path. Clicking another open path's endpoint joins the two</span>
+    <b>Pen: Backspace</b><span>Remove the last point you placed</span>
+    <b>Pen: Enter / Esc</b><span>End the path (it stays open)</span>
+    <b>Direct: alt-drag a node</b><span>Pull handles out of a corner node (or break a smooth one)</span>
+    <b>Direct: double-click a segment</b><span>Insert a node on the nearest segment (distance based)</span>
+    <b>Direct: C</b><span>Convert selected nodes between corner and smooth</span>
+    <b>Direct: X / J</b><span>Split the path at the selected node / join two selected endpoints</span>
+    <b>M</b><span>Smooth the selected paths (refit with Bezier curves)</span>
+    <b>N</b><span>Snap the selected paths to the nearest dark line or edge of the reference</span>
+    <b>Shift-click / marquee</b><span>Add to the selection / select inside a rectangle</span>
+    <b>Esc</b><span>Clear the selection, or end the pen path</span>
+  </div>
+  <p><button id="helpClose">Close</button></p>
+</dialog>
+
+<dialog id="openDlg">
+  <h3>Open a saved project</h3>
+  <div id="projList"></div>
+  <p><button id="openClose">Close</button></p>
+</dialog>
+
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<input type="file" id="svgIn" accept=".svg,image/svg+xml" hidden>
+<input type="file" id="jsonIn" accept=".json,application/json" hidden>
+
+<script type="module">
+/* ==========================================================================
+   Vector tracer. One inline module on purpose: browsers refuse to load
+   separate ES module files from file://, and this page is opened by
+   double-click as well as served by serve.mjs.
+
+   Sections: 1 model and helpers   2 geometry   3 reference images
+             4 view                5 hit testing  6 rendering
+             7 pointer tools       8 edits and commands
+             9 layers and references   10 inspector   11 snap and smooth
+             12 import and export  13 saving   14 keyboard   15 boot and test API
+
+   Document: { name, layers: [{ id, name, visible, locked, shapes: [...] }], refs: [...] }
+   shape:    { id, name, subs: [{ closed, nodes: [{ p, i, o, s }] }], style: { stroke, width, fill, opacity } }
+   p is the anchor, i and o are the incoming and outgoing Bezier handles (absolute, document units).
+   s marks a smooth node (its handles are kept collinear while one is dragged).
+   ========================================================================== */
+
+/* ---------- 1. model and helpers ---------- */
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const near = (a, b, tol) => dist(a, b) <= tol;
+const num3 = v => String(Math.round(v * 1000) / 1000);
+const fmt = v => String(Math.round(v * 100) / 100);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let seq = 0;
+const uid = p => p + Date.now().toString(36).slice(-4) + (++seq).toString(36);
+let pathSeq = 0;
+const rotv = (v, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
+const unrotv = (v, deg) => rotv(v, -deg);
+const DEFAULT_STYLE = { stroke: '#7fd3ff', width: 1, fill: null, opacity: 1 };
+const defaults = { ...DEFAULT_STYLE };
+const newLayer = name => ({ id: uid('L'), name, visible: true, locked: false, shapes: [] });
+const newDoc = () => ({ format: 'vector-tracer', version: 1, name: 'untitled', layers: [newLayer('Layer 1')], refs: [] });
+let doc = newDoc();
+const imgs = new Map();              // ref id -> { src, natW, natH, lum, lw, lh }; kept out of undo snapshots
+const undoStack = [], redoStack = [];
+let tx = null, dirty = false, raf = 0, asTimer = 0;
+const AS_KEY = 'vector-tracer:autosave';
+const st = {
+  tool: 'select', sel: new Set(), nodes: [], refSel: null, pen: null,
+  view: { x: 0, y: 0, w: 800, h: 600 }, space: false, drag: null, hover: null,
+  activeLayer: null, lastClick: null, clip: null, pasteN: 0, server: false,
+};
+const stage = $('stage'), svg = $('svg');
+
+const locateLayer = id => doc.layers.find(L => L.id === id) || null;
+function locateShape(sid) { for (const L of doc.layers) { const s = L.shapes.find(x => x.id === sid); if (s) return { s, L }; } return null; }
+const locateRef = id => doc.refs.find(r => r.id === id) || null;
+const selShapes = () => [...st.sel].map(locateShape).filter(Boolean);
+const nodeOf = k => { const L = locateShape(k.sid); return L && L.s.subs[k.si] ? L.s.subs[k.si].nodes[k.ni] || null : null; };
+const sameNode = (a, b) => a.sid === b.sid && a.si === b.si && a.ni === b.ni;
+function ensureActive() { if (!locateLayer(st.activeLayer)) st.activeLayer = doc.layers[doc.layers.length - 1].id; }
+function targetLayer() {
+  ensureActive();
+  const a = locateLayer(st.activeLayer);
+  if (a.visible && !a.locked) return a;
+  const ok = [...doc.layers].reverse().find(L => L.visible && !L.locked);
+  if (ok) return ok;
+  const L = newLayer('Layer ' + (doc.layers.length + 1)); doc.layers.push(L); st.activeLayer = L.id; return L;
+}
+/* drop selection or pen state that points at things which no longer exist */
+function sanitize() {
+  for (const id of [...st.sel]) if (!locateShape(id)) st.sel.delete(id);
+  st.nodes = st.nodes.filter(k => nodeOf(k));
+  if (st.pen && !(locateShape(st.pen.sid) && locateShape(st.pen.sid).s.subs[st.pen.si])) st.pen = null;
+  if (st.refSel && !locateRef(st.refSel)) st.refSel = null;
+}
+function clearSel() { st.sel = new Set(); st.nodes = []; st.refSel = null; }
+function selectOnly(id) { st.sel = new Set([id]); st.nodes = []; st.refSel = null; }
+function toggleSel(id) { if (st.sel.has(id)) st.sel.delete(id); else st.sel.add(id); }
+
+/* ---------- 2. geometry ---------- */
+function segPairs(sub) {
+  const n = sub.nodes.length, out = [];
+  for (let k = 0; k + 1 < n; k++) out.push([k, k + 1]);
+  if (sub.closed && n > 1) out.push([n - 1, 0]);
+  return out;
+}
+const cubicOf = (sub, a, b) => [sub.nodes[a].p, sub.nodes[a].o, sub.nodes[b].i, sub.nodes[b].p];
+function cubicAt(c, t) {
+  const u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t;
+  return [0, 1].map(k => A * c[0][k] + B * c[1][k] + C * c[2][k] + D * c[3][k]);
+}
+const curvePts = (c, n) => Array.from({ length: n + 1 }, (_, j) => cubicAt(c, j / n));
+function distSeg(P, A, B) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy;
+  const t = L ? clamp(((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / L, 0, 1) : 0;
+  return Math.hypot(P[0] - A[0] - t * dx, P[1] - A[1] - t * dy);
+}
+function subDist(sub, P) {
+  let best = Infinity;
+  for (const [a, b] of segPairs(sub)) {
+    const pts = curvePts(cubicOf(sub, a, b), 14);
+    for (let j = 1; j < pts.length; j++) best = Math.min(best, distSeg(P, pts[j - 1], pts[j]));
+  }
+  return best;
+}
+/* nearest point on a sub-path, by distance to the curve (not to any DOM element) */
+function nearestOnSub(sub, P) {
+  let best = { d: Infinity };
+  segPairs(sub).forEach(([a, b]) => {
+    const c = cubicOf(sub, a, b);
+    let bt = 0, bd = Infinity;
+    for (let j = 0; j <= 40; j++) { const d = dist(P, cubicAt(c, j / 40)); if (d < bd) { bd = d; bt = j / 40; } }
+    for (let j = -20; j <= 20; j++) { const t = clamp(bt + j / 800, 0, 1), d = dist(P, cubicAt(c, t)); if (d < bd) { bd = d; bt = t; } }
+    if (bd < best.d) best = { d: bd, a, b, t: bt };
+  });
+  return best;
+}
+/* split segment a->b at parameter t (de Casteljau); returns the index of the new node */
+function splitSegment(sub, a, b, t) {
+  const A = sub.nodes[a], B = sub.nodes[b];
+  const L = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const p01 = L(A.p, A.o), p12 = L(A.o, B.i), p23 = L(B.i, B.p), p012 = L(p01, p12), p123 = L(p12, p23), m = L(p012, p123);
+  A.o = p01; B.i = p23;
+  sub.nodes.splice(a + 1, 0, { p: m, i: p012, o: p123, s: true });
+  return a + 1;
+}
+function boundsOf(subs) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); };
+  for (const sub of subs) {
+    for (const n of sub.nodes) add(n.p);
+    for (const [a, b] of segPairs(sub)) for (const q of curvePts(cubicOf(sub, a, b), 12)) add(q);
+  }
+  return isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+/* copy of subs with f applied to every anchor and handle */
+const mapSubs = (subs, f) => subs.map(sub => ({ closed: sub.closed, nodes: sub.nodes.map(n => ({ p: f(n.p), i: f(n.i), o: f(n.o), s: n.s })) }));
+const applyOrig = (orig, f) => { for (const o of orig) { const L = locateShape(o.id); if (L) L.s.subs = mapSubs(o.subs, f); } };
+const origOf = shapes => shapes.map(({ s }) => ({ id: s.id, subs: clone(s.subs) }));
+const reversedNodes = nodes => nodes.slice().reverse().map(n => ({ p: n.p.slice(), i: n.o.slice(), o: n.i.slice(), s: n.s }));
+function reverseSub(sub) { sub.nodes = reversedNodes(sub.nodes); }
+const pathD = s => s.subs.map(subD).join(' ');
+function subD(sub) {
+  const n = sub.nodes;
+  if (!n.length) return '';
+  let d = `M${num3(n[0].p[0])} ${num3(n[0].p[1])}`;
+  for (let k = 1; k < n.length; k++) d += ` C${num3(n[k - 1].o[0])} ${num3(n[k - 1].o[1])} ${num3(n[k].i[0])} ${num3(n[k].i[1])} ${num3(n[k].p[0])} ${num3(n[k].p[1])}`;
+  if (sub.closed && n.length > 1) d += ` C${num3(n[n.length - 1].o[0])} ${num3(n[n.length - 1].o[1])} ${num3(n[0].i[0])} ${num3(n[0].i[1])} ${num3(n[0].p[0])} ${num3(n[0].p[1])} Z`;
+  else if (sub.closed) d += ' Z';
+  return d;
+}
+/* parse path data (all commands, absolute and relative; arcs become cubics) into subs */
+function parsePathD(d) {
+  const s = String(d), subs = [];
+  let i = 0, cur = null, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0, lc = null, lq = null;
+  const skip = () => { while (i < s.length && /[\s,]/.test(s[i])) i++; };
+  const num = () => {
+    skip();
+    const m = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(i, i + 40));
+    if (!m) throw new Error(`path data: number expected at ${i}`);
+    i += m[0].length; return parseFloat(m[0]);
+  };
+  const flag = () => { skip(); const c = s[i++]; if (c !== '0' && c !== '1') throw new Error('path data: arc flag expected'); return c === '1' ? 1 : 0; };
+  const start = (x, y) => { cur = { closed: false, nodes: [{ p: [x, y], i: [x, y], o: [x, y], s: false }] }; subs.push(cur); };
+  const lineTo = (x, y) => { if (!cur) start(cx, cy); cur.nodes.push({ p: [x, y], i: [x, y], o: [x, y], s: false }); };
+  const curveTo = (c1, c2, p) => {
+    if (!cur) start(cx, cy);
+    cur.nodes[cur.nodes.length - 1].o = c1;
+    cur.nodes.push({ p, i: c2, o: p.slice(), s: false });
+  };
+  const closeSub = () => {
+    if (!cur) return;
+    cur.closed = true;
+    const n = cur.nodes;
+    if (n.length > 1 && dist(n[0].p, n[n.length - 1].p) < 1e-6) { n[0].i = n[n.length - 1].i; n.pop(); }
+    cur = null;
+  };
+  for (;;) {
+    skip();
+    if (i >= s.length) break;
+    if (/[a-zA-Z]/.test(s[i])) {
+      cmd = s[i++];
+      if (cmd === 'z' || cmd === 'Z') { closeSub(); cx = sx; cy = sy; lc = lq = null; continue; }
+    } else if (!cmd) throw new Error('path data must start with a command');
+    if (!/[mMlLhHvVcCsSqQtTaA]/.test(cmd)) throw new Error('path data: unknown command ' + cmd);
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    const ox = rel ? cx : 0, oy = rel ? cy : 0;
+    if (C === 'M') {
+      const x = ox + num(), y = oy + num();
+      cx = sx = x; cy = sy = y; start(x, y); cur.closed = false;
+      cmd = rel ? 'l' : 'L'; lc = lq = null;
+    } else if (C === 'L') {
+      const x = ox + num(), y = oy + num(); lineTo(x, y); cx = x; cy = y; lc = lq = null;
+    } else if (C === 'H') {
+      const x = (rel ? cx : 0) + num(); lineTo(x, cy); cx = x; lc = lq = null;
+    } else if (C === 'V') {
+      const y = (rel ? cy : 0) + num(); lineTo(cx, y); cy = y; lc = lq = null;
+    } else if (C === 'C' || C === 'S') {
+      const c1 = C === 'C' ? [ox + num(), oy + num()] : (lc ? [2 * cx - lc[0], 2 * cy - lc[1]] : [cx, cy]);
+      const c2 = [ox + num(), oy + num()], p = [ox + num(), oy + num()];
+      curveTo(c1, c2, p); cx = p[0]; cy = p[1]; lc = c2; lq = null;
+    } else if (C === 'Q' || C === 'T') {
+      const q = C === 'Q' ? [ox + num(), oy + num()] : (lq ? [2 * cx - lq[0], 2 * cy - lq[1]] : [cx, cy]);
+      const p = [ox + num(), oy + num()];
+      const c1 = [cx + 2 / 3 * (q[0] - cx), cy + 2 / 3 * (q[1] - cy)], c2 = [p[0] + 2 / 3 * (q[0] - p[0]), p[1] + 2 / 3 * (q[1] - p[1])];
+      curveTo(c1, c2, p); cx = p[0]; cy = p[1]; lq = q; lc = null;
+    } else if (C === 'A') {
+      const rx = num(), ry = num(), phi = num(), fa = flag(), fs = flag(), x = ox + num(), y = oy + num();
+      if (!cur) start(cx, cy);
+      for (const c of arcToCubics(cx, cy, rx, ry, phi, fa, fs, x, y)) curveTo([c[0], c[1]], [c[2], c[3]], [c[4], c[5]]);
+      cx = x; cy = y; lc = lq = null;
+    }
+  }
+  for (const sub of subs) for (const n of sub.nodes) n.s = isSmoothNode(n);
+  return subs;
+}
+/* a node is smooth when its two handles exist and point the same way (within 14 degrees) */
+function isSmoothNode(n) {
+  const a = [n.p[0] - n.i[0], n.p[1] - n.i[1]], b = [n.o[0] - n.p[0], n.o[1] - n.p[1]];
+  const la = Math.hypot(...a), lb = Math.hypot(...b);
+  if (la < 1e-6 || lb < 1e-6) return false;
+  return (a[0] * b[0] + a[1] * b[1]) / (la * lb) > Math.cos(14 * Math.PI / 180);
+}
+/* SVG endpoint arc to cubic segments (F.6.5 of the SVG spec); returns [c1x,c1y,c2x,c2y,x,y] per piece */
+function arcToCubics(x1, y1, rx, ry, phi, fa, fs, x2, y2) {
+  if (x1 === x2 && y1 === y2) return [];
+  rx = Math.abs(rx); ry = Math.abs(ry);
+  if (!rx || !ry) return [[x1, y1, x2, y2, x2, y2]];
+  const p = phi * Math.PI / 180, cp = Math.cos(p), sp = Math.sin(p);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cp * dx + sp * dy, y1p = -sp * dx + cp * dy;
+  const lam = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry);
+  if (lam > 1) { rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p, den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  let co = Math.sqrt(Math.max(0, num / den));
+  if (fa === fs) co = -co;
+  const cxp = co * rx * y1p / ry, cyp = -co * ry * x1p / rx;
+  const cx = cp * cxp - sp * cyp + (x1 + x2) / 2, cy = sp * cxp + cp * cyp + (y1 + y2) / 2;
+  const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  let dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  if (!fs && dt > 0) dt -= 2 * Math.PI; else if (fs && dt < 0) dt += 2 * Math.PI;
+  const n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2) - 1e-9)), d = dt / n, k = 4 / 3 * Math.tan(d / 4);
+  const pt = t => { const x = rx * Math.cos(t), y = ry * Math.sin(t); return [cx + cp * x - sp * y, cy + sp * x + cp * y]; };
+  const dv = t => { const x = -rx * Math.sin(t), y = ry * Math.cos(t); return [cp * x - sp * y, sp * x + cp * y]; };
+  const out = [];
+  let a = t1;
+  for (let j = 0; j < n; j++) {
+    const a2 = a + d, P0 = pt(a), P3 = pt(a2), D0 = dv(a), D3 = dv(a2);
+    out.push([P0[0] + k * D0[0], P0[1] + k * D0[1], P3[0] - k * D3[0], P3[1] - k * D3[1], P3[0], P3[1]]);
+    a = a2;
+  }
+  return out;
+}
+/* 2x3 affine matrices as [a,b,c,d,e,f]: x' = a x + c y + e, y' = b x + d y + f */
+const mulM = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+const applyM = (M, p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
+function parseTransform(str) {
+  let M = [1, 0, 0, 1, 0, 0];
+  if (!str) return M;
+  const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
+  let m;
+  while ((m = re.exec(str))) {
+    const a = m[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    let T = [1, 0, 0, 1, 0, 0];
+    if (m[1] === 'matrix') T = a;
+    else if (m[1] === 'translate') T = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
+    else if (m[1] === 'scale') T = [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0];
+    else if (m[1] === 'rotate') {
+      const r = (a[0] || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+      T = [c, s, -s, c, 0, 0];
+      if (a.length > 2) T = mulM(mulM([1, 0, 0, 1, a[1], a[2]], T), [1, 0, 0, 1, -a[1], -a[2]]);
+    } else if (m[1] === 'skewX') T = [1, 0, Math.tan((a[0] || 0) * Math.PI / 180), 1, 0, 0];
+    else if (m[1] === 'skewY') T = [1, Math.tan((a[0] || 0) * Math.PI / 180), 0, 1, 0, 0];
+    M = mulM(M, T);
+  }
+  return M;
+}
+
+/* ---------- 3. reference images ---------- */
+function refCenter(r) { return [r.x + r.w / 2, r.y + r.h / 2]; }
+function refCornerWorld(r, sx, sy) { const c = refCenter(r), v = rotv([sx * r.w / 2, sy * r.h / 2], r.rot); return [c[0] + v[0], c[1] + v[1]]; }
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+}
+async function addRefBlob(blob, name = 'image', at = null) {
+  const src = await blobToDataURL(blob);
+  const probe = new Image(); probe.src = src; await probe.decode();
+  const natW = probe.naturalWidth, natH = probe.naturalHeight;
+  const k = Math.min(1, 1600 / Math.max(natW, natH));
+  const w = natW * k, h = natH * k;
+  const c = at || clientToDoc(stage.getBoundingClientRect().left + stage.clientWidth / 2, stage.getBoundingClientRect().top + stage.clientHeight / 2);
+  const id = uid('R');
+  imgs.set(id, { src, natW, natH, lum: null, lw: 0, lh: 0 });
+  command(() => doc.refs.push({ id, name, x: c[0] - w / 2, y: c[1] - h / 2, w, h, rot: 0, opacity: 0.5, locked: false, visible: true, natW, natH }));
+  clearSel(); st.refSel = id; setTool('select');
+  msg(`added ${name} (${natW} x ${natH} px)`);
+  return id;
+}
+/* luminance of the reference at a document point (0..255, white outside the picture), bilinear */
+function refLum(r, X, Y) {
+  const m = imgs.get(r.id), L = m && m.lum;
+  if (!L) return 255;
+  const dl = unrotv([X - (r.x + r.w / 2), Y - (r.y + r.h / 2)], r.rot);
+  const px = (dl[0] + r.w / 2) / r.w * m.lw - 0.5, py = (dl[1] + r.h / 2) / r.h * m.lh - 0.5;
+  if (px < 0 || py < 0 || px >= m.lw - 1 || py >= m.lh - 1) return 255;
+  const x0 = Math.floor(px), y0 = Math.floor(py), fx = px - x0, fy = py - y0, i = y0 * m.lw + x0;
+  return L[i] * (1 - fx) * (1 - fy) + L[i + 1] * fx * (1 - fy) + L[i + m.lw] * (1 - fx) * fy + L[i + m.lw + 1] * fx * fy;
+}
+async function ensureLum(r) {
+  const m = imgs.get(r.id);
+  if (!m) return null;
+  if (m.lum) return m;
+  const img = new Image(); img.src = m.src; await img.decode();
+  const k = Math.min(1, 2000 / Math.max(m.natW, m.natH));
+  const lw = Math.max(1, Math.round(m.natW * k)), lh = Math.max(1, Math.round(m.natH * k));
+  const cv = document.createElement('canvas'); cv.width = lw; cv.height = lh;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, lw, lh);
+  const px = cx.getImageData(0, 0, lw, lh).data, lum = new Float32Array(lw * lh);
+  for (let i = 0; i < lw * lh; i++) {
+    const a = px[4 * i + 3] / 255;   // composite over white so transparent pixels read as paper
+    lum[i] = (0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2]) * a + 255 * (1 - a);
+  }
+  m.lum = lum; m.lw = lw; m.lh = lh;
+  return m;
+}
+
+/* ---------- 4. view ---------- */
+function unitsPerPx() { const r = svg.getBoundingClientRect(); return Math.max(st.view.w / (r.width || 1), st.view.h / (r.height || 1)) || 1; }
+function clientToDoc(cx, cy) {
+  const r = svg.getBoundingClientRect(), u = unitsPerPx(), v = st.view;
+  return [v.x + v.w / 2 + (cx - (r.left + r.width / 2)) * u, v.y + v.h / 2 + (cy - (r.top + r.height / 2)) * u];
+}
+function docToClient(x, y) {
+  const r = svg.getBoundingClientRect(), u = unitsPerPx(), v = st.view;
+  return [r.left + r.width / 2 + (x - (v.x + v.w / 2)) / u, r.top + r.height / 2 + (y - (v.y + v.h / 2)) / u];
+}
+function applyView() {
+  const v = st.view;
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  $('zoom').textContent = Math.round(100 / unitsPerPx()) + '%';
+  renderOverlay();
+}
+function setView(x, y, w, h) { st.view = { x, y, w, h }; applyView(); }
+function contentBounds() {
+  const subs = [], boxes = [];
+  for (const L of doc.layers) if (L.visible) for (const s of L.shapes) subs.push(...s.subs);
+  const b = boundsOf(subs);
+  if (b) boxes.push(b);
+  for (const r of doc.refs) if (r.visible !== false) boxes.push({ x: r.x, y: r.y, w: r.w, h: r.h });
+  if (!boxes.length) return null;
+  const x0 = Math.min(...boxes.map(q => q.x)), y0 = Math.min(...boxes.map(q => q.y));
+  const x1 = Math.max(...boxes.map(q => q.x + q.w)), y1 = Math.max(...boxes.map(q => q.y + q.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+function fitView() {
+  const r = svg.getBoundingClientRect(), b = contentBounds() || { x: 0, y: 0, w: 800, h: 600 };
+  const pad = Math.max(b.w, b.h) * 0.05 + 4;
+  const bw = b.w + 2 * pad, bh = b.h + 2 * pad;
+  const u = Math.max(bw / (r.width || 1), bh / (r.height || 1)) || 1;
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  setView(cx - (r.width || 1) * u / 2, cy - (r.height || 1) * u / 2, (r.width || 1) * u, (r.height || 1) * u);
+}
+function oneToOne() {
+  const r = svg.getBoundingClientRect(), v = st.view, cx = v.x + v.w / 2, cy = v.y + v.h / 2;
+  setView(cx - r.width / 2, cy - r.height / 2, r.width, r.height);
+}
+function zoomAt(cx, cy, factor) {
+  const P = clientToDoc(cx, cy), v = st.view;
+  setView(P[0] - (P[0] - v.x) * factor, P[1] - (P[1] - v.y) * factor, v.w * factor, v.h * factor);
+}
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+
+/* ---------- 5. hit testing (geometry, never event targets) ---------- */
+/* pickable shapes, topmost first, from visible unlocked layers */
+function pickable() {
+  const out = [];
+  for (let k = doc.layers.length - 1; k >= 0; k--) {
+    const L = doc.layers[k];
+    if (!L.visible || L.locked) continue;
+    for (let j = L.shapes.length - 1; j >= 0; j--) out.push({ s: L.shapes[j], L });
+  }
+  return out;
+}
+function insidePolys(s, P) {
+  let inside = false;
+  for (const sub of s.subs) {
+    if (!sub.closed) continue;
+    const poly = [];
+    for (const [a, b] of segPairs(sub)) poly.push(...curvePts(cubicOf(sub, a, b), 10).slice(0, -1));
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > P[1]) !== (b[1] > P[1]) && P[0] < (b[0] - a[0]) * (P[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+  }
+  return inside;
+}
+function shapeHit(s, P, tol) {
+  const w = s.style.width || 1;
+  for (const sub of s.subs) if (subDist(sub, P) <= tol + w / 2) return true;
+  return !!(s.style.fill && s.subs.some(x => x.closed) && insidePolys(s, P));
+}
+const shapesAt = (P, tol) => pickable().filter(({ s }) => shapeHit(s, P, tol));
+/* anchor nearest the pointer among every pickable shape */
+function anchorHit(P, tol) {
+  let best = null;
+  for (const { s } of pickable()) s.subs.forEach((sub, si) => sub.nodes.forEach((n, ni) => {
+    const d = dist(n.p, P);
+    if (d <= tol && (!best || d < best.d)) best = { sid: s.id, si, ni, d };
+  }));
+  return best;
+}
+/* handle nearest the pointer, among the nodes of selected shapes */
+function handleHit(P, tol) {
+  let best = null;
+  for (const { s, L } of selShapes()) {
+    if (L.locked || !L.visible) continue;
+    s.subs.forEach((sub, si) => sub.nodes.forEach((n, ni) => {
+      for (const w of ['i', 'o']) {
+        if (dist(n[w], n.p) < 1e-6) continue;
+        const d = dist(n[w], P);
+        if (d <= tol && (!best || d < best.d)) best = { sid: s.id, si, ni, which: w, d };
+      }
+    }));
+  }
+  return best;
+}
+/* open endpoint near the pointer; exclude is a sub that must not be matched (the pen's own path) */
+function endpointAt(P, tol, exclude) {
+  for (const { s } of pickable()) for (const sub of s.subs) {
+    if (sub.closed || sub === exclude || !sub.nodes.length) continue;
+    const n = sub.nodes;
+    if (near(P, n[0].p, tol)) return { sid: s.id, sub, end: 'start' };
+    if (near(P, n[n.length - 1].p, tol)) return { sid: s.id, sub, end: 'end' };
+  }
+  return null;
+}
+function refAt(P) {
+  for (let k = doc.refs.length - 1; k >= 0; k--) {
+    const r = doc.refs[k];
+    if (r.visible === false || r.locked) continue;
+    const q = unrotv([P[0] - (r.x + r.w / 2), P[1] - (r.y + r.h / 2)], r.rot);
+    if (Math.abs(q[0]) <= r.w / 2 && Math.abs(q[1]) <= r.h / 2) return r;
+  }
+  return null;
+}
+/* the rotate handle sits 24 screen px above the top edge of the reference */
+function refHandleAt(P, tol, u) {
+  const r = locateRef(st.refSel);
+  if (!r || r.locked || st.tool !== 'select') return null;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) if (near(P, refCornerWorld(r, sx, sy), tol)) return { kind: 'corner', r, sx, sy };
+  const c = refCenter(r), rh = [c[0] + rotv([0, -r.h / 2 - 24 * u], r.rot)[0], c[1] + rotv([0, -r.h / 2 - 24 * u], r.rot)[1]];
+  if (near(P, rh, tol)) return { kind: 'rot', r };
+  return null;
+}
+/* bounding-box handles of the selected shapes (select tool) */
+const BOX_HANDLES = [['nw', 0, 0], ['n', 0.5, 0], ['ne', 1, 0], ['e', 1, 0.5], ['se', 1, 1], ['s', 0.5, 1], ['sw', 0, 1], ['w', 0, 0.5]];
+function boxHandleAt(P, tol, u) {
+  const shapes = selShapes();
+  if (!shapes.length || st.tool !== 'select') return null;
+  const b = boundsOf(shapes.flatMap(x => x.s.subs));
+  if (!b) return null;
+  for (const [name, fx, fy] of BOX_HANDLES) {
+    const q = [b.x + fx * b.w, b.y + fy * b.h];
+    if (near(P, q, tol)) return { kind: 'scale', name, fx, fy, box: b };
+  }
+  if (near(P, [b.x + b.w / 2, b.y - 24 * u], tol)) return { kind: 'rot', box: b };
+  return null;
+}
+
+/* ---------- 6. rendering ---------- */
+function renderContent() {
+  renderRefImages();
+  let out = '';
+  for (const L of doc.layers) {
+    if (!L.visible) continue;
+    out += `<g data-layer="${esc(L.id)}">`;
+    for (const s of L.shapes) {
+      out += `<path data-id="${esc(s.id)}" d="${pathD(s)}" fill="${s.style.fill || 'none'}" stroke="${s.style.stroke || 'none'}" stroke-width="${s.style.width}" opacity="${s.style.opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    out += '</g>';
+  }
+  $('content').innerHTML = out;
+}
+const refEls = new Map();
+function renderRefImages() {
+  const live = new Set();
+  for (const r of doc.refs) {
+    const m = imgs.get(r.id);
+    if (!m || r.visible === false) continue;
+    live.add(r.id);
+    let el = refEls.get(r.id);
+    if (!el) { el = document.createElementNS(NS, 'image'); el.setAttribute('preserveAspectRatio', 'none'); el.setAttribute('href', m.src); refEls.set(r.id, el); }
+    const c = refCenter(r);
+    el.setAttribute('x', r.x); el.setAttribute('y', r.y); el.setAttribute('width', r.w); el.setAttribute('height', r.h);
+    el.setAttribute('opacity', r.opacity); el.setAttribute('transform', `rotate(${r.rot} ${c[0]} ${c[1]})`);
+    $('refs').appendChild(el);   // re-append in list order: later references draw on top
+  }
+  for (const [id, el] of refEls) if (!live.has(id)) { el.remove(); refEls.delete(id); }
+}
+function renderOverlay() {
+  const u = unitsPerPx(), a = 3.2 * u, h = 3 * u, o = [];
+  const isSel = (sid, si, ni) => st.nodes.some(k => k.sid === sid && k.si === si && k.ni === ni);
+  if (st.tool !== 'hand') {
+    /* the selected shapes: outline, every handle, every anchor */
+    for (const { s, L } of selShapes()) {
+      if (!L.visible) continue;
+      o.push(`<path class="sel-outline" d="${pathD(s)}"/>`);
+      s.subs.forEach((sub, si) => sub.nodes.forEach((n, ni) => {
+        for (const w of ['i', 'o']) {
+          if (dist(n[w], n.p) < 0.01 * u) continue;
+          o.push(`<line class="hl" x1="${n.p[0]}" y1="${n.p[1]}" x2="${n[w][0]}" y2="${n[w][1]}"/><circle class="hc" cx="${n[w][0]}" cy="${n[w][1]}" r="${h}"/>`);
+        }
+      }));
+    }
+    /* anchors: the direct tool shows every pickable shape's anchors, the others only the selection */
+    const anchorShapes = st.tool === 'direct' ? pickable().map(x => x) : selShapes().map(({ s, L }) => ({ s, L }));
+    for (const { s, L } of anchorShapes) {
+      if (!L.visible) continue;
+      s.subs.forEach((sub, si) => sub.nodes.forEach((n, ni) => {
+        const on = isSel(s.id, si, ni) ? ' on' : '';
+        if (n.s) o.push(`<circle class="anc${on}" cx="${n.p[0]}" cy="${n.p[1]}" r="${a}"/>`);
+        else o.push(`<rect class="anc${on}" x="${n.p[0] - a}" y="${n.p[1] - a}" width="${2 * a}" height="${2 * a}"/>`);
+      }));
+    }
+    /* bounding box with eight scale handles and a rotate handle (select tool) */
+    if (st.tool === 'select' && selShapes().length) {
+      const b = boundsOf(selShapes().flatMap(x => x.s.subs));
+      if (b) {
+        o.push(`<rect class="box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>`);
+        o.push(`<line class="stem" x1="${b.x + b.w / 2}" y1="${b.y}" x2="${b.x + b.w / 2}" y2="${b.y - 24 * u}"/>`);
+        for (const [, fx, fy] of BOX_HANDLES) o.push(`<rect class="bh" x="${b.x + fx * b.w - a}" y="${b.y + fy * b.h - a}" width="${2 * a}" height="${2 * a}"/>`);
+        o.push(`<circle class="bh" cx="${b.x + b.w / 2}" cy="${b.y - 24 * u}" r="${a}"/>`);
+      }
+    }
+    /* selected reference: outline and handles */
+    const r = st.tool === 'select' ? locateRef(st.refSel) : null;
+    if (r) {
+      const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => refCornerWorld(r, sx, sy));
+      o.push(`<polygon class="box" points="${pts.map(p => p.join(',')).join(' ')}"/>`);
+      for (const p of pts) o.push(`<rect class="bh" x="${p[0] - a}" y="${p[1] - a}" width="${2 * a}" height="${2 * a}"/>`);
+      const c = refCenter(r), top = [c[0] + rotv([0, -r.h / 2], r.rot)[0], c[1] + rotv([0, -r.h / 2], r.rot)[1]], rh = [c[0] + rotv([0, -r.h / 2 - 24 * u], r.rot)[0], c[1] + rotv([0, -r.h / 2 - 24 * u], r.rot)[1]];
+      o.push(`<line class="stem" x1="${top[0]}" y1="${top[1]}" x2="${rh[0]}" y2="${rh[1]}"/><circle class="bh" cx="${rh[0]}" cy="${rh[1]}" r="${a}"/>`);
+    }
+    /* pen: the segment that the next click would add */
+    if (st.pen && st.hover) {
+      const L = locateShape(st.pen.sid), sub = L && L.s.subs[st.pen.si];
+      if (sub && sub.nodes.length) {
+        const last = sub.nodes[sub.nodes.length - 1], q = st.hover;
+        o.push(`<path class="prev" d="M${last.p[0]} ${last.p[1]} C${last.o[0]} ${last.o[1]} ${q[0]} ${q[1]} ${q[0]} ${q[1]}"/>`);
+      }
+    }
+    /* marquee */
+    if (st.drag && st.drag.kind === 'marquee') {
+      const d = st.drag, x0 = Math.min(d.start[0], d.cur[0]), y0 = Math.min(d.start[1], d.cur[1]);
+      o.push(`<rect class="marq" x="${x0}" y="${y0}" width="${Math.abs(d.cur[0] - d.start[0])}" height="${Math.abs(d.cur[1] - d.start[1])}"/>`);
+    }
+  }
+  $('ov').innerHTML = o.join('');
+}
+function scheduleRedraw() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; renderContent(); renderOverlay(); });
+}
+function renderAll() {
+  ensureActive(); sanitize();
+  renderContent(); renderOverlay(); renderLayers(); renderRefList(); renderInspector(); renderStatus();
+}
+function renderStatus() {
+  const names = { select: 'Select', direct: 'Direct select', pen: 'Pen', hand: 'Hand' };
+  const hints = {
+    select: 'Click or drag a path or image. Drag empty space to marquee. Handles on the box scale and rotate. Alt-click picks the shape beneath.',
+    direct: 'Click a node or segment. Drag nodes; drag a handle to move one side. Alt-drag a node pulls handles out. Double-click a segment adds a node.',
+    pen: 'Click = corner. Click and drag = smooth node. Click the first node to close. Click an open endpoint to resume it. Enter or Esc ends. Backspace removes the last point.',
+    hand: 'Drag to pan. Wheel zooms around the cursor. Space or middle drag pans from any tool.',
+  };
+  $('toolName').textContent = names[st.tool] || '';
+  $('hint').textContent = hints[st.tool] || '';
+  const n = st.nodes.length, s = st.sel.size;
+  $('selInfo').textContent = n ? `${n} node${n > 1 ? 's' : ''} selected` : s ? `${s} path${s > 1 ? 's' : ''} selected` : st.refSel ? 'reference selected' : 'nothing selected';
+  $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length;
+  for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', b.dataset.tool === st.tool);
+  document.body.dataset.tool = st.tool;
+}
+function renderLayers() {
+  ensureActive();
+  const rows = [...doc.layers].reverse().map(L => `
+    <div class="lrow ${L.id === st.activeLayer ? 'act' : ''}" data-layer="${esc(L.id)}">
+      <button class="ic" data-act="vis" aria-pressed="${L.visible}" title="Show or hide">${L.visible ? 'shown' : 'hidden'}</button>
+      <button class="ic" data-act="lock" aria-pressed="${L.locked}" title="Lock or unlock">${L.locked ? 'locked' : 'lock'}</button>
+      <input class="lname" type="text" value="${esc(L.name)}" data-act="rename" aria-label="Layer name">
+      <span class="cnt">${L.shapes.length}</span>
+      <button class="ic" data-act="up" title="Move layer up">up</button>
+      <button class="ic" data-act="down" title="Move layer down">dn</button>
+      <button class="ic" data-act="del" title="Delete layer (its paths move to the layer beside it)">del</button>
+    </div>
+    ${L.shapes.slice().reverse().map(s => `<div class="shp ${st.sel.has(s.id) ? 'sel' : ''}" data-shape="${esc(s.id)}" data-layer-of="${esc(L.id)}">${esc(s.name)}</div>`).join('')}`).join('');
+  $('layers').innerHTML = rows;
+}
+function renderRefList() {
+  if (!doc.refs.length) { $('refList').innerHTML = '<p class="dim tiny">No reference images yet.</p>'; return; }
+  $('refList').innerHTML = [...doc.refs].reverse().map(r => `
+    <div class="refrow ${st.refSel === r.id ? 'sel' : ''}" data-ref="${esc(r.id)}">
+      <button class="ic" data-ract="vis" aria-pressed="${r.visible !== false}">${r.visible === false ? 'hidden' : 'shown'}</button>
+      <button class="ic" data-ract="lock" aria-pressed="${!!r.locked}">${r.locked ? 'locked' : 'lock'}</button>
+      <span class="nm">${esc(r.name)}</span>
+      <button class="ic" data-ract="del" title="Remove this reference">del</button>
+    </div>`).join('');
+}
+const hexOf = c => {
+  if (!c) return '#000000';
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+  try { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000000'; x.fillStyle = c; return /^#[0-9a-f]{6}$/i.test(x.fillStyle) ? x.fillStyle : '#000000'; } catch { return '#000000'; }
+};
+function numField(label, field, value, step = 0.1) {
+  return `<label class="f"><span>${label}</span><input type="number" step="${step}" data-f="${field}" value="${fmt(value)}"></label>`;
+}
+function styleFields(style) {
+  return `
+    <div class="fld"><span>stroke</span><input type="color" aria-label="Stroke colour" data-f="stroke" value="${hexOf(style.stroke)}"><label><input type="checkbox" data-f="nostroke" ${style.stroke ? '' : 'checked'}> none</label></div>
+    <div class="fld"><span>width</span><input type="number" step="0.1" min="0" aria-label="Stroke width" data-f="width" value="${fmt(style.width)}"></div>
+    <div class="fld"><span>fill</span><input type="color" aria-label="Fill colour" data-f="fill" value="${hexOf(style.fill)}"><label><input type="checkbox" data-f="nofill" ${style.fill ? '' : 'checked'}> none</label></div>
+    <div class="fld"><span>opacity</span><input type="range" min="0" max="100" aria-label="Opacity" data-f="opacity" value="${Math.round(style.opacity * 100)}"><span class="dim">${Math.round(style.opacity * 100)}%</span></div>`;
+}
+function renderInspector() {
+  const I = $('inspector'), nodes = st.nodes, shapes = selShapes();
+  let h = '';
+  if (nodes.length) {
+    const ns = nodes.map(nodeOf).filter(Boolean), allSmooth = ns.every(n => n.s);
+    h += `<section><h3>Nodes (${ns.length})</h3>
+      <div class="row"><button data-act="corner">${allSmooth ? 'Convert to corner' : 'Convert to smooth'} <kbd>C</kbd></button><button data-act="delnodes">Delete nodes <kbd>Del</kbd></button></div>
+      <div class="row"><button data-act="split">Split path here <kbd>X</kbd></button><button data-act="join">Join two ends <kbd>J</kbd></button></div>`;
+    if (ns.length === 1) h += `<div class="pair">${numField('x', 'nx', ns[0].p[0])}${numField('y', 'ny', ns[0].p[1])}</div>`;
+    h += '</section>';
+  }
+  if (shapes.length) {
+    const b = boundsOf(shapes.flatMap(x => x.s.subs)) || { x: 0, y: 0, w: 0, h: 0 };
+    const first = shapes[0].s, layerOpts = doc.layers.map(L => `<option value="${esc(L.id)}" ${shapes.every(x => x.L.id === L.id) ? 'selected' : ''}>${esc(L.name)}</option>`).join('');
+    h += `<section><h3>${shapes.length === 1 ? esc(first.name) : shapes.length + ' paths'}</h3>
+      <div class="pair">${numField('x', 'bx', b.x, 0.5)}${numField('y', 'by', b.y, 0.5)}${numField('w', 'bw', b.w, 0.5)}${numField('h', 'bh', b.h, 0.5)}</div>
+      <div class="fld"><span>rotate</span><input type="number" step="1" aria-label="Rotate by degrees" data-f="brot" value="0"><span class="dim">degrees, applied on Enter</span></div>
+      <div class="fld"><span>layer</span><select aria-label="Layer" data-f="layer">${layerOpts}</select></div>
+      ${styleFields(first.style)}
+      <div class="row"><button data-act="dup">Duplicate <kbd>Ctrl D</kbd></button><button data-act="delsel">Delete</button><button data-act="rev">Reverse</button></div>
+      <div class="row"><button data-act="zback" title="Shift [">To back</button><button data-act="zdown" title="[">Backward</button><button data-act="zup" title="]">Forward</button><button data-act="zfront" title="Shift ]">To front</button></div>
+    </section>
+    <section><h3>Fit and snap</h3>
+      <div class="row"><button data-act="smooth">Smooth path <kbd>M</kbd></button><label class="dim">tol <input type="number" step="0.1" min="0.05" data-f="tol" value="0.8" class="n58"></label></div>
+      <div class="row"><button data-act="snap">Snap to image <kbd>N</kbd></button><label class="dim">radius <input type="number" step="0.5" min="1" data-f="radius" value="${st.snapR ?? 8}" class="n58"></label>
+        <select aria-label="Snap mode" data-f="mode"><option value="dark" ${st.snapMode !== 'edge' ? 'selected' : ''}>dark line</option><option value="edge" ${st.snapMode === 'edge' ? 'selected' : ''}>edge</option></select></div>
+      <p class="dim tiny">Snaps to the selected reference, else the top visible one. Undoable.</p>
+    </section>`;
+  }
+  if (st.refSel && !nodes.length) {
+    const r = locateRef(st.refSel);
+    if (r) h += `<section><h3>Reference: ${esc(r.name)}</h3>
+      <div class="fld"><span>name</span><input type="text" class="wide" aria-label="Reference name" data-f="rname" value="${esc(r.name)}"></div>
+      <div class="pair">${numField('x', 'rx', r.x, 0.5)}${numField('y', 'ry', r.y, 0.5)}${numField('w', 'rw', r.w, 0.5)}${numField('h', 'rh', r.h, 0.5)}${numField('rotate', 'rrot', r.rot, 1)}</div>
+      <div class="fld"><span>opacity</span><input type="range" min="0" max="100" aria-label="Reference opacity" data-f="ropacity" value="${Math.round(r.opacity * 100)}"><span class="dim">${Math.round(r.opacity * 100)}%</span></div>
+      <div class="row"><label><input type="checkbox" data-f="rlock" ${r.locked ? 'checked' : ''}> locked</label><label><input type="checkbox" data-f="rvis" ${r.visible !== false ? 'checked' : ''}> visible</label><button data-act="rdel">Remove reference</button></div>
+      <p class="dim tiny">Drag inside to move. Corner handles scale. The top handle rotates. Numbers here are exact.</p>
+    </section>`;
+  }
+  if (!h) h = `<section><h3>Nothing selected</h3><p class="dim">Draw with the pen (P), or select a path or reference image. New paths use these defaults:</p>${styleFields(defaults).replace(/data-f="(stroke|nostroke|width|fill|nofill|opacity)"/g, 'data-d="$1"')}</section>`;
+  I.innerHTML = h;
+}
+
+/* ---------- 7. pointer tools ---------- */
+function setTool(t) {
+  if (st.tool !== t) st.pen = null;
+  st.tool = t;
+  renderAll();
+}
+svg.addEventListener('pointerdown', e => {
+  if (e.button === 1 || e.button === 2 || st.space || st.tool === 'hand') {
+    e.preventDefault();
+    st.drag = { kind: 'pan', cx: e.clientX, cy: e.clientY, v0: { ...st.view } };
+    document.body.classList.add('panning');
+    return;
+  }
+  if (e.button !== 0) return;
+  e.preventDefault();
+  try { svg.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events have no capture; hit tests do not need it */ }
+  const P = clientToDoc(e.clientX, e.clientY), u = unitsPerPx(), tol = 6 * u;
+  const now = performance.now(), lc = st.lastClick;
+  // a double-click inserts a node; Alt or Shift clicks are selection gestures, never part of one
+  const dbl = !!lc && !e.altKey && !e.shiftKey && now - lc.t < 450 && dist(lc.P, P) < tol && st.tool !== 'pen' && st.tool !== 'hand';
+  st.lastClick = dbl ? null : { t: now, P };
+  if (dbl) {   // double-click on a segment inserts a node; found by distance, so the event target does not matter
+    beginTx();
+    const ok = insertNodeNear(P, 8 * u);
+    endTx();
+    if (ok) { renderAll(); return; }
+  }
+  beginTx();
+  if (st.tool === 'pen') penDown(P, tol, e);
+  else if (st.tool === 'select') selectDown(P, e, tol, u);
+  else if (st.tool === 'direct') directDown(P, e, tol);
+  renderAll();
+});
+/* pointer moves and releases are listened for on window so a drag can leave the canvas */
+window.addEventListener('pointermove', e => {
+  const P = clientToDoc(e.clientX, e.clientY), d = st.drag;
+  st.hover = P;
+  $('cur').textContent = `x ${P[0].toFixed(1)}, y ${P[1].toFixed(1)}`;
+  if (!d) { if (st.pen) renderOverlay(); return; }
+  switch (d.kind) {
+    case 'pan':
+      st.view.x = d.v0.x - (e.clientX - d.cx) * unitsPerPx();
+      st.view.y = d.v0.y - (e.clientY - d.cy) * unitsPerPx();
+      applyView();
+      return;
+    case 'marquee': d.cur = P; break;
+    case 'move': { const dx = P[0] - d.start[0], dy = P[1] - d.start[1]; applyOrig(d.orig, p => [p[0] + dx, p[1] + dy]); break; }
+    case 'nodes': {
+      const dx = P[0] - d.start[0], dy = P[1] - d.start[1];
+      for (const o of d.orig) { const n = nodeOf(o.k); if (!n) continue; n.p = [o.n.p[0] + dx, o.n.p[1] + dy]; n.i = [o.n.i[0] + dx, o.n.i[1] + dy]; n.o = [o.n.o[0] + dx, o.n.o[1] + dy]; }
+      break;
+    }
+    case 'handle': {
+      const n = nodeOf(d);
+      if (!n) break;
+      n[d.which] = P.slice();
+      const other = d.which === 'o' ? 'i' : 'o';
+      if (e.altKey) n.s = false;
+      else if (n.s) {
+        const v = [n.p[0] - P[0], n.p[1] - P[1]], l = Math.hypot(v[0], v[1]);
+        if (l > 1e-6) n[other] = [n.p[0] + v[0] / l * d.otherLen, n.p[1] + v[1] / l * d.otherLen];
+      }
+      break;
+    }
+    case 'pull': {
+      const n = nodeOf(d);
+      if (!n) break;
+      n.o = P.slice();
+      if (d.mode === 'pull') { n.s = true; n.i = [2 * n.p[0] - P[0], 2 * n.p[1] - P[1]]; }
+      else n.s = false;   // break: only the outgoing handle follows the pointer
+      break;
+    }
+    case 'pen': {
+      const n = d.node;
+      n.o = P.slice();
+      if (e.altKey) { n.i = n.p.slice(); n.s = false; }
+      else { n.i = [2 * n.p[0] - P[0], 2 * n.p[1] - P[1]]; n.s = true; }
+      break;
+    }
+    case 'scale': {
+      const sx = d.fx === 0.5 ? 1 : (P[0] - d.A[0]) / ((d.S0[0] - d.A[0]) || 1);
+      let sy = d.fy === 0.5 ? 1 : (P[1] - d.A[1]) / ((d.S0[1] - d.A[1]) || 1);
+      const kx = d.fx === 0.5 ? 1 : sx, ky = e.shiftKey && d.fx !== 0.5 && d.fy !== 0.5 ? kx : sy;
+      applyOrig(d.orig, p => [d.A[0] + (p[0] - d.A[0]) * kx, d.A[1] + (p[1] - d.A[1]) * ky]);
+      break;
+    }
+    case 'rot': {
+      let a = Math.atan2(P[1] - d.c[1], P[0] - d.c[0]) - d.a0;
+      if (e.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
+      const cs = Math.cos(a), sn = Math.sin(a);
+      applyOrig(d.orig, p => { const x = p[0] - d.c[0], y = p[1] - d.c[1]; return [d.c[0] + x * cs - y * sn, d.c[1] + x * sn + y * cs]; });
+      break;
+    }
+    case 'refmove': { const r = locateRef(d.id); if (r) { r.x = d.orig.x + P[0] - d.start[0]; r.y = d.orig.y + P[1] - d.start[1]; } break; }
+    case 'refcorner': {
+      const r = locateRef(d.id), o = d.orig; if (!r) break;
+      const c0 = [o.x + o.w / 2, o.y + o.h / 2];
+      const F = [c0[0] + rotv([-d.sx * o.w / 2, -d.sy * o.h / 2], o.rot)[0], c0[1] + rotv([-d.sx * o.w / 2, -d.sy * o.h / 2], o.rot)[1]];
+      const v = unrotv([P[0] - F[0], P[1] - F[1]], o.rot);
+      const w = Math.max(4, Math.abs(v[0])), h = Math.max(4, Math.abs(v[1]));
+      const vs = [Math.sign(v[0] || 1) * w, Math.sign(v[1] || 1) * h];
+      const cn = [F[0] + rotv([vs[0] / 2, vs[1] / 2], o.rot)[0], F[1] + rotv([vs[0] / 2, vs[1] / 2], o.rot)[1]];
+      Object.assign(r, { w, h, x: cn[0] - w / 2, y: cn[1] - h / 2 });
+      break;
+    }
+    case 'refrot': {
+      const r = locateRef(d.id); if (!r) break;
+      let deg = (Math.atan2(P[1] - d.c[1], P[0] - d.c[0]) - d.a0) * 180 / Math.PI;
+      if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+      r.rot = d.orig.rot + deg;
+      break;
+    }
+    default: return;
+  }
+  scheduleRedraw();
+});
+window.addEventListener('pointerup', () => onUp());
+window.addEventListener('pointercancel', () => onUp());
+function onUp() {
+  const d = st.drag;
+  st.drag = null;
+  document.body.classList.remove('panning');
+  if (d && d.kind === 'marquee') finishMarquee(d);
+  endTx();
+  renderAll();
+}
+
+/* select tool: shapes, references and the bounding box */
+function selectDown(P, e, tol, u) {
+  const shift = e.shiftKey;
+  const rh = refHandleAt(P, tol, u);
+  if (rh) {
+    const r = rh.r, c = refCenter(r);
+    st.drag = rh.kind === 'rot'
+      ? { kind: 'refrot', id: r.id, orig: clone(r), c, a0: Math.atan2(P[1] - c[1], P[0] - c[0]) }
+      : { kind: 'refcorner', id: r.id, orig: clone(r), sx: rh.sx, sy: rh.sy };
+    return;
+  }
+  const bh = boxHandleAt(P, tol, u);
+  if (bh) {
+    const shapes = selShapes();
+    if (bh.kind === 'rot') {
+      const c = [bh.box.x + bh.box.w / 2, bh.box.y + bh.box.h / 2];
+      st.drag = { kind: 'rot', c, a0: Math.atan2(P[1] - c[1], P[0] - c[0]), orig: origOf(shapes) };
+    } else {
+      const A = [bh.box.x + (1 - bh.fx) * bh.box.w, bh.box.y + (1 - bh.fy) * bh.box.h];
+      const S0 = [bh.box.x + bh.fx * bh.box.w, bh.box.y + bh.fy * bh.box.h];
+      st.drag = { kind: 'scale', A, S0, fx: bh.fx, fy: bh.fy, orig: origOf(shapes) };
+    }
+    return;
+  }
+  const hits = shapesAt(P, tol);
+  if (hits.length) {
+    let pick = hits[0];
+    if (e.altKey) { const i = hits.findIndex(h => st.sel.has(h.s.id)); pick = hits[(i + 1) % hits.length]; }
+    if (shift) { toggleSel(pick.s.id); if (!st.sel.has(pick.s.id)) return; }
+    else if (!st.sel.has(pick.s.id) || e.altKey) selectOnly(pick.s.id);
+    st.nodes = []; st.refSel = st.refSel && shift ? st.refSel : null;
+    st.activeLayer = pick.L.id;
+    st.drag = { kind: 'move', start: P, orig: origOf(selShapes()) };
+    return;
+  }
+  const r = refAt(P);
+  if (r) {
+    if (!shift) clearSel();
+    st.refSel = r.id;
+    st.drag = { kind: 'refmove', id: r.id, start: P, orig: clone(r) };
+    return;
+  }
+  if (!shift) clearSel();
+  st.drag = { kind: 'marquee', start: P, cur: P, base: new Set(st.sel), baseNodes: [] };
+}
+function finishMarquee(d) {
+  const x0 = Math.min(d.start[0], d.cur[0]), x1 = Math.max(d.start[0], d.cur[0]);
+  const y0 = Math.min(d.start[1], d.cur[1]), y1 = Math.max(d.start[1], d.cur[1]);
+  if (x1 - x0 < 1e-6 && y1 - y0 < 1e-6) return;   // a click on empty space: keep the clear done at pointerdown
+  const inside = p => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1;
+  if (st.tool === 'direct') {
+    const found = [];
+    for (const { s } of pickable()) s.subs.forEach((sub, si) => sub.nodes.forEach((n, ni) => { if (inside(n.p)) found.push({ sid: s.id, si, ni }); }));
+    st.nodes = [...d.baseNodes, ...found.filter(k => !d.baseNodes.some(b => sameNode(b, k)))];
+    st.sel = new Set(st.nodes.map(k => k.sid));
+  } else {
+    const picked = pickable().filter(({ s }) => { const b = boundsOf(s.subs); return b && b.x <= x1 && b.x + b.w >= x0 && b.y <= y1 && b.y + b.h >= y0; });
+    st.sel = new Set([...d.base, ...picked.map(x => x.s.id)]);
+    st.nodes = [];
+  }
+}
+/* direct tool: anchors, handles, segments and the node marquee */
+function directDown(P, e, tol) {
+  const shift = e.shiftKey;
+  const h = handleHit(P, tol);
+  if (h) {
+    const n = locateShape(h.sid).s.subs[h.si].nodes[h.ni];
+    const key = { sid: h.sid, si: h.si, ni: h.ni };
+    if (!st.nodes.some(k => sameNode(k, key))) st.nodes = [key];
+    st.sel = new Set([h.sid]);
+    const other = h.which === 'o' ? 'i' : 'o';
+    st.drag = { kind: 'handle', sid: h.sid, si: h.si, ni: h.ni, which: h.which, otherLen: dist(n[other], n.p) };
+    return;
+  }
+  const a = anchorHit(P, tol);
+  if (a) {
+    const key = { sid: a.sid, si: a.si, ni: a.ni };
+    const idx = st.nodes.findIndex(k => sameNode(k, key));
+    if (shift) {
+      if (idx >= 0) st.nodes.splice(idx, 1); else st.nodes.push(key);
+      st.sel = new Set(st.nodes.map(k => k.sid));
+      return;
+    }
+    if (idx < 0) st.nodes = [key];
+    st.sel = new Set(st.nodes.map(k => k.sid));
+    st.refSel = null;
+    if (e.altKey) {
+      const n = nodeOf(key);
+      st.drag = { kind: 'pull', ...key, mode: n.s ? 'break' : 'pull' };
+    } else {
+      st.drag = { kind: 'nodes', start: P, orig: st.nodes.map(k => ({ k, n: clone(nodeOf(k)) })) };
+    }
+    return;
+  }
+  const hit = shapesAt(P, tol)[0];
+  if (hit) {   // a segment: select its path and show its handles
+    if (shift) toggleSel(hit.s.id); else selectOnly(hit.s.id);
+    st.nodes = [];
+    st.activeLayer = hit.L.id;
+    return;
+  }
+  const base = shift ? st.nodes.slice() : [];
+  if (!shift) clearSel();
+  st.drag = { kind: 'marquee', start: P, cur: P, base: new Set(st.sel), baseNodes: base };
+}
+/* pen: click = corner, drag = smooth, click the first node = close, endpoints resume or join */
+function penDown(P, tol, e) {
+  let sub = null;
+  if (st.pen) {
+    const L = locateShape(st.pen.sid);
+    sub = L && L.s.subs[st.pen.si];
+    if (!sub) st.pen = null;
+  }
+  if (sub) {
+    const n = sub.nodes;
+    if (n.length >= 2 && near(P, n[0].p, tol)) { sub.closed = true; st.pen = null; return; }
+    if (near(P, n[n.length - 1].p, tol)) return;
+    const ep = endpointAt(P, tol, sub);
+    if (ep) { joinIntoPen(sub, ep); return; }
+  } else {
+    const ep = endpointAt(P, tol, null);
+    if (ep) {
+      if (ep.end === 'start') reverseSub(ep.sub);
+      st.pen = { sid: ep.sid, si: locateShape(ep.sid).s.subs.indexOf(ep.sub) };
+      selectOnly(ep.sid);
+      st.drag = null;
+      return;
+    }
+  }
+  if (!st.pen) {
+    const L = targetLayer();
+    pathSeq++;
+    const s = { id: uid('s'), name: 'path ' + pathSeq, subs: [{ closed: false, nodes: [] }], style: { ...defaults } };
+    L.shapes.push(s);
+    st.pen = { sid: s.id, si: 0 };
+    selectOnly(s.id);
+    sub = s.subs[0];
+  } else {
+    sub = locateShape(st.pen.sid).s.subs[st.pen.si];
+  }
+  const nn = { p: P.slice(), i: P.slice(), o: P.slice(), s: false };
+  sub.nodes.push(nn);
+  st.drag = { kind: 'pen', node: nn };
+}
+/* pen joins its path to another open path: the pen's end connects to the endpoint that was clicked */
+function joinIntoPen(sub, ep) {
+  const B = clone(ep.sub);
+  if (ep.end === 'end') reverseSub(B);   // clicked end first
+  sub.nodes.push(...B.nodes);
+  const L = locateShape(ep.sid);
+  if (L) {
+    L.s.subs = L.s.subs.filter(x => x !== ep.sub);
+    if (!L.s.subs.length) L.L.shapes = L.L.shapes.filter(x => x !== L.s);
+  }
+  const P = locateShape(st.pen.sid);
+  if (P) st.pen.si = P.s.subs.indexOf(sub);
+  st.sel = new Set([st.pen.sid]);
+  msg('joined the two paths');
+}
+function endPen() { st.pen = null; renderAll(); }
+function penBackspace() {
+  if (!st.pen) return;
+  command(() => {
+    const L = locateShape(st.pen.sid); if (!L) return;
+    const sub = L.s.subs[st.pen.si]; if (!sub) return;
+    sub.nodes.pop();
+    if (!sub.nodes.length) { L.s.subs.splice(st.pen.si, 1); }
+    if (!L.s.subs.length) { L.L.shapes = L.L.shapes.filter(x => x !== L.s); st.pen = null; st.sel.delete(L.s.id); }
+  });
+}
+
+/* ---------- 8. edits and commands ---------- */
+const snapshotStr = () => JSON.stringify({ layers: doc.layers, refs: doc.refs });
+function beginTx() { if (tx === null) tx = snapshotStr(); }
+function endTx() {
+  if (tx === null) return;
+  const before = tx; tx = null;
+  if (snapshotStr() !== before) {
+    undoStack.push(before);
+    if (undoStack.length > 300) undoStack.shift();
+    redoStack.length = 0;
+    markDirty();
+  }
+}
+/* run an edit as one undo step */
+function command(fn) {
+  const wasOpen = tx !== null;
+  beginTx();
+  try { fn(); } finally { if (!wasOpen) endTx(); }
+  renderAll();
+}
+function restoreSnap(str) {
+  const o = JSON.parse(str);
+  doc.layers = o.layers; doc.refs = o.refs;
+  st.drag = null; st.pen = null;
+  sanitize();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(snapshotStr()); restoreSnap(undoStack.pop()); markDirty(); renderAll(); }
+function redo() { if (!redoStack.length) return; undoStack.push(snapshotStr()); restoreSnap(redoStack.pop()); markDirty(); renderAll(); }
+
+function removeShapes(ids) {
+  for (const L of doc.layers) L.shapes = L.shapes.filter(s => !ids.has(s.id));
+  for (const id of ids) st.sel.delete(id);
+  if (st.pen && !locateShape(st.pen.sid)) st.pen = null;
+}
+function deleteSelection() {
+  command(() => {
+    if (st.sel.size) removeShapes(new Set(st.sel));
+    if (st.refSel && !st.sel.size) doc.refs = doc.refs.filter(r => r.id !== st.refSel), st.refSel = null;
+    st.nodes = [];
+  });
+}
+function deleteNodes() {
+  command(() => {
+    const byPath = new Map();
+    for (const k of st.nodes) { const key = k.sid + '|' + k.si; if (!byPath.has(key)) byPath.set(key, { k, idx: new Set() }); byPath.get(key).idx.add(k.ni); }
+    for (const { k, idx } of byPath.values()) {
+      const L = locateShape(k.sid); if (!L) continue;
+      const sub = L.s.subs[k.si]; if (!sub) continue;
+      sub.nodes = sub.nodes.filter((_, i) => !idx.has(i));
+      if (sub.closed && sub.nodes.length < 3) sub.closed = false;
+    }
+    for (const L of doc.layers) for (const s of L.shapes) s.subs = s.subs.filter(x => x.nodes.length);
+    for (const L of doc.layers) L.shapes = L.shapes.filter(s => s.subs.length);
+    st.nodes = []; st.pen = null;
+  });
+}
+function toggleCorner() {
+  command(() => {
+    const ns = st.nodes.map(k => ({ k, n: nodeOf(k) })).filter(x => x.n);
+    const toSmooth = ns.some(x => !x.n.s);
+    for (const { k, n } of ns) {
+      const sub = locateShape(k.sid).s.subs[k.si], N = sub.nodes.length;
+      if (!toSmooth) { n.i = n.p.slice(); n.o = n.p.slice(); n.s = false; continue; }
+      const prev = sub.nodes[k.ni - 1] || (sub.closed ? sub.nodes[N - 1] : null);
+      const next = sub.nodes[k.ni + 1] || (sub.closed ? sub.nodes[0] : null);
+      let t;
+      if (prev && next) t = [next.p[0] - prev.p[0], next.p[1] - prev.p[1]];
+      else if (next) t = [next.p[0] - n.p[0], next.p[1] - n.p[1]];
+      else if (prev) t = [n.p[0] - prev.p[0], n.p[1] - prev.p[1]];
+      else continue;
+      const l = Math.hypot(t[0], t[1]) || 1, u = [t[0] / l, t[1] / l];
+      const lin = prev ? dist(n.p, prev.p) / 3 : 0, lout = next ? dist(n.p, next.p) / 3 : 0;
+      n.i = [n.p[0] - u[0] * lin, n.p[1] - u[1] * lin];
+      n.o = [n.p[0] + u[0] * lout, n.p[1] + u[1] * lout];
+      n.s = true;
+    }
+  });
+}
+/* split an open path at the selected interior node into two open paths; a closed path opens at the node */
+function splitAtNode() {
+  if (st.nodes.length !== 1) return msg('select one node to split at');
+  const k = st.nodes[0];
+  const L = locateShape(k.sid); if (!L) return;
+  const sub = L.s.subs[k.si], N = sub.nodes.length;
+  if (!sub.closed && (k.ni <= 0 || k.ni >= N - 1)) return msg('split needs an interior node of an open path');
+  command(() => {
+    if (sub.closed) {
+      const rot = [...sub.nodes.slice(k.ni), ...sub.nodes.slice(0, k.ni)];
+      const first = { ...rot[0], p: rot[0].p.slice(), i: rot[0].p.slice(), o: rot[0].o.slice() };
+      const end = { p: rot[0].p.slice(), i: rot[0].i.slice(), o: rot[0].p.slice(), s: false };
+      rot[0] = first; rot.push(end);
+      sub.nodes = rot; sub.closed = false;
+    } else {
+      const p = sub.nodes[k.ni].p;
+      const left = sub.nodes.slice(0, k.ni + 1).map(n => ({ ...n }));
+      left[left.length - 1].o = p.slice();
+      const right = sub.nodes.slice(k.ni).map(n => ({ ...n }));
+      right[0].i = p.slice();
+      sub.nodes = left;
+      L.s.subs.splice(k.si + 1, 0, { closed: false, nodes: right });
+    }
+    st.nodes = [];
+  });
+}
+/* join two selected endpoints (of the same or different open paths); the same open path closes */
+function joinNodes() {
+  if (st.nodes.length !== 2) return msg('select the two endpoints to join');
+  const [ka, kb] = st.nodes;
+  const LA = locateShape(ka.sid), LB = locateShape(kb.sid);
+  if (!LA || !LB) return;
+  const A = LA.s.subs[ka.si], B = LB.s.subs[kb.si];
+  const endA = ka.ni === 0 ? 'start' : ka.ni === A.nodes.length - 1 ? 'end' : null;
+  const endB = kb.ni === 0 ? 'start' : kb.ni === B.nodes.length - 1 ? 'end' : null;
+  if (A.closed || B.closed || !endA || !endB) return msg('join needs two endpoints of open paths');
+  command(() => {
+    if (A === B) { A.closed = true; st.nodes = []; return; }
+    const an = endA === 'end' ? A.nodes.slice() : reversedNodes(A.nodes);   // selected end last
+    const bn = endB === 'start' ? B.nodes.slice() : reversedNodes(B.nodes); // selected end first
+    const pa = an[an.length - 1].p, pb = bn[0].p;
+    const junction = { p: [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2], i: an[an.length - 1].i.slice(), o: bn[0].o.slice(), s: false };
+    A.nodes = [...an.slice(0, -1), junction, ...bn.slice(1)];
+    LB.s.subs = LB.s.subs.filter(x => x !== B);
+    if (!LB.s.subs.length) LB.L.shapes = LB.L.shapes.filter(x => x !== LB.s);
+    st.nodes = []; st.sel = new Set([LA.s.id]);
+  });
+}
+function insertNodeNear(P, tol) {
+  let best = null;
+  for (const { s } of pickable()) s.subs.forEach((sub, si) => {
+    const h = nearestOnSub(sub, P);
+    if (h.d <= tol && (!best || h.d < best.h.d)) best = { s, si, sub, h };
+  });
+  if (!best) return false;
+  const ni = splitSegment(best.sub, best.h.a, best.h.b, best.h.t);
+  st.sel = new Set([best.s.id]); st.refSel = null;
+  st.nodes = [{ sid: best.s.id, si: best.si, ni }];
+  return true;
+}
+/* move shapes or nodes by (dx, dy); used by the arrow keys */
+function nudge(dx, dy) {
+  command(() => {
+    if (st.nodes.length) {
+      for (const k of st.nodes) { const n = nodeOf(k); if (!n) continue; for (const q of [n.p, n.i, n.o]) { q[0] += dx; q[1] += dy; } }
+    } else if (st.sel.size) {
+      for (const { s } of selShapes()) s.subs = mapSubs(s.subs, p => [p[0] + dx, p[1] + dy]);
+    } else if (st.refSel) {
+      const r = locateRef(st.refSel); if (r) { r.x += dx; r.y += dy; }
+    }
+  });
+}
+function duplicateSel() {
+  if (!st.sel.size) return;
+  command(() => {
+    const ids = new Set();
+    for (const { s, L } of selShapes()) {
+      const c = clone(s);
+      c.id = uid('s'); c.name = s.name + ' copy'; c.subs = mapSubs(c.subs, p => [p[0] + 10, p[1] + 10]);
+      const idx = L.shapes.indexOf(s);
+      L.shapes.splice(idx + 1, 0, c);
+      ids.add(c.id);
+    }
+    st.sel = ids; st.nodes = [];
+  });
+}
+function copySel() { if (st.sel.size) { st.clip = clone(selShapes().map(x => x.s)); st.pasteN = 0; msg('copied ' + st.clip.length + ' path(s)'); } }
+function pasteSel() {
+  if (!st.clip) return;
+  command(() => {
+    const L = targetLayer(); st.pasteN++;
+    const ids = new Set();
+    for (const s of st.clip) {
+      const c = clone(s);
+      c.id = uid('s'); c.subs = mapSubs(c.subs, p => [p[0] + 10 * st.pasteN, p[1] + 10 * st.pasteN]);
+      L.shapes.push(c); ids.add(c.id);
+    }
+    st.sel = ids; st.nodes = [];
+  });
+}
+function selectAll() {
+  if (st.tool === 'direct') {
+    st.nodes = []; for (const { s } of pickable()) s.subs.forEach((sub, si) => sub.nodes.forEach((_, ni) => st.nodes.push({ sid: s.id, si, ni })));
+    st.sel = new Set(st.nodes.map(k => k.sid));
+  } else {
+    st.sel = new Set(pickable().map(x => x.s.id)); st.nodes = [];
+  }
+  st.refSel = null; renderAll();
+}
+function zOrder(mode) {
+  command(() => {
+    for (const L of doc.layers) {
+      const sel = L.shapes.filter(s => st.sel.has(s.id)), rest = L.shapes.filter(s => !st.sel.has(s.id));
+      if (!sel.length) continue;
+      if (mode === 'front') L.shapes = [...rest, ...sel];
+      else if (mode === 'back') L.shapes = [...sel, ...rest];
+      else if (mode === 'up') { for (let i = L.shapes.length - 2; i >= 0; i--) if (st.sel.has(L.shapes[i].id) && !st.sel.has(L.shapes[i + 1].id)) [L.shapes[i], L.shapes[i + 1]] = [L.shapes[i + 1], L.shapes[i]]; }
+      else if (mode === 'down') { for (let i = 1; i < L.shapes.length; i++) if (st.sel.has(L.shapes[i].id) && !st.sel.has(L.shapes[i - 1].id)) [L.shapes[i], L.shapes[i - 1]] = [L.shapes[i - 1], L.shapes[i]]; }
+    }
+  });
+}
+function moveSelToLayer(id) {
+  const target = locateLayer(id); if (!target) return;
+  command(() => {
+    const moving = [];
+    for (const L of doc.layers) { const keep = []; for (const s of L.shapes) (st.sel.has(s.id) ? moving : keep).push(s); L.shapes = keep; }
+    target.shapes.push(...moving);
+    st.activeLayer = target.id;
+  });
+}
+/* style: applies to the selection, or to the drawing defaults when nothing is selected */
+function setStyle(key, value) {
+  if (!st.sel.size) { defaults[key] = value; renderAll(); return; }
+  command(() => { for (const { s } of selShapes()) s.style[key] = value; });
+}
+/* the selection's box, or the node, transformed by fn */
+function transformSel(fn) { command(() => { for (const { s } of selShapes()) s.subs = mapSubs(s.subs, fn); }); }
+
+/* ---------- 9. layers and references panels ---------- */
+function layerIndex(id) { return doc.layers.findIndex(L => L.id === id); }
+function layerCommand(fn) { command(fn); }
+$('layers').addEventListener('click', e => {
+  const row = e.target.closest('.lrow'), shp = e.target.closest('.shp');
+  if (shp) {
+    const L = locateLayer(shp.dataset.layerOf); if (L) st.activeLayer = L.id;
+    if (e.shiftKey) toggleSel(shp.dataset.shape); else selectOnly(shp.dataset.shape);
+    if (st.sel.size) { st.activeLayer = shp.dataset.layerOf; }
+    st.refSel = null; st.nodes = []; renderAll(); return;
+  }
+  if (!row) return;
+  const L = locateLayer(row.dataset.layer), act = e.target.dataset.act;
+  if (!L) return;
+  if (!act) { st.activeLayer = L.id; renderAll(); return; }
+  if (act === 'vis') return layerCommand(() => { L.visible = !L.visible; if (!L.visible) for (const s of L.shapes) st.sel.delete(s.id); });
+  if (act === 'lock') return layerCommand(() => { L.locked = !L.locked; if (L.locked) for (const s of L.shapes) st.sel.delete(s.id); });
+  if (act === 'up' || act === 'down') {
+    const i = layerIndex(L.id), j = act === 'up' ? i + 1 : i - 1;
+    if (j < 0 || j >= doc.layers.length) return;
+    return layerCommand(() => { [doc.layers[i], doc.layers[j]] = [doc.layers[j], doc.layers[i]]; });
+  }
+  if (act === 'del') {
+    if (doc.layers.length <= 1) return msg('a drawing needs at least one layer');
+    const i = layerIndex(L.id), j = i > 0 ? i - 1 : i + 1;
+    return layerCommand(() => {
+      doc.layers[j].shapes.push(...L.shapes);
+      doc.layers.splice(i, 1);
+      st.activeLayer = doc.layers[j > i ? j - 1 : j].id;
+    });
+  }
+});
+$('layers').addEventListener('change', e => {
+  const row = e.target.closest('.lrow'); if (!row || e.target.dataset.act !== 'rename') return;
+  const L = locateLayer(row.dataset.layer); if (!L) return;
+  const name = e.target.value.trim() || L.name;
+  layerCommand(() => { L.name = name; });
+});
+$('addLayer').onclick = () => layerCommand(() => {
+  ensureActive();
+  const i = layerIndex(st.activeLayer), L = newLayer('Layer ' + (doc.layers.length + 1));
+  doc.layers.splice(i + 1, 0, L); st.activeLayer = L.id;
+});
+$('refList').addEventListener('click', e => {
+  const row = e.target.closest('.refrow'); if (!row) return;
+  const r = locateRef(row.dataset.ref); if (!r) return;
+  const act = e.target.dataset.ract;
+  if (act === 'vis') return command(() => { r.visible = r.visible === false; });
+  if (act === 'lock') return command(() => { r.locked = !r.locked; });
+  if (act === 'del') return command(() => { doc.refs = doc.refs.filter(x => x.id !== r.id); if (st.refSel === r.id) st.refSel = null; });
+  st.sel = new Set(); st.nodes = []; st.refSel = r.id; renderAll();
+});
+
+/* ---------- 10. inspector ---------- */
+$('inspector').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'corner') toggleCorner();
+  else if (act === 'delnodes') deleteNodes();
+  else if (act === 'split') splitAtNode();
+  else if (act === 'join') joinNodes();
+  else if (act === 'dup') duplicateSel();
+  else if (act === 'delsel') deleteSelection();
+  else if (act === 'rev') command(() => { for (const { s } of selShapes()) s.subs.forEach(sub => reverseSub(sub)); });
+  else if (act === 'zback') zOrder('back');
+  else if (act === 'zdown') zOrder('down');
+  else if (act === 'zup') zOrder('up');
+  else if (act === 'zfront') zOrder('front');
+  else if (act === 'smooth') smoothSelected(Number(valueOf('tol')) || 0.8);
+  else if (act === 'snap') snapSelected(Number(valueOf('radius')) || 8, valueOf('mode') || 'dark');
+  else if (act === 'rdel') command(() => { const r = locateRef(st.refSel); if (r) doc.refs = doc.refs.filter(x => x.id !== r.id); st.refSel = null; });
+});
+const valueOf = f => { const el = $('inspector').querySelector(`[data-f="${f}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : null; };
+$('inspector').addEventListener('change', e => {
+  const el = e.target, f = el.dataset.f, d = el.dataset.d;
+  if (d) {
+    if (d === 'nofill') setStyle('fill', el.checked ? null : (defaults.fill || '#7fd3ff'));
+    else if (d === 'nostroke') setStyle('stroke', el.checked ? null : (defaults.stroke || '#7fd3ff'));
+    else setStyle(d, d === 'opacity' ? +el.value / 100 : el.type === 'color' ? el.value : parseFloat(el.value));
+    return;
+  }
+  if (!f) return;
+  const v = el.type === 'checkbox' ? el.checked : el.value, n = parseFloat(v);
+  switch (f) {
+    case 'stroke': setStyle('stroke', v); break;
+    case 'nostroke': setStyle('stroke', v ? null : (selShapes()[0]?.s.style.stroke || defaults.stroke)); break;
+    case 'fill': setStyle('fill', v); break;
+    case 'nofill': setStyle('fill', v ? null : (selShapes()[0]?.s.style.fill || '#7fd3ff')); break;
+    case 'width': if (isFinite(n)) setStyle('width', Math.max(0, n)); break;
+    case 'opacity': setStyle('opacity', n / 100); break;
+    case 'layer': moveSelToLayer(v); break;
+    case 'bx': case 'by': case 'bw': case 'bh': case 'brot': {
+      const shapes = selShapes(); if (!shapes.length || !isFinite(n)) break;
+      const b = boundsOf(shapes.flatMap(x => x.s.subs));
+      if (f === 'bx') transformSel(p => [p[0] + n - b.x, p[1]]);
+      else if (f === 'by') transformSel(p => [p[0], p[1] + n - b.y]);
+      else if (f === 'bw') { const k = n / Math.max(b.w, 1e-6); transformSel(p => [b.x + (p[0] - b.x) * k, p[1]]); }
+      else if (f === 'bh') { const k = n / Math.max(b.h, 1e-6); transformSel(p => [p[0], b.y + (p[1] - b.y) * k]); }
+      else { const c = [b.x + b.w / 2, b.y + b.h / 2], a = n * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a); transformSel(p => { const x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * cs - y * sn, c[1] + x * sn + y * cs]; }); }
+      break;
+    }
+    case 'nx': case 'ny': {
+      const k = st.nodes[0], nd = k && nodeOf(k); if (!nd || !isFinite(n)) break;
+      const dx = f === 'nx' ? n - nd.p[0] : 0, dy = f === 'ny' ? n - nd.p[1] : 0;
+      command(() => { for (const q of [nd.p, nd.i, nd.o]) { q[0] += dx; q[1] += dy; } });
+      break;
+    }
+    case 'rname': command(() => { const r = locateRef(st.refSel); if (r) r.name = v.trim() || r.name; }); break;
+    case 'rx': case 'ry': case 'rw': case 'rh': case 'rrot': {
+      const r = locateRef(st.refSel); if (!r || !isFinite(n)) break;
+      command(() => {
+        if (f === 'rx') r.x = n; else if (f === 'ry') r.y = n;
+        else if (f === 'rw') r.w = Math.max(1, n); else if (f === 'rh') r.h = Math.max(1, n); else r.rot = n;
+      });
+      break;
+    }
+    case 'ropacity': command(() => { const r = locateRef(st.refSel); if (r) r.opacity = n / 100; }); break;
+    case 'rlock': command(() => { const r = locateRef(st.refSel); if (r) r.locked = v; }); break;
+    case 'rvis': command(() => { const r = locateRef(st.refSel); if (r) r.visible = v; }); break;
+    default: break;
+  }
+});
+$('inspector').addEventListener('input', e => {
+  if (e.target.type === 'range' && e.target.dataset.f === 'opacity') { e.target.nextElementSibling.textContent = e.target.value + '%'; setStyle('opacity', +e.target.value / 100); }
+  if (e.target.type === 'range' && e.target.dataset.f === 'ropacity') { const r = locateRef(st.refSel); if (r) { r.opacity = +e.target.value / 100; renderContent(); } }
+});
+
+/* ---------- 11. snap and smooth ---------- */
+const DISC = [[0, 0], [-1, 0], [1, 0], [0, -0.6], [0, 0.6], [-2, 0], [2, 0]];
+/* move a rough polyline onto the nearest dark line (or edge) along each point's normal, then smooth the offsets;
+   ported from tools/trace.html (snap and ridge modes) to document coordinates */
+function snapPoints(P, closed, R, mode, ref) {
+  const n = P.length, off = new Float32Array(n), nrm = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[closed ? (i - 2 + n) % n : Math.max(0, i - 2)], b = P[closed ? (i + 2) % n : Math.min(n - 1, i + 2)];
+    let tx = b[0] - a[0], ty = b[1] - a[1];
+    const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const nx = -ty, ny = tx;
+    nrm.push([nx, ny]);
+    let best = -1, bt = 0;
+    for (let t = -R; t <= R + 1e-9; t += 0.5) {
+      const X = P[i][0] + nx * t, Y = P[i][1] + ny * t;
+      let sc;
+      if (mode === 'dark') {
+        let L = 0;
+        for (const [u, v] of DISC) L += refLum(ref, X + tx * u + nx * v, Y + ty * u + ny * v);
+        sc = (255 - L / DISC.length) * Math.exp(-(t * t) / (2 * (R * 0.6) ** 2));
+      } else {
+        const g = refLum(ref, X + nx * 1.5, Y + ny * 1.5) - refLum(ref, X - nx * 1.5, Y - ny * 1.5);
+        sc = Math.abs(g) * Math.exp(-(t * t) / (2 * (R * 0.7) ** 2));
+      }
+      if (sc > best) { best = sc; bt = t; }
+    }
+    off[i] = bt;
+  }
+  const med = Array.from(off, (_, i) => {
+    const w = [];
+    for (let k = -3; k <= 3; k++) w.push(off[closed ? (i + k + n) % n : clamp(i + k, 0, n - 1)]);
+    return w.sort((p, q) => p - q)[3];
+  });
+  const sm = med.map((_, i) => {
+    let a = 0, ws = 0;
+    for (let k = -3; k <= 3; k++) { const j = closed ? (i + k + n) % n : clamp(i + k, 0, n - 1), w = Math.exp(-k * k / 4); a += med[j] * w; ws += w; }
+    return a / ws;
+  });
+  return P.map((p, i) => [p[0] + nrm[i][0] * sm[i], p[1] + nrm[i][1] * sm[i]]);
+}
+function resamplePts(pts, step, closed) {
+  const P = closed ? [...pts, pts[0]] : pts, out = [P[0]];
+  let carry = 0;
+  for (let i = 1; i < P.length; i++) {
+    const a = P[i - 1], b = P[i], L = dist(a, b);
+    if (!L) continue;
+    let d = step - carry;
+    while (d <= L) { out.push([a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]); d += step; }
+    carry = L - (d - step);
+  }
+  if (closed && out.length > 1 && dist(out[0], out[out.length - 1]) < step * 0.5) out.pop();
+  return out;
+}
+function subPolyline(sub, step) {
+  let pts = [sub.nodes[0].p.slice()];
+  for (const [a, b] of segPairs(sub)) {
+    const c = cubicOf(sub, a, b);
+    for (const q of curvePts(c, 24).slice(1)) pts.push(q);
+  }
+  return resamplePts(pts, step, sub.closed);
+}
+/* refit a path with fewer, smoother Bezier curves (Schneider fit from fitcurve.mjs, below) */
+function smoothSelected(tol) {
+  const shapes = selShapes();
+  if (!shapes.length) return msg('select a path to smooth');
+  command(() => {
+    for (const { s } of shapes) {
+      s.subs = s.subs.flatMap(sub => {
+        const pts = subPolyline(sub, 1);
+        if (pts.length < 3) return [sub];
+        const d = 'M' + pts.map(p => num3(p[0]) + ' ' + num3(p[1])).join(' L') + (sub.closed ? ' Z' : '');
+        const fit = FIT.fitPath(d, { sigma: 1.2, error: tol, corner: 55, closed: sub.closed });
+        return parsePathD(fit.d);
+      });
+    }
+  });
+  msg(`smoothed ${shapes.length} path(s), tolerance ${tol}`);
+}
+async function snapSelected(radius, mode) {
+  st.snapR = radius; st.snapMode = mode;
+  const shapes = selShapes();
+  if (!shapes.length) return msg('select a path to snap');
+  const ref = st.refSel ? locateRef(st.refSel) : [...doc.refs].reverse().find(r => r.visible !== false);
+  if (!ref) return msg('add a reference image to snap to');
+  await ensureLum(ref);
+  command(() => {
+    for (const { s } of shapes) {
+      s.subs = s.subs.flatMap(sub => {
+        const pts = subPolyline(sub, 1.2);
+        if (pts.length < 3) return [sub];
+        const snapped = snapPoints(pts, sub.closed, radius, mode, ref);
+        const d = 'M' + snapped.map(p => num3(p[0]) + ' ' + num3(p[1])).join(' L') + (sub.closed ? ' Z' : '');
+        return parsePathD(FIT.fitPath(d, { sigma: 1.0, error: 0.6, corner: 60, closed: sub.closed }).d);
+      });
+    }
+  });
+  msg(`snapped to ${ref.name} (${mode}, radius ${radius})`);
+}
+
+/* ---------- 12. import and export ---------- */
+const SKIP = new Set(['defs', 'clipPath', 'mask', 'style', 'title', 'desc', 'metadata', 'symbol', 'pattern', 'marker', 'linearGradient', 'radialGradient', 'filter', 'text', 'script']);
+function exportBounds() {
+  const subs = [];
+  for (const L of doc.layers) if (L.visible) for (const s of L.shapes) subs.push(...s.subs);
+  const b = boundsOf(subs) || { x: 0, y: 0, w: 800, h: 600 };
+  return { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 };
+}
+function exportSVG() {
+  const b = exportBounds();
+  let body = '';
+  for (const L of doc.layers) {
+    if (!L.visible) continue;
+    body += `\n  <g data-name="${esc(L.name)}">`;
+    for (const s of L.shapes) {
+      body += `\n    <path id="${esc(s.name)}" d="${pathD(s)}" fill="${s.style.fill || 'none'}" stroke="${s.style.stroke || 'none'}" stroke-width="${s.style.width}" opacity="${s.style.opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    body += '\n  </g>';
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${num3(b.x)} ${num3(b.y)} ${num3(b.w)} ${num3(b.h)}" width="${num3(b.w)}" height="${num3(b.h)}">${body}\n</svg>\n`;
+}
+function styleOf(el) {
+  const inl = {};
+  (el.getAttribute('style') || '').split(';').forEach(p => { const k = p.split(':')[0], v = p.split(':').slice(1).join(':'); if (k && v) inl[k.trim()] = v.trim(); });
+  const get = k => inl[k] !== undefined ? inl[k] : (el.getAttribute(k) ?? undefined);
+  const fillRaw = get('fill'), strokeRaw = get('stroke');
+  const fill = fillRaw === undefined || fillRaw === 'none' ? null : fillRaw;
+  let stroke = strokeRaw === undefined || strokeRaw === 'none' ? null : strokeRaw;
+  if (!stroke && !fill) stroke = defaults.stroke;
+  const op = parseFloat(get('opacity'));
+  return { stroke: stroke ? hexOf(stroke) : null, width: parseFloat(get('stroke-width')) || 1, fill: fill ? hexOf(fill) : null, opacity: isNaN(op) ? 1 : op };
+}
+function shapeFromEl(el, M) {
+  const tag = el.localName, a = k => parseFloat(el.getAttribute(k)) || 0, K = 0.5523;
+  let d = null;
+  if (tag === 'path') d = el.getAttribute('d');
+  else if (tag === 'line') d = `M${a('x1')} ${a('y1')} L${a('x2')} ${a('y2')}`;
+  else if (tag === 'polyline' || tag === 'polygon') {
+    const v = (el.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number);
+    if (v.length < 4) return null;
+    d = 'M' + Array.from({ length: Math.floor(v.length / 2) }, (_, i) => `${v[2 * i]} ${v[2 * i + 1]}`).join(' L') + (tag === 'polygon' ? ' Z' : '');
+  } else if (tag === 'rect') { const x = a('x'), y = a('y'), w = a('width'), h = a('height'); d = `M${x} ${y}H${x + w}V${y + h}H${x}Z`; }
+  else if (tag === 'circle' || tag === 'ellipse') {
+    const cx = a('cx'), cy = a('cy'), rx = tag === 'circle' ? a('r') : a('rx'), ry = tag === 'circle' ? a('r') : a('ry');
+    d = `M${cx + rx} ${cy} C${cx + rx} ${cy + K * ry} ${cx + K * rx} ${cy + ry} ${cx} ${cy + ry} C${cx - K * rx} ${cy + ry} ${cx - rx} ${cy + K * ry} ${cx - rx} ${cy} C${cx - rx} ${cy - K * ry} ${cx - K * rx} ${cy - ry} ${cx} ${cy - ry} C${cx + K * rx} ${cy - ry} ${cx + rx} ${cy - K * ry} ${cx + rx} ${cy} Z`;
+  }
+  if (!d) return null;
+  const subs = mapSubs(parsePathD(d), p => applyM(M, p));
+  pathSeq++;
+  return { id: uid('s'), name: el.getAttribute('id') || ('path ' + pathSeq), subs, style: styleOf(el) };
+}
+function importSVG(text) {
+  const dom = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const root = dom.documentElement;
+  if (!root || root.localName !== 'svg' || dom.querySelector('parsererror')) throw new Error('not a readable SVG file');
+  const layersOut = [], loose = [];
+  const collect = (el, M, into) => {
+    for (const ch of el.children) {
+      const tag = ch.localName;
+      if (SKIP.has(tag)) continue;
+      const MM = mulM(M, parseTransform(ch.getAttribute('transform')));
+      if (tag === 'g' || tag === 'a' || tag === 'switch') collect(ch, MM, into);
+      else { const s = shapeFromEl(ch, MM); if (s) into.push(s); }
+    }
+  };
+  for (const ch of root.children) {
+    const tag = ch.localName;
+    if (SKIP.has(tag)) continue;
+    if (tag === 'g') {
+      const shapes = [];
+      collect(ch, parseTransform(ch.getAttribute('transform')), shapes);
+      if (shapes.length) layersOut.push({ id: uid('L'), name: ch.getAttribute('data-name') || ch.getAttribute('inkscape:label') || ch.getAttribute('id') || 'Imported ' + (layersOut.length + 1), visible: true, locked: false, shapes });
+    } else {
+      const s = shapeFromEl(ch, parseTransform(ch.getAttribute('transform')));
+      if (s) loose.push(s);
+    }
+  }
+  if (loose.length) layersOut.push({ id: uid('L'), name: 'Imported', visible: true, locked: false, shapes: loose });
+  const total = layersOut.reduce((n, L) => n + L.shapes.length, 0);
+  if (!total) throw new Error('no paths found in that SVG');
+  command(() => { doc.layers.push(...layersOut); });
+  st.sel = new Set(layersOut.flatMap(L => L.shapes.map(s => s.id))); st.nodes = []; st.refSel = null;
+  renderAll();
+  msg(`imported ${total} path(s) in ${layersOut.length} layer(s)`);
+  return total;
+}
+function exportDoc() {
+  return { format: 'vector-tracer', version: 1, name: doc.name, layers: doc.layers, refs: doc.refs.map(r => ({ ...r, src: imgs.get(r.id)?.src || null })) };
+}
+function loadDocument(obj) {
+  if (!obj || !Array.isArray(obj.layers)) throw new Error('not a vector-tracer document');
+  for (const r of obj.refs || []) if (r.src) imgs.set(r.id, { src: r.src, natW: r.natW || 1, natH: r.natH || 1, lum: null, lw: 0, lh: 0 });
+  const layers = obj.layers.map(L => ({
+    id: L.id || uid('L'), name: L.name || 'Layer', visible: L.visible !== false, locked: !!L.locked,
+    shapes: (L.shapes || []).map(s => ({ id: s.id || uid('s'), name: s.name || 'path', subs: s.subs || [], style: { ...DEFAULT_STYLE, ...(s.style || {}) } })),
+  }));
+  doc = {
+    format: 'vector-tracer', version: 1, name: obj.name || 'untitled',
+    layers: layers.length ? layers : [newLayer('Layer 1')],
+    refs: (obj.refs || []).map(({ src, ...r }) => r),
+  };
+  undoStack.length = 0; redoStack.length = 0;
+  clearSel(); st.pen = null; st.activeLayer = doc.layers[0].id;
+  $('docName').value = doc.name;
+  fitView(); renderAll(); markClean();
+}
+function downloadText(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('impSvg').onclick = () => $('svgIn').click();
+$('svgIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { importSVG(await f.text()); } catch (err) { msg(String(err.message || err)); }
+};
+$('expSvg').onclick = () => downloadText(doc.name + '.svg', exportSVG(), 'image/svg+xml');
+$('expJson').onclick = () => downloadText(doc.name + '.json', JSON.stringify(exportDoc()), 'application/json');
+
+/* ---------- 13. saving ---------- */
+function markClean() { dirty = false; setSaveState(st.server ? 'saved' : 'downloaded or autosaved'); }
+function markDirty() { dirty = true; setSaveState('unsaved'); scheduleAutosave(); }
+function setSaveState(t) { $('saveState').textContent = t; }
+function scheduleAutosave() { clearTimeout(asTimer); asTimer = setTimeout(autosave, 500); }
+function autosave() {
+  try { localStorage.setItem(AS_KEY, JSON.stringify(exportDoc())); }
+  catch (_) { msg('autosave skipped: browser storage is full or blocked'); }
+}
+function restoreAutosave() {
+  try {
+    const raw = localStorage.getItem(AS_KEY);
+    if (!raw) return false;
+    loadDocument(JSON.parse(raw));
+    return true;
+  } catch (_) { return false; }
+}
+async function saveProject() {
+  if (st.server) {
+    const r = await fetch('api/save?name=' + encodeURIComponent(doc.name), { method: 'POST', body: JSON.stringify(exportDoc()) }).catch(() => null);
+    if (r && r.ok) { const j = await r.json(); markClean(); msg(`saved ${j.file} (history copy ${j.history.split('/').pop()})`); }
+    else msg('save failed; is serve.mjs still running?');
+  } else {
+    downloadText(doc.name + '.json', JSON.stringify(exportDoc()), 'application/json');
+    autosave(); markClean();
+    msg('downloaded ' + doc.name + '.json and autosaved in this browser');
+  }
+}
+async function openProject(name) {
+  const r = await fetch('api/project?name=' + encodeURIComponent(name), { cache: 'no-store' }).catch(() => null);
+  if (!r || !r.ok) { msg('could not open ' + name); return false; }
+  loadDocument(await r.json());
+  msg('opened ' + name);
+  return true;
+}
+async function openDialog() {
+  if (!st.server) { $('jsonIn').click(); return; }
+  const list = await fetch('api/projects', { cache: 'no-store' }).then(r => r.json()).catch(() => []);
+  $('projList').innerHTML = list.map(p => `<button data-proj="${esc(p.name)}">${esc(p.name)} <span class="dim tiny">${new Date(p.mtime).toLocaleString()}</span></button>`).join('') || '<p class="dim">No saved projects yet.</p>';
+  $('openDlg').showModal();
+}
+$('projList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-proj]'); if (!b) return;
+  await openProject(b.dataset.proj); $('openDlg').close();
+});
+$('openClose').onclick = () => $('openDlg').close();
+$('jsonIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { loadDocument(JSON.parse(await f.text())); msg('opened ' + f.name); } catch (err) { msg(String(err.message || err)); }
+};
+function msg(t) {
+  $('msg').textContent = t;
+  clearTimeout(msg.t); msg.t = setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 6000);
+}
+
+/* ---------- 14. keyboard, files by drag and paste, toolbar ---------- */
+$('undo').onclick = undo; $('redo').onclick = redo;
+$('fit').onclick = fitView; $('one').onclick = oneToOne;
+$('addImg').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) if (f.type.startsWith('image/')) await addRefBlob(f, f.name);
+};
+$('newDoc').onclick = () => command(() => { doc.layers = [newLayer('Layer 1')]; doc.refs = []; clearSel(); st.pen = null; st.activeLayer = doc.layers[0].id; $('docName').value = 'untitled'; doc.name = 'untitled'; });
+$('openBtn').onclick = openDialog;
+$('save').onclick = saveProject;
+$('helpBtn').onclick = () => $('helpDlg').showModal();
+$('helpClose').onclick = () => $('helpDlg').close();
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => setTool(b.dataset.tool);
+$('docName').addEventListener('change', e => { doc.name = e.target.value.trim().slice(0, 80) || 'untitled'; e.target.value = doc.name; markDirty(); });
+stage.addEventListener('dragover', e => { e.preventDefault(); });
+stage.addEventListener('drop', async e => {
+  e.preventDefault();
+  const files = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('image/'));
+  for (const f of files) await addRefBlob(f, f.name, clientToDoc(e.clientX, e.clientY));
+});
+window.addEventListener('paste', async e => {
+  const items = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/'));
+  if (!items.length) return;
+  e.preventDefault();
+  const f = items[0].getAsFile();
+  if (f) await addRefBlob(f, 'pasted image');
+});
+svg.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('keydown', e => {
+  const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  if (typing) { if (e.key === 'Escape') t.blur(); return; }
+  const mod = e.ctrlKey || e.metaKey, k = e.key, lk = k.toLowerCase();
+  if (mod) {
+    if (lk === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (lk === 'y') { e.preventDefault(); redo(); return; }
+    if (lk === 's') { e.preventDefault(); saveProject(); return; }
+    if (lk === 'd') { e.preventDefault(); duplicateSel(); return; }
+    if (lk === 'a') { e.preventDefault(); selectAll(); return; }
+    if (lk === 'c') { copySel(); return; }
+    if (lk === 'v') { if (st.clip) { e.preventDefault(); pasteSel(); } return; }
+    if (k === '0') { e.preventDefault(); fitView(); return; }
+    if (k === '1') { e.preventDefault(); oneToOne(); return; }
+    return;
+  }
+  if (e.altKey) return;
+  if (k === ' ') { e.preventDefault(); st.space = true; return; }
+  if (k === 'Escape') {
+    if (st.pen) endPen();
+    else if (st.nodes.length) { st.nodes = []; renderAll(); }
+    else { clearSel(); renderAll(); }
+    return;
+  }
+  if (k === 'Enter' && st.pen) { endPen(); return; }
+  if (k === 'Backspace' && st.pen) { e.preventDefault(); penBackspace(); renderAll(); return; }
+  if (k === 'Backspace' || k === 'Delete') {
+    e.preventDefault();
+    if (st.nodes.length) deleteNodes(); else deleteSelection();
+    return;
+  }
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (arrows) { e.preventDefault(); const s = e.shiftKey ? 10 : 1; nudge(arrows[0] * s, arrows[1] * s); return; }
+  switch (lk) {
+    case 'v': setTool('select'); break;
+    case 'a': setTool('direct'); break;
+    case 'p': setTool('pen'); break;
+    case 'h': setTool('hand'); break;
+    case 'f': fitView(); break;
+    case '1': oneToOne(); break;
+    case 'c': if (st.nodes.length) toggleCorner(); break;
+    case 'x': splitAtNode(); break;
+    case 'j': joinNodes(); break;
+    case 'm': smoothSelected(0.8); break;
+    case 'n': snapSelected(st.snapR ?? 8, st.snapMode ?? 'dark'); break;
+    case '[': zOrder(e.shiftKey ? 'back' : 'down'); break;
+    case ']': zOrder(e.shiftKey ? 'front' : 'up'); break;
+    case '?': $('helpDlg').showModal(); break;
+    default: return;
+  }
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') st.space = false; });
+window.addEventListener('resize', () => renderOverlay());
+
+/* ---------- 15. boot and test API ---------- */
+/* Fitted-curve smoothing (Schneider 1990, Graphics Gems), copied from tools/fitcurve.mjs without the CLI */
+const FIT = (() => {
+  function parsePath(d) {
+    const toks = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) || [];
+    const subs = []; let cur = null, i = 0, cmd = null, x = 0, y = 0, sx = 0, sy = 0, lc = null, lq = null;
+    const num = () => parseFloat(toks[i++]);
+    const isNum = t => t !== undefined && !/^[a-zA-Z]$/.test(t);
+    while (i < toks.length) {
+      if (/^[a-zA-Z]$/.test(toks[i])) cmd = toks[i++];
+      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+      if (C === 'Z') { if (cur) { cur.closed = true; x = sx; y = sy; } cmd = null; lc = lq = null; continue; }
+      if (C === 'A') throw new Error('fitcurve: arcs are not supported');
+      if (!isNum(toks[i])) { i++; continue; }
+      const ox = rel ? x : 0, oy = rel ? y : 0;
+      if (C === 'M') { x = ox + num(); y = oy + num(); cur = { start: [x, y], segs: [], closed: false }; subs.push(cur); sx = x; sy = y; cmd = rel ? 'l' : 'L'; lc = lq = null; continue; }
+      if (!cur) { cur = { start: [x, y], segs: [], closed: false }; subs.push(cur); }
+      const p0 = [x, y];
+      if (C === 'L') { x = ox + num(); y = oy + num(); cur.segs.push({ t: 'L', p: [p0, [x, y]] }); lc = lq = null; }
+      else if (C === 'H') { x = (rel ? x : 0) + num(); cur.segs.push({ t: 'L', p: [p0, [x, y]] }); lc = lq = null; }
+      else if (C === 'V') { y = (rel ? y : 0) + num(); cur.segs.push({ t: 'L', p: [p0, [x, y]] }); lc = lq = null; }
+      else if (C === 'C') { const c1 = [ox + num(), oy + num()], c2 = [ox + num(), oy + num()]; x = ox + num(); y = oy + num(); cur.segs.push({ t: 'C', p: [p0, c1, c2, [x, y]] }); lc = c2; lq = null; }
+      else i++;
+    }
+    return subs;
+  }
+  const bez = (p, t) => { const m = 1 - t; return [m * m * m * p[0][0] + 3 * m * m * t * p[1][0] + 3 * m * t * t * p[2][0] + t * t * t * p[3][0], m * m * m * p[0][1] + 3 * m * m * t * p[1][1] + 3 * m * t * t * p[2][1] + t * t * t * p[3][1]]; };
+  function flatten(sub, step = 1) {
+    const pts = [sub.start.slice()];
+    for (const s of sub.segs) {
+      if (s.t === 'L') { const [a, b] = s.p; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+      else { const p = s.p; const L = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) + Math.hypot(p[3][0] - p[2][0], p[3][1] - p[2][1]); const n = Math.max(2, Math.ceil(L / step)); for (let k = 1; k <= n; k++) pts.push(bez(p, k / n)); }
+    }
+    if (sub.closed) { const a = pts[0], b = pts[pts.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6) pts.pop(); }
+    return pts;
+  }
+  function resample(pts, step, closed) {
+    const P = closed ? [...pts, pts[0]] : pts; const out = [P[0]]; let carry = 0;
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue;
+      let d = step - carry;
+      while (d <= L) { out.push([a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]); d += step; }
+      carry = L - (d - step);
+    }
+    if (closed) { const a = out[0], b = out[out.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < step * 0.5) out.pop(); }
+    else { const last = P[P.length - 1], b = out[out.length - 1]; if (Math.hypot(last[0] - b[0], last[1] - b[1]) > step * 0.25) out.push(last.slice()); }
+    return out;
+  }
+  function findCorners(pts, closed, deg, span) {
+    const n = pts.length, k = Math.max(2, span), out = [];
+    const ang = i => { const a = pts[closed ? (i - k + n) % n : Math.max(0, i - k)], b = pts[i], c = pts[closed ? (i + k) % n : Math.min(n - 1, i + k)];
+      const v1 = [b[0] - a[0], b[1] - a[1]], v2 = [c[0] - b[0], c[1] - b[1]]; const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2); if (!l1 || !l2) return 0;
+      return Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)))) * 180 / Math.PI; };
+    const A = pts.map((_, i) => (!closed && (i < k || i > n - 1 - k)) ? 0 : ang(i));
+    for (let i = 0; i < n; i++) {
+      if (A[i] < deg) continue; let peak = true;
+      for (let j = -k; j <= k && peak; j++) { if (!j) continue; const q = closed ? (i + j + n) % n : i + j; if (q < 0 || q >= n) continue; if (A[q] > A[i] || (A[q] === A[i] && j < 0)) peak = false; }
+      if (peak) out.push(i);
+    }
+    return out;
+  }
+  function smoothRun(run, sigma, fixEnds) {
+    if (!sigma || run.length < 5) return run;
+    const R = Math.ceil(sigma * 3), w = []; for (let k = -R; k <= R; k++) w.push(Math.exp(-k * k / (2 * sigma * sigma)));
+    const n = run.length;
+    return run.map((p, i) => {
+      if (fixEnds && (i === 0 || i === n - 1)) return p;
+      let a = 0, b = 0, s = 0;
+      for (let k = -R; k <= R; k++) { const j = i + k; if (j < 0 || j >= n) continue; a += run[j][0] * w[k + R]; b += run[j][1] * w[k + R]; s += w[k + R]; }
+      return [a / s, b / s];
+    });
+  }
+  function smoothClosed(pts, sigma) {
+    if (!sigma) return pts; const n = pts.length, R = Math.ceil(sigma * 3), w = []; let ws = 0;
+    for (let k = -R; k <= R; k++) { const v = Math.exp(-k * k / (2 * sigma * sigma)); w.push(v); ws += v; }
+    return pts.map((_, i) => { let a = 0, b = 0; for (let k = -R; k <= R; k++) { const q = pts[(i + k + n) % n]; a += q[0] * w[k + R]; b += q[1] * w[k + R]; } return [a / ws, b / ws]; });
+  }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, s) => [a[0] * s, a[1] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1], len = a => Math.hypot(a[0], a[1]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+  function chordParams(P, f, l) { const u = [0]; for (let i = f + 1; i <= l; i++) u.push(u[u.length - 1] + len(sub(P[i], P[i - 1]))); const T = u[u.length - 1] || 1; return u.map(v => v / T); }
+  function genBezier(P, f, l, u, t1, t2) {
+    const p0 = P[f], p3 = P[l]; let C00 = 0, C01 = 0, C11 = 0, X0 = 0, X1 = 0;
+    for (let i = 0; i < u.length; i++) {
+      const t = u[i], m = 1 - t, b0 = m * m * m, b1 = 3 * m * m * t, b2 = 3 * m * t * t, b3 = t * t * t;
+      const A1 = mul(t1, b1), A2 = mul(t2, b2);
+      C00 += dot(A1, A1); C01 += dot(A1, A2); C11 += dot(A2, A2);
+      const tmp = sub(P[f + i], add(mul(p0, b0 + b1), mul(p3, b2 + b3)));
+      X0 += dot(A1, tmp); X1 += dot(A2, tmp);
+    }
+    const det = C00 * C11 - C01 * C01; let al = det ? (X0 * C11 - X1 * C01) / det : 0, ar = det ? (C00 * X1 - C01 * X0) / det : 0;
+    const seg = len(sub(p3, p0)), eps = 1e-6 * seg;
+    if (al < eps || ar < eps || al > seg * 2 || ar > seg * 2) { al = ar = seg / 3; }
+    return [p0, add(p0, mul(t1, al)), add(p3, mul(t2, ar)), p3];
+  }
+  function newton(b, p, u) {
+    const d1 = [mul(sub(b[1], b[0]), 3), mul(sub(b[2], b[1]), 3), mul(sub(b[3], b[2]), 3)], d2 = [mul(sub(d1[1], d1[0]), 2), mul(sub(d1[2], d1[1]), 2)];
+    const q = bez(b, u), m = 1 - u, q1 = add(add(mul(d1[0], m * m), mul(d1[1], 2 * m * u)), mul(d1[2], u * u)), q2 = add(mul(d2[0], m), mul(d2[1], u));
+    const num = dot(sub(q, p), q1), den = dot(q1, q1) + dot(sub(q, p), q2); return den ? u - num / den : u;
+  }
+  function maxErr(P, f, l, b, u) { let mx = 0, at = Math.floor((l - f + 1) / 2) + f; for (let i = 1; i < u.length - 1; i++) { const d = len(sub(bez(b, u[i]), P[f + i])); if (d > mx) { mx = d; at = f + i; } } return [mx, at]; }
+  function fitCubic(P, f, l, t1, t2, err, out) {
+    if (l - f === 1) { const d = len(sub(P[l], P[f])) / 3; out.push([P[f], add(P[f], mul(t1, d)), add(P[l], mul(t2, d)), P[l]]); return; }
+    let u = chordParams(P, f, l), b = genBezier(P, f, l, u, t1, t2), [e, split] = maxErr(P, f, l, b, u);
+    if (e < err) { out.push(b); return; }
+    if (e < err * 4) for (let it = 0; it < 20; it++) {
+      u = u.map((v, i) => newton(b, P[f + i], v)); b = genBezier(P, f, l, u, t1, t2); [e, split] = maxErr(P, f, l, b, u);
+      if (e < err) { out.push(b); return; }
+    }
+    split = Math.min(l - 1, Math.max(f + 1, split));
+    const tc = norm(sub(P[split - 1], P[split + 1]));
+    fitCubic(P, f, split, t1, tc, err, out); fitCubic(P, split, l, mul(tc, -1), t2, err, out);
+  }
+  const endTangent = (P, i, dir, look = 4) => { const j = Math.max(0, Math.min(P.length - 1, i + dir * look)); return norm(sub(P[j], P[i])); };
+  function fitPath(d, o = {}) {
+    const opt = { sigma: 1.5, error: 0.8, corner: 55, step: 1, precision: 2, ...o };
+    const subs = parsePath(d); const parts = []; let segTotal = 0, cornerTotal = 0;
+    const f = v => +v.toFixed(opt.precision);
+    for (const s of subs) {
+      const closed = opt.closed ?? s.closed;
+      let pts = resample(flatten(s, opt.step / 2), opt.step, closed);
+      if (pts.length < 3) { parts.push(`M${f(pts[0][0])} ${f(pts[0][1])}` + pts.slice(1).map(p => ` L${f(p[0])} ${f(p[1])}`).join('') + (closed ? 'Z' : '')); continue; }
+      const span = Math.max(2, Math.round(4 / opt.step));
+      const corners = opt.corner >= 180 ? [] : findCorners(pts, closed, opt.corner, span);
+      cornerTotal += corners.length;
+      const sig = opt.sigma / opt.step; const curves = [];
+      if (closed && !corners.length) {
+        pts = smoothClosed(pts, sig);
+        const P = [...pts, pts[0]]; const t = norm(sub(pts[1], pts[pts.length - 1]));
+        fitCubic(P, 0, P.length - 1, t, mul(t, -1), opt.error, curves);
+      } else {
+        const cuts = closed ? corners : [0, ...corners.filter(c => c > 0 && c < pts.length - 1), pts.length - 1];
+        const runs = [];
+        if (closed) for (let k = 0; k < cuts.length; k++) { const a = cuts[k], b = cuts[(k + 1) % cuts.length]; const run = []; for (let i = a; ; i = (i + 1) % pts.length) { run.push(pts[i]); if (i === b && run.length > 1) break; } runs.push(run); }
+        else for (let k = 0; k < cuts.length - 1; k++) runs.push(pts.slice(cuts[k], cuts[k + 1] + 1));
+        for (const r0 of runs) { const r = smoothRun(r0, sig, true); if (r.length < 2) continue; fitCubic(r, 0, r.length - 1, endTangent(r, 0, 1), endTangent(r, r.length - 1, -1), opt.error, curves); }
+      }
+      segTotal += curves.length;
+      if (!curves.length) continue;
+      let out = `M${f(curves[0][0][0])} ${f(curves[0][0][1])}`;
+      for (const c of curves) out += ` C${f(c[1][0])} ${f(c[1][1])} ${f(c[2][0])} ${f(c[2][1])} ${f(c[3][0])} ${f(c[3][1])}`;
+      parts.push(out + (closed ? 'Z' : ''));
+    }
+    return { d: parts.join(' '), segments: segTotal, corners: cornerTotal, subpaths: subs.length };
+  }
+  return { fitPath };
+})();
+
+/* test and debugging API: read-only views plus the same entry points the keys use */
+window.VT = {
+  get doc() { return doc; },
+  state: () => ({ tool: st.tool, sel: [...st.sel], nodes: st.nodes.slice(), pen: st.pen, refSel: st.refSel, server: st.server, undo: undoStack.length, redo: redoStack.length }),
+  toClient: (x, y) => docToClient(x, y),
+  toDoc: (cx, cy) => clientToDoc(cx, cy),
+  setTool, fit: fitView, oneToOne, undo, redo, setView,
+  dump() {
+    return {
+      layers: doc.layers.map(L => ({ name: L.name, visible: L.visible, locked: L.locked, shapes: L.shapes.map(s => ({ id: s.id, name: s.name, style: s.style, subs: s.subs.map(sub => ({ closed: sub.closed, nodes: sub.nodes.map(n => ({ p: n.p.map(v => +v.toFixed(3)), i: n.i.map(v => +v.toFixed(3)), o: n.o.map(v => +v.toFixed(3)), s: n.s })) })) })) })),
+      refs: doc.refs.map(r => ({ id: r.id, name: r.name, x: r.x, y: r.y, w: r.w, h: r.h, rot: r.rot, opacity: r.opacity, locked: r.locked, visible: r.visible })),
+    };
+  },
+  exportSVG, importSVG, exportDoc,
+  loadDocument: text => loadDocument(JSON.parse(text)),
+  addRefBlob, ensureLum,
+  smooth: tol => smoothSelected(tol),
+  snap: (r, mode) => snapSelected(r, mode),
+  selectAll, selectOnly: id => selectOnly(id),
+  storageKey: AS_KEY,
+};
+(async function boot() {
+  st.server = location.protocol.startsWith('http') ? await fetch('api/projects', { cache: 'no-store' }).then(r => r.ok).catch(() => false) : false;
+  const hash = decodeURIComponent((location.hash.match(/project=([^&]+)/) || [])[1] || '');
+  let loaded = false;
+  if (st.server && hash) loaded = await openProject(hash);
+  if (!st.server && !loaded) loaded = restoreAutosave();
+  if (!loaded) { doc = newDoc(); st.activeLayer = doc.layers[0].id; }
+  $('docName').value = doc.name;
+  fitView(); renderAll(); markClean();
+  msg(st.server ? 'server mode: Save writes to the projects/ folder' : 'file mode: Save downloads a JSON file and autosaves in this browser');
+})();
+</script>
+</body>
+</html>

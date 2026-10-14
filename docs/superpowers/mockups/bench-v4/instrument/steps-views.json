@@ -1,0 +1,7 @@
+[
+ {"name":"body","js":"document.querySelector('#v-body').click();","wait":1400,"audit":true},
+ {"name":"bodyHold","js":"document.querySelector('[data-trace=\"s:dry\"]').click();","wait":900,"audit":true},
+ {"name":"mindBack","js":"document.querySelector('#v-mind').click();","wait":1200},
+ {"name":"compare400","js":"const r=document.querySelector('#dose'); r.value=400; r.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#pin').click();","wait":1200,"audit":true},
+ {"name":"compare50","js":"const r=document.querySelector('#dose'); r.value=50; r.dispatchEvent(new Event('input',{bubbles:true}));","wait":1400,"audit":true}
+]

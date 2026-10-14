@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit self-test: marks</title>
+<style>
+html, body { margin: 0; background: #fff; color: #000; font: 16px/20px sans-serif; }
+body { width: 1000px; height: 600px; position: relative; overflow: hidden; }
+main { position: absolute; inset: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.t { position: absolute; margin: 0; white-space: nowrap; }
+.g { position: absolute; height: 10px; }
+svg.layer { position: absolute; left: 0; top: 0; }
+.hide { display: none; }
+#cap { left: 100px; top: 40px; }
+#fill { left: 100px; top: 150px; }
+#faint { left: 100px; top: 250px; }
+#hid { left: 100px; top: 450px; }
+#near { left: 503px; top: 300px; }
+#online { left: 100px; top: 300px; }
+#ra { left: 100px; top: 500px; width: 400px; }
+#rb { left: 506px; top: 515px; width: 394px; }
+#rc { left: 700px; top: 528px; width: 100px; }
+</style>
+</head>
+<!-- Declared grid: x lines 100, 500, 900. Expected grid: near = region b left (506, 6 px off) and text "Near line" (503, 3 px off);
+     far = region c left (700, 200 px off) and region c right (800, 100 px off). Region a (100 to 500) is on the grid. -->
+<body data-grid-x="100, 500, 900">
+<main>
+<h1 class="sr" data-audit-ignore>Audit self-test: marks</h1>
+
+<!-- Expected textOnStrokes: 1, "Caption on a stroke" (a solid line at y 50 runs through it). -->
+<p class="t" id="cap">Caption on a stroke</p>
+
+<!-- Expected textOnFills: 1, "Label on a fill" (fill-opacity 0.4). The faint fill (0.1) and the own-panel label are not counted. -->
+<p class="t" id="fill">Label on a fill</p>
+<p class="t" id="faint">Label on a faint fill</p>
+
+<!-- Expected: nothing for this one. The line under it is in a display:none group and a visibility:hidden path. -->
+<p class="t" id="hid">Hidden line under a label</p>
+
+<svg class="layer" width="1000" height="600" viewBox="0 0 1000 600" aria-hidden="true">
+  <path d="M120 50 L300 50" fill="none" stroke="#000" stroke-width="1.5"/>
+  <rect x="100" y="146" width="300" height="30" fill="#c00" fill-opacity="0.4"/>
+  <rect x="100" y="246" width="300" height="30" fill="#c00" fill-opacity="0.1"/>
+  <g>
+    <rect x="100" y="330" width="220" height="30" fill="#00f" fill-opacity="0.4"/>
+    <text x="110" y="350" font-size="16">Label on its own panel</text>
+  </g>
+  <g class="hide"><path d="M100 460 L400 460" fill="none" stroke="#000"/></g>
+  <path visibility="hidden" d="M100 462 L400 462" fill="none" stroke="#000"/>
+
+  <!-- Leaders. Expected: 3 visible (300, 140 and 160 px), max length 300 (pathLength="1" must not shrink it),
+       crossOutline 1 (the 560 to 700 leader enters figX). The hidden leaders are not counted. -->
+  <path class="leader" pathLength="1" d="M600 540 L900 540" fill="none" stroke="#000"/>
+  <path class="leader" d="M560 380 L700 380" fill="none" stroke="#000"/>
+  <path class="leader" d="M40 560 L200 560" fill="none" stroke="#000"/>
+  <g class="hide"><path class="leader" d="M10 20 L990 20" fill="none" stroke="#000"/></g>
+  <path data-leader="hidden" visibility="hidden" d="M10 30 L990 30" fill="none" stroke="#000"/>
+
+  <g id="figX" data-figure>
+    <path data-outline d="M620 320 L800 320 L800 440 L620 440 Z" fill="none" stroke="#000" stroke-width="1.5"/>
+  </g>
+</svg>
+
+<!-- Declared regions: a is on the grid, b is 6 px off its left edge, c is far off both edges. -->
+<div class="g" id="ra" data-region="a"></div>
+<div class="g" id="rb" data-region="b"></div>
+<div class="g" id="rc" data-region="c"></div>
+<p class="t" id="near">Near line</p>
+<p class="t" id="online">On line</p>
+</main>
+</body>
+</html>

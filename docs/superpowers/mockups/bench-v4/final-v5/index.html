@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-ground="oxblood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quetiapine bench</title>
+<meta name="description" content="Set a dose and a time since starting. The rose shows what the medication binds; the brain shows which symptoms change, and where.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../../public/assets/tokens.css">
+<link rel="stylesheet" href="../../../../../public/assets/base.css">
+<link rel="stylesheet" href="v5.css">
+</head>
+<body data-drug="quetiapine">
+<main class="bench" id="bench" data-view="mind">
+
+  <!-- 1. what this is -->
+  <header class="top">
+    <div class="title">
+      <h1 class="drug" id="drug">Quetiapine</h1>
+      <p class="lede">Set a dose and a time since starting. The petals show what it binds; the brain shows what changes. <span class="flag">Prototype: symptom data provisional.</span></p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Figure">
+        <button type="button" class="seg-btn" id="v-mind" aria-pressed="true">Brain</button>
+        <button type="button" class="seg-btn" id="v-body" aria-pressed="false">Body</button>
+      </div>
+      <button type="button" class="toggle" id="names" aria-pressed="false"><span class="box" aria-hidden="true"></span>Region names</button>
+    </div>
+  </header>
+
+  <!-- 2. the inputs, in the order they act: dose, then time -->
+  <section class="inputs" aria-label="Dose and time">
+    <div class="ctl ctl-dose">
+      <p class="ro"><span class="ro-n" id="dose-n">300</span> <span class="ro-u">mg a day</span></p>
+      <div class="rail">
+        <input type="range" id="dose" min="0" max="800" step="25" value="300" aria-label="Daily dose" aria-valuetext="300 mg a day">
+      </div>
+      <div class="ticks" id="dose-ticks" aria-hidden="true"></div>
+    </div>
+    <div class="ctl ctl-time">
+      <p class="ro"><span class="ro-n" id="time-n">2</span> <span class="ro-u" id="time-u">weeks in</span></p>
+      <div class="track" aria-hidden="true">
+        <svg id="track" viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"></svg>
+        <div class="pk" id="pk"></div>
+      </div>
+      <div class="rail">
+        <input type="range" id="time" min="0" max="1000" step="1" value="808" aria-label="Time since starting" aria-valuetext="2 weeks after starting">
+      </div>
+      <div class="ticks" id="time-ticks" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 3. cause, then effect: what it binds (left), where it acts and what changes (right) -->
+  <div class="plate">
+    <aside class="binds" aria-label="What it binds">
+      <div class="rose-box" id="rosebox">
+        <svg id="rose" class="rose-svg" role="img" aria-label="Targets bound at this dose"></svg>
+        <div class="rose-layer" id="roselayer"></div>
+      </div>
+      <div class="key" id="key"></div>
+      <p class="why" id="why"></p>
+      <p class="sr-only" id="say" role="status" aria-live="polite"></p>
+    </aside>
+
+    <figure class="stage" id="stage">
+      <div class="figbox" id="figbox">
+        <svg id="fig" class="fig-svg" role="img" aria-labelledby="figtitle"><title id="figtitle">Brain, mid-sagittal section</title></svg>
+      </div>
+      <svg class="leaders" id="leaders" aria-hidden="true" focusable="false"></svg>
+      <div class="callouts" id="callouts"></div>
+      <figcaption class="credit" id="credit"></figcaption>
+    </figure>
+  </div>
+
+</main>
+
+<script src="../data/quetiapine.js"></script>
+<script src="../model.js"></script>
+<script src="../figures/brain-grays.js"></script>
+<script src="../figures/body-grays.js"></script>
+<script src="../final/bench-meta.js"></script>
+<script src="v5.js"></script>
+</body>
+</html>

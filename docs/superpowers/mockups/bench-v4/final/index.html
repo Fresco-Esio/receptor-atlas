@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-ground="oxblood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quetiapine bench</title>
+<meta name="description" content="Pick a medication, set a dose and a time, and see which targets it engages, which symptoms it relieves or can cause, where those effects live, and how the drug moves through the body.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../../public/assets/tokens.css">
+<link rel="stylesheet" href="../../../../../public/assets/base.css">
+<link rel="stylesheet" href="bench.css">
+</head>
+<body data-drug="quetiapine">
+<main class="bench intro" id="bench">
+
+  <header class="head" data-region="head">
+    <div class="head-row">
+      <h1 class="drug" id="drug">Quetiapine</h1>
+      <div class="tools" data-region="tools">
+        <div class="seg" role="group" aria-label="Figure">
+          <button type="button" class="seg-btn" id="v-mind" aria-pressed="true">Mind</button>
+          <button type="button" class="seg-btn" id="v-body" aria-pressed="false">Body</button>
+        </div>
+        <span class="off-tag" id="offtag" hidden></span>
+        <button type="button" class="link" id="replay">Replay</button>
+        <p class="flag">Prototype. Symptom data provisional.</p>
+      </div>
+    </div>
+    <span class="rule" aria-hidden="true"></span>
+  </header>
+
+  <p class="legend" id="rosekey" data-region="legend"></p>
+
+  <section class="plate" data-region="plate" aria-label="Medication plate">
+    <figure class="figure" id="fcol" data-region="figure">
+      <div class="fig-box" id="figbox">
+        <svg id="figsvg" class="fig-svg" role="img" aria-labelledby="figtitle"><title id="figtitle">Brain, mid-sagittal section, with circuits from source nuclei</title></svg>
+        <div class="num-layer" id="numlayer"></div>
+      </div>
+      <figcaption class="caption" id="figcap"><span id="figlabel">Fig. 1 · Mid-sagittal section, frontal pole to the left</span><span class="cap-credit" id="figcredit">After Gray's Anatomy (1918), Fig. 720, H. V. Carter. Public domain.</span></figcaption>
+    </figure>
+
+    <div class="instrument" id="icol" data-region="rose">
+      <div class="rose-box" id="rosebox">
+        <svg id="rose" class="rose-svg" role="group" aria-label="Targets engaged at this dose" aria-describedby="rose-desc"></svg>
+        <p id="rose-desc" hidden>A petal appears for each, growing with the dose up to its binding strength; colour is the action.</p>
+        <div class="rose-layer" id="roselayer"></div>
+      </div>
+      <div class="dose" id="dosebox" data-region="dose">
+        <div class="ro ro-dose">
+          <span class="ro-n" id="dose-n">300</span><span class="ro-u">mg a day</span>
+        </div>
+        <div class="rail" id="dose-rail">
+          <input type="range" id="dose" min="25" max="800" step="25" value="300" aria-label="Daily dose" aria-valuetext="300 mg a day">
+          <span class="thumb" aria-hidden="true"></span>
+          <span class="pin-tick" id="pintick" hidden></span>
+        </div>
+        <div class="ticks" id="dose-ticks"></div>
+        <button type="button" class="link compare" id="pin" aria-pressed="false">Compare with another dose</button>
+      </div>
+    </div>
+
+    <section class="key" id="kcol" data-region="key" aria-label="Symptoms">
+      <div class="key-head" id="keyhead">
+        <div class="kh-col kh-pin" id="kh-pin-col"><span class="kh-lbl" id="kh-pin-lbl" hidden>pinned</span><span class="kh-n" id="kh-pin"></span></div>
+        <div class="kh-col kh-now" id="kh-now-col"><span class="kh-lbl" id="kh-now-lbl" hidden>now</span><span class="kh-n" id="kh-now"></span></div>
+        <p class="kh-unit" id="kh-unit"></p>
+      </div>
+      <div class="groups" id="groups"></div>
+    </section>
+
+    <!-- the held sentence: a band along the plate's bottom line, from the instrument line to the right edge (bench.css .detail) -->
+    <p class="detail" id="detail" role="status" aria-live="polite"></p>
+
+  </section>
+
+  <section class="base" data-region="time" aria-label="Time since starting">
+    <div class="base-top">
+      <div class="ro ro-time" id="timeread"><span class="ro-n" id="time-n">2</span><span class="ro-u" id="time-u">weeks in</span></div>
+    </div>
+    <div class="pk" id="pk"></div>
+    <div class="track-box" id="trackbox">
+      <svg id="track" class="track-svg" viewBox="0 0 1000 96" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+      <div class="rail-t">
+        <input type="range" id="time" min="0" max="1000" step="1" value="808" aria-label="Time since starting" aria-valuetext="2 weeks after starting">
+        <span class="thumb" aria-hidden="true"></span>
+      </div>
+      <div class="ticks" id="time-ticks"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="../data/quetiapine.js"></script>
+<script src="../model.js"></script>
+<script src="../figures/brain-grays.js"></script>
+<script src="../figures/body-grays.js"></script>
+<script src="bench-meta.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

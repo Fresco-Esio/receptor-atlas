@@ -1,0 +1,1 @@
+[{"name":"search","js":"const s=document.createElement('script');s.src='../figures/studio/slots/numerals.js';document.head.appendChild(s);await new Promise(r=>s.onload=r);","wait":200,"read":"const o=window.__numeralSearch();const r={};for(const k in o)r[k]=o[k].slice(0,40);return r"}]

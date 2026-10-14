@@ -1,0 +1,231 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Plate tracer</title>
+<!--
+  Pulls clean outlines out of a raster plate (e.g. a Gray's Anatomy engraving) so a figure is
+  traced from a real drawing instead of guessed. Runs in headless Chrome through shoot.mjs:
+
+    node shoot.mjs "tools/trace.html#<url-encoded JSON config>" --wait 1500 --steps read.json
+
+  where read.json is [{"name":"out","read":"return window.TRACE","shot":true}]
+  (or open it in a browser with the hash). Config:
+    { "src": "../bench-v4/figures/source-grays/Gray720.png", "scale": 3,
+      "shapes": [ { "id": "outline", "mode": "silhouette", "bgMin": 200, "open": 3, "close": 4, "sigma": 2.2, "step": 9 },
+                  { "id": "callosum", "mode": "region", "seed": [190,215], "lumMin": 190, "lumMax": 255, "open": 1, "close": 2, "sigma": 1.6, "step": 7 } ] }
+  modes:  silhouette = everything not connected to the white page border (thin leaders removed by opening)
+          region     = the connected component of pixels within [lumMin,lumMax] that contains seed (plate px)
+  Each shape becomes a smooth closed cubic path (Catmull-Rom through arc-length samples of the
+  Gaussian-smoothed contour), in plate pixel coordinates. The page also draws the paths over the
+  plate so the fit can be checked by eye.
+-->
+<style>body{margin:0;background:#111;color:#ddd;font:12px system-ui}canvas,svg{position:absolute;left:0;top:0}</style>
+<canvas id="c"></canvas><svg id="o"></svg>
+<script>
+(async () => {
+  /* #file=<relative path> loads the config from a JSON file (long configs overflow a command line) */
+  const h = decodeURIComponent(location.hash.slice(1));
+  const cfg = h.startsWith('file=') ? JSON.parse(await new Promise((ok, no) => { const r = new XMLHttpRequest(); r.open('GET', h.slice(5)); r.onload = () => ok(r.responseText); r.onerror = no; r.send(); })) : JSON.parse(h);
+  const img = new Image(); img.src = cfg.src; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight, K = cfg.scale || 3;
+  const cw = W * K, ch = H * K;
+  const c = document.getElementById('c'); c.width = cw; c.height = ch;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, cw, ch);
+  const px = x.getImageData(0, 0, cw, ch).data;
+  const lum = new Float32Array(cw * ch);
+  for (let i = 0; i < cw * ch; i++) lum[i] = 0.2126 * px[4 * i] + 0.7152 * px[4 * i + 1] + 0.0722 * px[4 * i + 2];
+
+  /* ---------- masks ---------- */
+  const flood = (mask, seeds, pass) => { const out = new Uint8Array(cw * ch); const st = [...seeds];
+    while (st.length) { const i = st.pop(); if (out[i] || !pass(i)) continue; out[i] = 1; const xx = i % cw, yy = (i / cw) | 0;
+      if (xx > 0) st.push(i - 1); if (xx < cw - 1) st.push(i + 1); if (yy > 0) st.push(i - cw); if (yy < ch - 1) st.push(i + cw); }
+    return out; };
+  const morph = (m, r, grow) => { if (r <= 0) return m; const R = Math.round(r * K); const off = [];
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R) off.push([dx, dy]);
+    /* separable approximation is not exact for a disk; do it directly but on a distance transform for speed */
+    const d = dist(m, !grow); const o = new Uint8Array(cw * ch);
+    for (let i = 0; i < cw * ch; i++) o[i] = grow ? (m[i] || d[i] <= R ? 1 : 0) : (m[i] && d[i] > R ? 1 : 0);
+    return o; };
+  /* squared-free chamfer distance (3-4) to the nearest pixel of the other class */
+  function dist(m, toZero) { const INF = 1e9, d = new Float32Array(cw * ch);
+    for (let i = 0; i < cw * ch; i++) d[i] = (toZero ? m[i] : !m[i]) ? INF : 0;
+    for (let y = 0; y < ch; y++) for (let xx = 0; xx < cw; xx++) { const i = y * cw + xx; if (!d[i]) continue; let v = d[i];
+      if (xx > 0) v = Math.min(v, d[i - 1] + 1); if (y > 0) { v = Math.min(v, d[i - cw] + 1); if (xx > 0) v = Math.min(v, d[i - cw - 1] + 1.414); if (xx < cw - 1) v = Math.min(v, d[i - cw + 1] + 1.414); } d[i] = v; }
+    for (let y = ch - 1; y >= 0; y--) for (let xx = cw - 1; xx >= 0; xx--) { const i = y * cw + xx; if (!d[i]) continue; let v = d[i];
+      if (xx < cw - 1) v = Math.min(v, d[i + 1] + 1); if (y < ch - 1) { v = Math.min(v, d[i + cw] + 1); if (xx < cw - 1) v = Math.min(v, d[i + cw + 1] + 1.414); if (xx > 0) v = Math.min(v, d[i + cw - 1] + 1.414); } d[i] = v; }
+    return d; }
+  const open = (m, r) => morph(morph(m, r, false), r, true);
+  const close = (m, r) => morph(morph(m, r, true), r, false);
+  const fillHoles = m => { const border = []; for (let xx = 0; xx < cw; xx++) border.push(xx, (ch - 1) * cw + xx); for (let y = 0; y < ch; y++) border.push(y * cw, y * cw + cw - 1);
+    const bg = flood(m, border, i => !m[i]); const o = new Uint8Array(cw * ch); for (let i = 0; i < cw * ch; i++) o[i] = bg[i] ? 0 : 1; return o; };
+  const largest = m => { const lab = new Int32Array(cw * ch); let next = 0, best = 0, bestN = 0;
+    for (let i = 0; i < cw * ch; i++) if (m[i] && !lab[i]) { next++; let n = 0; const st = [i]; lab[i] = next;
+      while (st.length) { const j = st.pop(); n++; const xx = j % cw, yy = (j / cw) | 0;
+        for (const k of [xx > 0 ? j - 1 : -1, xx < cw - 1 ? j + 1 : -1, yy > 0 ? j - cw : -1, yy < ch - 1 ? j + cw : -1]) if (k >= 0 && m[k] && !lab[k]) { lab[k] = next; st.push(k); } }
+      if (n > bestN) { bestN = n; best = next; } }
+    const o = new Uint8Array(cw * ch); for (let i = 0; i < cw * ch; i++) o[i] = (bestN > 0 && lab[i] === best) ? 1 : 0; return o; };
+
+  /* ---------- contour: trace the outer boundary (Moore neighbour) ---------- */
+  function contour(m) { let s = -1; for (let i = 0; i < cw * ch; i++) if (m[i]) { s = i; break; } if (s < 0) return [];
+    const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    const at = (xx, y) => xx >= 0 && y >= 0 && xx < cw && y < ch && m[y * cw + xx];
+    let cx = s % cw, cy = (s / cw) | 0, d = 6; const pts = [[cx, cy]]; const sx = cx, sy = cy;
+    for (let guard = 0; guard < 4e6; guard++) { let found = false;
+      for (let k = 0; k < 8; k++) { const nd = (d + 6 + k) % 8; const nx = cx + dirs[nd][0], ny = cy + dirs[nd][1]; if (at(nx, ny)) { cx = nx; cy = ny; d = nd; found = true; break; } }
+      if (!found || (cx === sx && cy === sy)) break; pts.push([cx, cy]); }
+    return pts; }
+  const smooth = (p, sig) => { const n = p.length, R = Math.ceil(sig * 3), w = []; let ws = 0; for (let k = -R; k <= R; k++) { const v = Math.exp(-k * k / (2 * sig * sig)); w.push(v); ws += v; }
+    return p.map((_, i) => { let a = 0, b = 0; for (let k = -R; k <= R; k++) { const q = p[(i + k + n) % n]; a += q[0] * w[k + R]; b += q[1] * w[k + R]; } return [a / ws, b / ws]; }); };
+  const resample = (p, step) => { const out = [p[0]]; let acc = 0; for (let i = 1; i <= p.length; i++) { const a = p[i - 1], b = p[i % p.length]; let seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let t0 = 0; while (acc + seg >= step) { const t = (step - acc) / seg; const q = [a[0] + (b[0] - a[0]) * (t0 + t * (1 - t0)), a[1] + (b[1] - a[1]) * (t0 + t * (1 - t0))]; out.push(q); seg = seg * (1 - t); t0 = t0 + t * (1 - t0); acc = 0; }
+      acc += seg; } return out; };
+  const catmull = (p, k) => { const n = p.length, f = v => (v / k).toFixed(2); let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+    for (let i = 0; i < n; i++) { const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+      d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
+    return d + 'Z'; };
+
+  const out = { width: W, height: H, paths: {}, stats: {}, nodes: {}, strokes: {} };
+  /* skeleton of one component (pixel indices): Zhang-Suen thinning, then the skeleton walked into strokes
+     between endpoints and junctions. Each stroke: { pts: [[x, y, width]] in plate px, free: [startFree, endFree] } */
+  function skeletonStrokes(pix, s) {
+    let x0 = cw, y0 = ch, x1 = 0, y1 = 0; for (const j of pix) { const xx = j % cw, yy = (j / cw) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    x0 -= 2; y0 -= 2; const bw = x1 - x0 + 3, bh = y1 - y0 + 3, M = new Uint8Array(bw * bh);
+    for (const j of pix) M[(((j / cw) | 0) - y0) * bw + (j % cw - x0)] = 1;
+    /* distance to background (chamfer) for the widths */
+    const D = new Float32Array(bw * bh); for (let i = 0; i < bw * bh; i++) D[i] = M[i] ? 1e9 : 0;
+    for (let y = 1; y < bh - 1; y++) for (let xx = 1; xx < bw - 1; xx++) { const i = y * bw + xx; if (D[i]) D[i] = Math.min(D[i], D[i - 1] + 1, D[i - bw] + 1, D[i - bw - 1] + 1.414, D[i - bw + 1] + 1.414); }
+    for (let y = bh - 2; y > 0; y--) for (let xx = bw - 2; xx > 0; xx--) { const i = y * bw + xx; if (D[i]) D[i] = Math.min(D[i], D[i + 1] + 1, D[i + bw] + 1, D[i + bw + 1] + 1.414, D[i + bw - 1] + 1.414); }
+    const S = M.slice(), nb = i => [S[i - bw], S[i - bw + 1], S[i + 1], S[i + bw + 1], S[i + bw], S[i + bw - 1], S[i - 1], S[i - bw - 1]];
+    for (let changed = true; changed;) { changed = false;
+      for (const pass of [0, 1]) { const del = [];
+        for (let y = 1; y < bh - 1; y++) for (let xx = 1; xx < bw - 1; xx++) { const i = y * bw + xx; if (!S[i]) continue;
+          const p = nb(i), B = p.reduce((q, v) => q + v, 0); if (B < 2 || B > 6) continue;
+          let A = 0; for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) A++; if (A !== 1) continue;
+          if (pass === 0 ? (p[0] * p[2] * p[4] || p[2] * p[4] * p[6]) : (p[0] * p[2] * p[6] || p[0] * p[4] * p[6])) continue;
+          del.push(i); }
+        for (const i of del) S[i] = 0; if (del.length) changed = true; } }
+    /* strokes by longest paths: take the longest geodesic run through what is left of the skeleton, repeat.
+       Branches come out as their own strokes starting beside the trunk; such an end is a join, not a free tip. */
+    const N8 = [-bw, -bw + 1, 1, bw + 1, bw, bw - 1, -1, -bw - 1], used = new Uint8Array(bw * bh), strokes = [];
+    const minPx = (s.minLen ?? 2) * K;
+    const bfs = (src, alive) => { const dist = new Map([[src, 0]]), par = new Map(), q = [src]; let far = src;
+      for (let h = 0; h < q.length; h++) { const c = q[h]; if (dist.get(c) > dist.get(far)) far = c;
+        for (const d of N8) { const n = c + d; if (alive[n] && !dist.has(n)) { dist.set(n, dist.get(c) + (Math.abs(d) === 1 || Math.abs(d) === bw ? 1 : 1.414)); par.set(n, c); q.push(n); } } }
+      return { far, dist, par }; };
+    for (let guard = 0; guard < 400; guard++) {
+      let start = -1; for (let i = 0; i < bw * bh; i++) if (S[i]) { start = i; break; }
+      if (start < 0) break;
+      const a = bfs(start, S).far, B = bfs(a, S), b = B.far, len = B.dist.get(b);
+      const path = [b]; while (path[path.length - 1] !== a) path.push(B.par.get(path[path.length - 1]));
+      if (len < minPx) { for (const i of B.dist.keys()) S[i] = 0; continue; }   // a short remnant: drop the whole piece
+      const touches = i => N8.some(d => used[i + d]);
+      const free = [!touches(path[0]), !touches(path[path.length - 1])];
+      for (const i of path) { S[i] = 0; used[i] = 1; }
+      strokes.push({ pts: path.map(i => [(i % bw + x0) / K, (((i / bw) | 0) + y0) / K, 2 * D[i] / K]), free });
+    }
+    return strokes.filter(q => { const wmax = Math.max(...q.pts.map(p => p[2])), L = q.pts.length / K; return !(q.free[0] !== q.free[1] && L < Math.max(s.spur ?? 3, 1.2 * wmax)); });
+  }
+  /* ridge (same inputs as snap): move each point onto the darkest nearby line instead, for an engraved groove.
+     snap: move a rough hand polyline (plate px) onto the strongest nearby edge along each point's normal.
+     s.points, s.closed, s.r (search radius, plate px, default 5), s.dark: 'left'|'right' to accept only edges
+     whose darker side is on that side of the travel direction (optional). Returns the snapped points as nodes. */
+  const lumAt = (X, Y) => { const x0 = Math.max(0, Math.min(cw - 2, Math.floor(X))), y0 = Math.max(0, Math.min(ch - 2, Math.floor(Y))), fx = X - x0, fy = Y - y0;
+    const i = y0 * cw + x0; return lum[i] * (1 - fx) * (1 - fy) + lum[i + 1] * fx * (1 - fy) + lum[i + cw] * (1 - fx) * fy + lum[i + cw + 1] * fx * fy; };
+  const RIDGE = [[0, 0], [-1, 0], [1, 0], [0, -0.6], [0, 0.6], [-2, 0], [2, 0]];
+  function snap(s) {
+    let pts = s.points.map(p => [p[0] * K, p[1] * K]); const closed = !!s.closed;
+    pts = resample(closed ? pts : pts, 1.2 * K).slice(0, closed ? undefined : undefined);
+    const n = pts.length, R = (s.r ?? 5) * K, off = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = pts[closed ? (i - 2 + n) % n : Math.max(0, i - 2)], b = pts[closed ? (i + 2) % n : Math.min(n - 1, i + 2)];
+      let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl; const nx = -ty, ny = tx;
+      let best = 0, bt = 0;
+      for (let t = -R; t <= R; t += 0.5) {
+        let g = 0; for (const u of [-1.5, 0, 1.5]) { const X = pts[i][0] + nx * t + tx * u, Y = pts[i][1] + ny * t + ty * u;
+          g += lumAt(X + nx * 1.5, Y + ny * 1.5) - lumAt(X - nx * 1.5, Y - ny * 1.5); }
+        if (s.mode === 'ridge') {   /* ridge: the darkest line nearby (a groove's centre), luminance averaged over a small disc */
+          let L = 0; for (const [u, v] of RIDGE) L += lumAt(pts[i][0] + nx * t + tx * u * K + nx * v * K, pts[i][1] + ny * t + ty * u * K + ny * v * K);
+          const sc = (255 - L / RIDGE.length) * Math.exp(-(t * t) / (2 * (R * 0.6) ** 2)); if (sc > best) { best = sc; bt = t; } continue;
+        }
+        if (s.dark === 'left' && g < 0) continue; if (s.dark === 'right' && g > 0) continue;
+        const sc = Math.abs(g) * Math.exp(-(t * t) / (2 * (R * 0.7) ** 2)); if (sc > best) { best = sc; bt = t; }
+      }
+      off[i] = bt; pts[i].n = [nx, ny];
+    }
+    /* median then gaussian on the offsets so one stray hatch line cannot yank the contour */
+    const med = Array.from(off, (_, i) => { const w = []; for (let k = -3; k <= 3; k++) { const j = closed ? (i + k + n) % n : Math.min(n - 1, Math.max(0, i + k)); w.push(off[j]); } return w.sort((p, q) => p - q)[3]; });
+    const sm = med.map((_, i) => { let a = 0, ws = 0; for (let k = -3; k <= 3; k++) { const j = closed ? (i + k + n) % n : Math.min(n - 1, Math.max(0, i + k)); const w = Math.exp(-k * k / 4); a += med[j] * w; ws += w; } return a / ws; });
+    return pts.map((p, i) => [p[0] + p.n[0] * sm[i], p[1] + p.n[1] * sm[i]]);
+  }
+  for (const s of cfg.shapes) {
+    let m;
+    if (s.mode === 'snap' || s.mode === 'ridge') {
+      const sp = snap(s);
+      out.nodes[s.id] = sp.map(p => [Math.round(p[0] / K * 100) / 100, Math.round(p[1] / K * 100) / 100]);
+      out.paths[s.id] = 'M' + out.nodes[s.id].map(p => p.join(' ')).join(' L') + (s.closed ? 'Z' : '');
+      out.stats[s.id] = { nodes: sp.length };
+      continue;
+    }
+    if (s.mode === 'blobs') {
+      /* blobs: every dark region inside a polygon, as its own smooth closed path (an engraving's sulci).
+         s.poly (plate px), s.blur (plate px box blur), s.lumMax, s.erode (shrink the polygon, plate px),
+         s.open/s.close (plate px), s.minArea (plate px^2), s.sigma, s.step */
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const cx2 = cv.getContext('2d');
+      cx2.fillStyle = '#fff'; cx2.beginPath(); s.poly.forEach((p, k) => k ? cx2.lineTo(p[0] * K, p[1] * K) : cx2.moveTo(p[0] * K, p[1] * K)); cx2.closePath(); cx2.fill();
+      const pd = cx2.getImageData(0, 0, cw, ch).data; let inside = new Uint8Array(cw * ch); for (let i = 0; i < cw * ch; i++) inside[i] = pd[4 * i] > 127 ? 1 : 0;
+      if (s.erode) inside = morph(inside, s.erode, false);
+      const r = Math.max(1, Math.round((s.blur ?? 1) * K)), tmp = new Float32Array(cw * ch), bl = new Float32Array(cw * ch);
+      for (let y = 0; y < ch; y++) { let acc = 0; for (let xx = -r; xx <= r; xx++) acc += lum[y * cw + Math.min(cw - 1, Math.max(0, xx))];
+        for (let xx = 0; xx < cw; xx++) { tmp[y * cw + xx] = acc / (2 * r + 1); acc += lum[y * cw + Math.min(cw - 1, xx + r + 1)] - lum[y * cw + Math.max(0, xx - r)]; } }
+      for (let xx = 0; xx < cw; xx++) { let acc = 0; for (let y = -r; y <= r; y++) acc += tmp[Math.min(ch - 1, Math.max(0, y)) * cw + xx];
+        for (let y = 0; y < ch; y++) { bl[y * cw + xx] = acc / (2 * r + 1); acc += tmp[Math.min(ch - 1, y + r + 1) * cw + xx] - tmp[Math.max(0, y - r) * cw + xx]; } }
+      let bm = new Uint8Array(cw * ch); for (let i = 0; i < cw * ch; i++) bm[i] = inside[i] && bl[i] <= s.lumMax ? 1 : 0;
+      if (s.close) bm = close(bm, s.close); if (s.open) bm = open(bm, s.open);
+      for (let i = 0; i < cw * ch; i++) bm[i] = bm[i] && inside[i];
+      const lab = new Int32Array(cw * ch); let next = 0, kept = 0;
+      for (let i = 0; i < cw * ch; i++) if (bm[i] && !lab[i]) { next++; const pix = [i]; lab[i] = next;
+        for (let q = 0; q < pix.length; q++) { const j = pix[q], xx = j % cw, yy = (j / cw) | 0;
+          for (const k of [xx > 0 ? j - 1 : -1, xx < cw - 1 ? j + 1 : -1, yy > 0 ? j - cw : -1, yy < ch - 1 ? j + cw : -1]) if (k >= 0 && bm[k] && !lab[k]) { lab[k] = next; pix.push(k); } }
+        if (pix.length < (s.minArea ?? 20) * K * K) continue;
+        if (s.skeleton) { const st = skeletonStrokes(pix, s); st.forEach((q, k) => { out.strokes[s.id + '-' + (kept + 1) + '-' + k] = q; }); kept++; continue; }
+        const cm = new Uint8Array(cw * ch); for (const j of pix) cm[j] = 1;
+        let c0 = contour(cm); if (c0.length < 12) continue;
+        c0 = smooth(c0, (s.sigma ?? 1.2) * K); const rs = resample(c0, (s.step ?? 3) * K);
+        if (rs.length < 4) continue;
+        const id = s.id + '-' + (++kept); out.paths[id] = catmull(rs, K); out.stats[id] = { area: Math.round(pix.length / K / K) };
+      }
+      out.stats[s.id] = { blobs: kept };
+      continue;
+    }
+    if (s.mode === 'silhouette') { const page = []; for (let xx = 0; xx < cw; xx++) page.push(xx, (ch - 1) * cw + xx); for (let y = 0; y < ch; y++) page.push(y * cw, y * cw + cw - 1);
+      const bg = flood(null, page, i => lum[i] >= (s.bgMin ?? 200)); m = new Uint8Array(cw * ch); for (let i = 0; i < cw * ch; i++) m[i] = bg[i] ? 0 : 1; }
+    else if (s.mode === 'color') {
+      /* color: the connected component of pixels whose colour passes a predicate, containing seed.
+         s.color = { gMin, gMax, rbMin, rbMax, rMin?, rMax? }: green in [gMin,gMax]; red minus blue in
+         [rbMin,rbMax]; red in [rMin,rMax]. Separates the yellow, red and pink organs of a colour plate. */
+      const seed = Math.round(s.seed[1] * K) * cw + Math.round(s.seed[0] * K), c = s.color;
+      /* box: [x0,y0,x1,y1] in plate px; the flood cannot leave it (keeps a plate's own frame out) */
+      const bx = s.box ? s.box.map(v => v * K) : null;
+      m = flood(null, [seed], i => { const r = px[4 * i], g = px[4 * i + 1], b = px[4 * i + 2];
+        if (bx && ((i % cw) < bx[0] || (i % cw) > bx[2] || ((i / cw) | 0) < bx[1] || ((i / cw) | 0) > bx[3])) return false;
+        return g >= c.gMin && g <= c.gMax && (r - b) >= c.rbMin && (r - b) <= c.rbMax && r >= (c.rMin ?? 0) && r <= (c.rMax ?? 255); });
+    }
+    else { const seed = Math.round(s.seed[1] * K) * cw + Math.round(s.seed[0] * K); m = flood(null, [seed], i => lum[i] >= s.lumMin && lum[i] <= s.lumMax); }
+    if (s.close) m = close(m, s.close); if (s.open) m = open(m, s.open);
+    m = largest(fillHoles(m));
+    /* post: opening of the filled shape, after holes are filled. Removes thin protrusions (leader lines,
+       dangling detail lines that touch the outline) and keeps the body's own width. */
+    if (s.post) m = largest(fillHoles(open(m, s.post)));
+    const raw = contour(m);
+    if (!raw.length) { out.paths[s.id] = ''; out.nodes[s.id] = []; out.stats[s.id] = { contourPts: 0, nodes: 0, areaPlatePx: 0 }; continue; } /* empty mask: no shape */
+    const sm = smooth(raw, (s.sigma ?? 2) * K); const rs = resample(sm, (s.step ?? 8) * K);
+    let area = 0; for (let i = 0; i < cw * ch; i++) area += m[i];
+    out.paths[s.id] = catmull(rs, K); out.stats[s.id] = { contourPts: raw.length, nodes: rs.length, areaPlatePx: Math.round(area / (K * K)) };
+    /* plate-pixel nodes of the closed contour, for post-processing (cut, mirror, transform) */
+    out.nodes[s.id] = rs.map(p => [Math.round(p[0] / K * 100) / 100, Math.round(p[1] / K * 100) / 100]);
+  }
+  const o = document.getElementById('o'); o.setAttribute('width', cw); o.setAttribute('height', ch); o.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  o.innerHTML = Object.entries(out.paths).map(([id, d], i) => `<path d="${d}" fill="none" stroke="hsl(${i * 67 % 360} 90% 55%)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`).join('');
+  window.TRACE = out;
+})().catch(e => { window.TRACE = { error: String(e), stack: e.stack }; document.body.textContent = e; });
+</script>

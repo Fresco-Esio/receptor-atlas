@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body figure (Gray's Anatomy) preview</title>
+<!-- Preview of BenchFigures.bodyGrays. The figure is colourless; the ground and inks below are one candidate
+     (the atrium charcoal and the Archive's bone and brass). Anchors and label slots are drawn for checking. -->
+<style>
+  :root {
+    --atrium: #130f0a;
+    --bone: #ebe7df;
+    --bone-dim: #a9a49a;
+    --bone-faint: #8d8980;
+    --brass: #b19b78;
+    --fig-line: #ebe7df;
+    --fig-fine: #a9a49a;
+    --fig-fill: #1b160f;
+    --fig-accent: #b19b78;
+  }
+  html, body { margin: 0; background: var(--atrium); color: var(--bone-dim); font: 16px/1.4 system-ui, sans-serif; }
+  .stage { height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; }
+  svg.fig { height: 94vh; width: auto; max-width: 100vw; overflow: visible; }
+  .anchor { fill: var(--brass); }
+  .lead { fill: none; stroke: var(--bone-faint); stroke-width: 1px; }
+  .tag { font: 20px/1 system-ui, sans-serif; fill: var(--bone); }
+  .tag.slot { fill: var(--bone-faint); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Body figure preview</h1>
+<main class="stage">
+  <svg class="fig" id="fig" role="img" aria-label="Standing figure, front view, with organ outlines"></svg>
+</main>
+<script src="body-grays.js"></script>
+<script>
+  (function () {
+    var F = window.BenchFigures.bodyGrays;
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.getElementById('fig');
+    svg.setAttribute('viewBox', F.viewBox.join(' '));
+    svg.innerHTML = F.markup;
+    var layer = document.createElementNS(NS, 'g');
+    layer.setAttribute('class', 'preview-layer');
+    svg.appendChild(layer);
+    function el(name, attrs, text) {
+      var e = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text != null) e.textContent = text;
+      layer.appendChild(e);
+      return e;
+    }
+    Object.keys(F.labelSlots).forEach(function (k) {
+      var s = F.labelSlots[k], a = F.anchors[k];
+      el('path', { class: 'lead', d: 'M' + a[0] + ' ' + a[1] + ' L' + s.at[0] + ' ' + s.at[1], 'vector-effect': 'non-scaling-stroke' });
+      var left = s.side === 'left';
+      el('text', { class: 'tag slot', x: s.at[0] + (left ? -10 : 10), y: s.at[1] + 7, 'text-anchor': left ? 'end' : 'start' }, k);
+    });
+    Object.keys(F.anchors).forEach(function (k) {
+      var a = F.anchors[k];
+      el('circle', { class: 'anchor', cx: a[0], cy: a[1], r: 4 });
+    });
+  })();
+</script>
+</body>
+</html>

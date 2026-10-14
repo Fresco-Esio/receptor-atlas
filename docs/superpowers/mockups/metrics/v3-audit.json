@@ -1,0 +1,269 @@
+{
+ "url": "file:///O:/Receptor%20Museum/atlas-app/docs/superpowers/mockups/medication-bench-v3.html",
+ "shots": [
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\metrics\\v3-shots\\v3-1440x900.png",
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\metrics\\v3-shots\\v3-1920x1080.png",
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\metrics\\v3-shots\\v3-375x812.png"
+ ],
+ "audits": {
+  "1440x900": {
+   "viewport": "1440x900",
+   "textCount": 65,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 7,
+   "textOnStrokeSamples": [
+    {
+     "text": "6",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "7",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "8",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "9 pKi",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "locus coeruleus",
+     "crosses": [
+      "eng"
+     ]
+    },
+    {
+     "text": "substantia nigra",
+     "crosses": [
+      "path-base",
+      "path-lit"
+     ]
+    },
+    {
+     "text": "VTA",
+     "crosses": [
+      "path-base",
+      "path-lit",
+      "path-flow"
+     ]
+    }
+   ],
+   "nearMisses": {
+    "textLeft": 1,
+    "textLeftPairs": [
+     [
+      879.5,
+      881
+     ]
+    ],
+    "blockLeft": 0,
+    "blockRight": 1,
+    "blockTop": 2,
+    "blockBottom": 2,
+    "regionPairs": []
+   },
+   "regions": {},
+   "frame": {
+    "margins": {
+     "left": 40.3,
+     "right": 40.3,
+     "top": 18.2,
+     "bottom": 48.3
+    },
+    "horizontalImbalance": 0,
+    "coverage": "87.4%",
+    "hScroll": false,
+    "vScroll": false,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 11,
+    "distinctSizes": [
+     11,
+     13,
+     15,
+     18,
+     25,
+     35,
+     50
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk",
+     "Fragment Mono"
+    ],
+    "lowContrast": 1,
+    "lowContrastSamples": [
+     "DAT (1.40)"
+    ]
+   }
+  },
+  "1920x1080": {
+   "viewport": "1920x1080",
+   "textCount": 65,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 7,
+   "textOnStrokeSamples": [
+    {
+     "text": "6",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "7",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "8",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "9 pKi",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "locus coeruleus",
+     "crosses": [
+      "eng"
+     ]
+    },
+    {
+     "text": "substantia nigra",
+     "crosses": [
+      "path-base",
+      "path-lit"
+     ]
+    },
+    {
+     "text": "VTA",
+     "crosses": [
+      "path-base",
+      "path-lit",
+      "path-flow"
+     ]
+    }
+   ],
+   "nearMisses": {
+    "textLeft": 1,
+    "textLeftPairs": [
+     [
+      581,
+      583
+     ]
+    ],
+    "blockLeft": 0,
+    "blockRight": 1,
+    "blockTop": 2,
+    "blockBottom": 1,
+    "regionPairs": []
+   },
+   "regions": {},
+   "frame": {
+    "margins": {
+     "left": 40.3,
+     "right": 40.3,
+     "top": 18.2,
+     "bottom": 163.9
+    },
+    "horizontalImbalance": 0,
+    "coverage": "79.7%",
+    "hScroll": false,
+    "vScroll": false,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 11,
+    "distinctSizes": [
+     11,
+     13,
+     15,
+     18,
+     21,
+     25,
+     35,
+     50
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk",
+     "Fragment Mono"
+    ],
+    "lowContrast": 1,
+    "lowContrastSamples": [
+     "DAT (1.40)"
+    ]
+   }
+  },
+  "375x812": {
+   "viewport": "375x812",
+   "textCount": 35,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 0,
+   "textOnStrokeSamples": [],
+   "nearMisses": {
+    "textLeft": 0,
+    "textLeftPairs": [],
+    "blockLeft": 1,
+    "blockRight": 0,
+    "blockTop": 1,
+    "blockBottom": 1,
+    "regionPairs": []
+   },
+   "regions": {},
+   "frame": {
+    "margins": {
+     "left": 16.8,
+     "right": 16.8,
+     "top": 11.8,
+     "bottom": -161.5
+    },
+    "horizontalImbalance": 0,
+    "coverage": "89.7%",
+    "hScroll": false,
+    "vScroll": true,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 11,
+    "distinctSizes": [
+     11,
+     13,
+     15,
+     18,
+     35,
+     37
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk",
+     "Fragment Mono"
+    ],
+    "lowContrast": 1,
+    "lowContrastSamples": [
+     "DAT (1.40)"
+    ]
+   }
+  }
+ },
+ "console": []
+}

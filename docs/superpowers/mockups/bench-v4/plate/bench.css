@@ -1,0 +1,372 @@
+/* ============================================================================
+   The Plate: medication bench, direction B of bench-v4.
+
+   GRID (decided on paper before any layout was written)
+   - Viewport: desktop is one screen, no vertical scroll, from 1280x720 to 1920x1080. Phones (under 900px) stack.
+   - Outer margin m = clamp(40px, 5vw, 112px): 64px at 1280, 72px at 1440, 96px at 1920.
+   - One content measure: the width between the two margins. Every block sits on it.
+   - Three column lines inside the plate, named by what sits on them:
+       F  figure      minmax(0, 1fr)                  613px at 1920, 411px at 1280
+       R  instrument  clamp(300px, 24vw, 470px)       rose and dose.  461px at 1920, 307px at 1280
+       K  key         clamp(340px, 28vw, 560px)       symptoms.       538px at 1920, 358px at 1280
+     Gutter g = clamp(32px, 3vw, 64px), 58px at 1920, 38px at 1280.
+     Every block starts on F, R or K. The header rule, the time track and the base row run the full measure.
+   - Rows (vertical, 100vh): top padding clamp(24px, 4.4vh, 48px); head auto; plate minmax(0, 1fr); base auto;
+     bottom padding clamp(18px, 3.7vh, 40px). The plate starts 40px under the head rule.
+   - The three plate columns start on one top line (the plate top). Captions and the dose control hang from it.
+   - Rhythm: 8px unit; steps 8, 16, 24, 32, 48. The figure's box is sized by script to the plate's height and
+     column width, so its numerals and nodes can be placed in percent of the box without drift.
+   - Phone (under 900px): one column in this order: head, figure, instrument, key, base. Phones may scroll.
+
+   TYPE (scale of rem-free steps, px at 1920 / 1280)
+     drug title     clamp(40px, 4.4vw, 88px)     ~85 / 56      Marcellus, caps, tracking .06em
+     numerals       clamp(36px, 3.3vw, 64px)     ~63 / 42      Marcellus (dose and time readouts)
+     group head     clamp(20px, 1.6vw, 30px)     30 / 20       Marcellus, title case
+     key name       clamp(17px, 1.3vw, 25px)     25 / 17       Schibsted, 400
+     body and sub   clamp(14px, 1.05vw, 17px)    17 / 14       Schibsted, 400
+     caption, tags  clamp(13px, 0.95vw, 16px)    16 / 13       Schibsted, 400
+     rose labels    19 units in the rose viewBox (scales with the rose)
+   No uppercase labels except the drug title. No eyebrow headings. No text below 13px.
+
+   TOKENS: colour comes from the Archive's tokens.css (loaded first). The four action colours are bench tokens
+   derived from its --hue-amber, --hue-blue and --hue-green family, with chroma lifted so that each clears
+   delta E 20 from --brass (the structure colour) and reaches 3:1 on the wall. Partial activation has its own
+   derived token (the Archive's --action-partial is --brass, which is the collision this bench must not keep).
+   ============================================================================ */
+
+:root {
+  /* ---- bench tokens, derived from the Archive (see the note above) ---- */
+  --act-an: oklch(63% 0.23 32);     /* blocks: from --hue-amber / vermilion family */
+  --act-ri: oklch(72% 0.16 250);    /* blocks reuptake: from --hue-blue */
+  --act-ag: oklch(84% 0.17 152);    /* activates: from --hue-green */
+  --act-pa: oklch(86% 0.13 302);    /* partially activates: its own hue, off brass */
+
+  /* ---- layout tokens ---- */
+  --m: clamp(40px, 5vw, 112px);
+  --gap: clamp(32px, 3vw, 64px);
+  --c2: clamp(300px, 25.6vw, 500px);
+  --c3: clamp(340px, 26vw, 500px);
+  --cols: minmax(0, 1fr) var(--c2) var(--c3);
+  --keycols: minmax(0, 1fr) auto 12px 22px 34px 22px 12px;
+
+  /* ---- type tokens ---- */
+  --t-title: clamp(40px, 4.4vw, 88px);
+  --t-num: clamp(36px, 3.3vw, 64px);
+  --t-group: clamp(18px, 1.3vw, 26px);
+  --t-key: clamp(16px, 1.12vw, 22px);
+  --t-body: clamp(14px, 0.95vw, 16px);
+  --t-cap: clamp(13px, 0.95vw, 16px);
+
+  /* ---- figure tokens (read by the figure files through custom properties) ---- */
+  --fig-line: var(--bone-dim);
+  --fig-fine: var(--bone-faint);
+  --fig-fine-opacity: 0.8;
+  --fig-fill: none;
+  --fig-organ-fill: transparent;
+
+  /* ---- motion ---- */
+  --dur-fast: 240ms;
+  --dur-tween: 420ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { background: var(--wall-atrium); color: var(--bone-dim); }
+body {
+  font-family: var(--body);
+  font-size: var(--t-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: default; }
+svg text { font-family: var(--body); }
+
+/* ---------------- the bench (desktop: one screen) ---------------- */
+.bench {
+  height: 100vh; height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: clamp(20px, 3.4vh, 40px) var(--m) clamp(16px, 3vh, 36px);
+}
+
+/* ---------------- head ---------------- */
+.head { position: relative; }
+.head-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 0;
+}
+.drug {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--t-title);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin: 0;
+}
+.tools { display: flex; align-items: center; gap: 24px; font-size: var(--t-body); }
+.seg { display: inline-flex; border: 1px solid var(--brass-line); }
+.seg-btn {
+  padding: 9px 18px; color: var(--bone-faint); font-size: var(--t-body); line-height: 1;
+}
+.seg-btn[aria-pressed="true"] { color: var(--bone); background: var(--brass-faint); }
+.link {
+  color: var(--bone-read);
+  text-decoration: underline; text-decoration-color: var(--brass-line); text-underline-offset: 5px;
+  font-size: var(--t-body); padding: 4px 0;
+}
+.link[aria-pressed="true"] { color: var(--bone); text-decoration-color: var(--bone-faint); }
+.head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.flag { font-size: var(--t-cap); color: var(--bone-faint); }
+.rule {
+  display: block; height: 1px; background: var(--brass-line); margin-top: clamp(14px, 2.2vh, 20px);
+  transform-origin: 0 50%;
+}
+
+/* ---------------- the plate: figure | instrument | key ---------------- */
+.plate {
+  height: 100%;
+  display: grid; grid-template-columns: var(--cols); column-gap: var(--gap);
+  align-items: stretch; min-height: 0; padding-top: clamp(16px, 2vh, 28px);
+}
+
+/* figure */
+.figure { min-width: 0; height: 100%; position: relative; }
+.fig-box { position: relative; flex: none; }
+.fig-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fig-svg .contour { stroke-width: 1.5px; }
+.fig-svg .fine { stroke-width: 1px; }
+.fig-svg path, .fig-svg ellipse, .fig-svg circle { vector-effect: non-scaling-stroke; }
+.fig-svg .projected { stroke-dasharray: 3 3 !important; }
+.fig-svg .circ path { fill: none; vector-effect: non-scaling-stroke; }
+.fig-svg .circ .circ-base { stroke: var(--brass-line); stroke-width: 1px; }
+.fig-svg .circ .circ-lit { stroke: var(--c, var(--bone)); stroke-width: 2.4px; opacity: 0; transition: opacity 420ms var(--ease); }
+.fig-svg .circ.lit .circ-lit { opacity: 1; }
+.fig-svg .circ { transition: opacity var(--dur-fast) linear; }
+.fig-svg .circ.dim { opacity: 0.25; }
+.fig-svg .node { fill: none; stroke: var(--brass); stroke-width: 1.2px; vector-effect: non-scaling-stroke; transition: fill 420ms var(--ease), stroke 420ms var(--ease), opacity var(--dur-fast) linear; }
+.fig-svg .node.src { fill: var(--brass-line); stroke: none; }
+.fig-svg .node.lit { fill: var(--c); stroke: var(--c); }
+.fig-svg .node.src.lit { fill: var(--c); }
+.fig-svg .node.dim { opacity: 0.4; }
+.fig-svg .region-fill { transition: fill 420ms var(--ease); }
+.fig-svg .organ { transition: fill 420ms var(--ease); }
+
+.num {
+  position: absolute; transform: translate(-50%, -50%);
+  font-family: var(--body); font-size: var(--t-cap); line-height: 1;
+  color: var(--bone-read); transition: opacity var(--dur-fast) linear, color 420ms var(--ease);
+  pointer-events: none; font-variant-numeric: lining-nums;
+}
+.num.lit { color: var(--bone); }
+.num.dim { opacity: 0.9; }
+
+.caption {
+  position: absolute; left: 0; bottom: 0; margin: 0;
+  font-size: var(--t-cap); color: var(--bone-faint); line-height: 1.4;
+}
+
+/* instrument: rose and dose */
+.instrument { min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.instrument > * { flex: none; }
+.rose-box {
+  flex: none; height: clamp(240px, calc(100vh - 540px), 460px); max-width: 100%; aspect-ratio: 1; position: relative; align-self: flex-start;
+}
+.rose-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rose-svg .ring { fill: none; stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rose-svg .ring.outer { stroke: var(--brass); }
+.rose-svg .spoke { stroke: var(--brass-faint); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rose-svg .petal { transition: opacity var(--dur-fast) linear; }
+.rose-svg .petal.dim { opacity: 0.2; }
+.rose-svg .ghost { fill: none; stroke: var(--bone-dim); stroke-width: 1.2px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.rose-layer { position: absolute; inset: 0; pointer-events: none; }
+.rose-layer .lbl {
+  position: absolute; white-space: nowrap; line-height: 1; padding: 6px 4px; pointer-events: auto; cursor: pointer;
+  font-size: clamp(13px, 1.25vw, 22px); color: var(--bone-dim); transition: color var(--dur-fast) linear, opacity var(--dur-fast) linear;
+}
+.rose-layer .lbl.a-start { transform: translate(0, -50%); }
+.rose-layer .lbl.a-end { transform: translate(-100%, -50%); }
+.rose-layer .lbl.a-middle { transform: translate(-50%, -50%); }
+.rose-layer .lbl.dim { opacity: 0.8; }
+.rose-layer .lbl.held { color: var(--bone); text-decoration: underline; text-decoration-color: var(--bone); text-underline-offset: 4px; }
+.rose-layer .lbl:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
+.rose-layer .ring-tick { position: absolute; transform: translate(0, 0); font-size: var(--t-cap); line-height: 1; color: var(--bone-faint); white-space: nowrap; }
+.rose-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--bone); opacity: 0; }
+.rose-dot.on { opacity: 1; }
+
+.rose-key {
+  margin-top: clamp(10px, 1.8vh, 18px);
+  font-size: var(--t-cap); color: var(--bone-faint); line-height: 1.5;
+  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline;
+}
+.rose-key .sw { display: inline-flex; align-items: center; gap: 6px; color: var(--bone-dim); }
+.rose-key .sw i { width: 10px; height: 10px; background: var(--c); display: inline-block; flex: none; }
+
+.dose { margin-top: clamp(12px, 2vh, 22px); }
+.ro { display: flex; align-items: baseline; gap: 10px; }
+.ro-n {
+  font-family: var(--body); font-weight: 400; font-size: var(--t-num); line-height: 1; color: var(--bone);
+  font-variant-numeric: lining-nums; letter-spacing: -0.01em;
+}
+.ro-u { font-size: var(--t-key); color: var(--bone-dim); line-height: 1.2; }
+.rail { position: relative; margin-top: 10px; }
+.rail input, .track-box input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; display: block;
+}
+.rail input::-webkit-slider-runnable-track, .track-box input::-webkit-slider-runnable-track { height: 1px; background: var(--brass-line); }
+.rail input::-moz-range-track, .track-box input::-moz-range-track { height: 1px; background: var(--brass-line); }
+.rail input::-webkit-slider-thumb, .track-box input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bone); border: 0; margin-top: -8.5px; cursor: pointer;
+}
+.rail input::-moz-range-thumb, .track-box input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--bone); border: 0; cursor: pointer; }
+.rail input:focus-visible, .track-box input:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+.pin-tick {
+  position: absolute; top: 0; height: 26px; width: 1px; background: var(--bone-dim);
+  left: calc(9px + (100% - 18px) * var(--f, 0)); transform: translateX(-50%); pointer-events: none;
+}
+.pin-tick[hidden] { display: none; }
+.ticks { position: relative; height: 18px; margin-top: 2px; font-size: var(--t-cap); color: var(--bone-faint); line-height: 1; }
+.ticks span {
+  position: absolute; top: 0; white-space: nowrap;
+  left: calc(9px + (100% - 18px) * var(--f, 0)); transform: translateX(-50%);
+}
+.ticks span.t-first { left: 0; transform: none; }
+.ticks span.t-last { left: auto; right: 0; transform: none; }
+.ro-dose { justify-content: space-between; flex-wrap: wrap; row-gap: 6px; }
+.ro-dose .ro-u { margin-right: auto; white-space: nowrap; }
+.compare { font-size: var(--t-body); white-space: nowrap; align-self: center; }
+
+/* key */
+.key { min-width: 0; }
+.key-head {
+  display: grid; grid-template-columns: var(--keycols); align-items: end;
+  font-size: var(--t-cap); color: var(--bone-faint); min-height: 30px; column-gap: 0;
+}
+.kh-pin, .kh-now {
+  font-family: var(--body); font-size: var(--t-group); line-height: 1; color: var(--bone);
+  justify-self: center; white-space: nowrap; font-variant-numeric: lining-nums;
+}
+.kh-pin { grid-column: 6; }
+.kh-now { grid-column: 4; }
+.kh-unit { grid-column: 1 / span 2; padding-bottom: 2px; justify-self: start; }
+
+.groups { margin-top: 4px; }
+.grp { margin-top: clamp(8px, 1.3vh, 16px); }
+.grp:first-child { margin-top: 0; }
+.grp[data-empty] { display: none; }
+.grp.dim { opacity: 0.8; }
+.grp-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--brass-faint); }
+.grp-n { font-size: var(--t-cap); color: var(--bone-read); min-width: 1ch; line-height: 1; }
+.grp-src { margin-left: auto; font-size: var(--t-cap); color: var(--bone-read); white-space: nowrap; line-height: 1.2; padding-bottom: 2px; }
+.grp-name { font-family: var(--display); font-weight: 400; font-size: var(--t-group); line-height: 1.1; color: var(--bone); letter-spacing: 0.02em; margin: 0; }
+.rows { list-style: none; margin: 0; padding: 0; }
+
+.row {
+  display: grid; grid-template-columns: var(--keycols); align-items: center; column-gap: 0;
+  width: 100%; padding: clamp(2px, 0.35vh, 6px) 0; text-align: left; color: var(--bone-dim);
+  transition: opacity var(--dur-fast) linear;
+}
+.row[data-state="gone"] { display: none; }
+.row.dim { opacity: 0.8; }
+.row.held { box-shadow: inset 0 -1px 0 var(--bone); }
+.row > * { grid-row: 1; align-self: center; }
+.row .mk-now { grid-column: 4; }
+.row .mk-pin { grid-column: 6; }
+.row .mk-pin, .row .mk-now { margin: 0; }
+.row .nm { grid-column: 1; font-size: var(--t-key); line-height: 1.25; color: var(--bone-dim); min-width: 0; }
+.row .tg { grid-column: 2; font-size: var(--t-cap); line-height: 1.25; color: var(--bone-faint); white-space: nowrap; padding-left: 16px; visibility: hidden; text-align: right; }
+.row.in .tg { visibility: visible; }
+.row.live .nm, .row.in .nm { color: var(--bone); }
+.row.held .nm { color: var(--bone); }
+
+.mk { display: block; width: 22px; height: 22px; }
+.mk svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mk .mk-o { fill: none; stroke: var(--bone-faint); stroke-width: 1.6px; vector-effect: non-scaling-stroke; transition: stroke 420ms var(--ease); }
+.mk .mk-f { fill: var(--c); transition: fill 420ms var(--ease); }
+.mk.live .mk-o { stroke: var(--c); }
+.mk.absent { visibility: hidden; }
+.mk.pending .mk-f { display: none; }
+
+.row.dim .mk { opacity: 1; }
+
+/* ---------------- base: time ---------------- */
+.base {
+  display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); row-gap: 0;
+  margin-top: clamp(12px, 2vh, 24px);
+}
+.base-top { grid-column: 1 / -1; display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); align-items: end; }
+.ro-time { grid-column: 1; }
+.detail {
+  grid-column: 3; font-size: var(--t-body); color: var(--bone-dim); line-height: 1.4; min-height: 2.8em;
+  margin: 0; align-self: end;
+}
+.detail b { font-weight: 400; color: var(--bone); }
+.track-box { grid-column: 1 / -1; position: relative; margin-top: 10px; }
+.pk { position: relative; height: 20px; margin: 0 9px; }
+.pk span {
+  position: absolute; top: 0; white-space: nowrap; font-size: var(--t-cap); color: var(--bone-faint); line-height: 1;
+  left: calc(var(--x) * 100%);
+}
+.track-svg { display: block; width: calc(100% - 18px); margin: 0 9px; height: clamp(44px, 6.4vh, 76px); overflow: visible; }
+.track-svg .area { fill: var(--brass-faint); }
+.track-svg .curve { fill: none; stroke: var(--bone-dim); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.track-svg .marker { stroke: var(--brass); stroke-width: 1px; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.track-box input { margin-top: 2px; }
+.track-box .ticks { margin-top: 2px; }
+
+/* ---------------- the intro (plays once on load and again on Replay) ---------------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.intro .drug { animation: rise 900ms var(--ease) both; }
+.intro .rule { animation: draw 1100ms var(--ease) 300ms both; }
+.intro .fig-box { animation: wipe 1600ms var(--ease) 150ms both; }
+.intro .rose-box { animation: fadein 900ms var(--ease) 380ms both; }
+.intro .caption, .intro .dose, .intro .rose-key { animation: fadein 700ms var(--ease) 800ms both; }
+.intro .key-head { animation: fadein 700ms var(--ease) 800ms both; }
+.intro .grp { animation: rise 700ms var(--ease) both; animation-delay: calc(700ms + var(--i, 0) * 110ms); }
+.intro .base-top, .intro .track-box { animation: fadein 700ms var(--ease) 900ms both; }
+.intro .tools { animation: fadein 700ms var(--ease) 500ms both; }
+
+/* short desktop screens (1280x720 and similar): tighter head, base strip and key so the key still fits the plate */
+@media (min-width: 900px) and (max-height: 780px) {
+  .bench { padding: 14px var(--m) 12px; }
+  .drug { font-size: 44px; }
+  .rule { margin-top: 12px; }
+  .plate { padding-top: 12px; }
+  .base { margin-top: 8px; }
+  .track-svg { height: 40px; }
+  .detail { min-height: 2.4em; }
+  .grp { margin-top: 6px; }
+  .grp-head { padding-bottom: 2px; }
+  .row { padding: 1px 0; }
+  .key-head { min-height: 22px; }
+  .ticks { height: 16px; }
+  .pk { height: 16px; }
+}
+
+/* ---------------- phones: one column, may scroll ---------------- */
+@media (max-width: 899px) {
+  .bench { height: auto; display: block; padding: 24px 16px 40px; }
+  .plate, .instrument { height: auto; }
+  .instrument > .rose-box { flex: none; }
+  .head-row { flex-wrap: wrap; align-items: flex-start; }
+  .drug { font-size: 44px; }
+  .tools { flex-wrap: wrap; margin-top: 14px; gap: 16px; }
+  .plate { grid-template-columns: 1fr; row-gap: 40px; padding-top: 28px; }
+  .figure { height: auto; }
+  .fig-box { width: 100% !important; height: auto !important; aspect-ratio: var(--ar, 1.27); }
+  .rose-box { width: min(100%, 340px); margin: 0 auto; flex: none; }
+  .instrument { order: 2; }
+  .key { order: 3; }
+  .base-top { grid-template-columns: 1fr; row-gap: 12px; }
+  .detail { grid-column: 1; }
+  .base { grid-template-columns: 1fr; }
+  .track-box { grid-column: 1; }
+  .rule { margin-top: 18px; }
+}

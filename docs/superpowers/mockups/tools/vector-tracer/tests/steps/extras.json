@@ -1,0 +1,54 @@
+[
+ {
+  "name": "install-helpers",
+  "shot": false,
+  "wait": 300,
+  "js": "/* Test helpers, installed into the page by build-steps.mjs (plain script; defines window.H and window.RESULTS).\n   Coordinates given to H.* are DOCUMENT coordinates; they are converted with VT.toClient, and each event is\n   dispatched on the element that is actually under that point (elementFromPoint), as a real pointer would be.\n   Events are synthetic PointerEvent / KeyboardEvent objects: shoot.mjs only runs JS steps, so trusted CDP input\n   is not reachable from here. The app hit-tests by geometry and never relies on the event target. */\nwindow.RESULTS = window.RESULTS || [];\nwindow.H = (() => {\n  const svgEl = () => document.getElementById('svg');\n  const at = (x, y) => document.elementFromPoint(x, y) || svgEl();\n  const pe = (type, x, y, o = {}) => new PointerEvent(type, {\n    clientX: x, clientY: y, screenX: x, screenY: y, bubbles: true, cancelable: true, composed: true,\n    pointerId: 1, pointerType: 'mouse', isPrimary: true,\n    button: o.button ?? 0, buttons: o.buttons ?? 0,\n    altKey: !!o.alt, shiftKey: !!o.shift, ctrlKey: !!o.ctrl, metaKey: false,\n  });\n  const sleep = ms => new Promise(r => setTimeout(r, ms));\n  const cl = (x, y) => VT.toClient(x, y);\n  const api = {\n    sleep,\n    J: v => JSON.stringify(v),\n    close: (a, b, t = 0.05) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= t,\n    nodesOf: s => s.subs.flatMap(u => u.nodes),\n    /* set an inspector field (by its data-f name) and fire change, as the user would */\n    setField(f, value) {\n      const el = document.querySelector(`#inspector [data-f=\"${f}\"]`);\n      if (!el) throw new Error('no inspector field ' + f);\n      if (el.type === 'checkbox') el.checked = !!value; else el.value = String(value);\n      el.dispatchEvent(new Event('change', { bubbles: true }));\n    },\n    async fixture() { return (await fetch('tests/fixtures/ring.png', { cache: 'no-store' })).blob(); },\n    pd(x, y, o = {}) { const [cx, cy] = cl(x, y); at(cx, cy).dispatchEvent(pe('pointerdown', cx, cy, { ...o, buttons: 1 })); },\n    pm(x, y, o = {}) { const [cx, cy] = cl(x, y); at(cx, cy).dispatchEvent(pe('pointermove', cx, cy, o)); },\n    pu(x, y, o = {}) { const [cx, cy] = cl(x, y); at(cx, cy).dispatchEvent(pe('pointerup', cx, cy, { ...o, buttons: 0 })); },\n    async drag(a, b, o = {}) {\n      api.pd(a[0], a[1], o);\n      const n = o.steps || 10;\n      for (let k = 1; k <= n; k++) {\n        await sleep(4);\n        api.pm(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, { ...o, buttons: 1 });\n      }\n      api.pu(b[0], b[1], o);\n      await sleep(20);\n    },\n    async click(x, y, o = {}) { api.pd(x, y, o); await sleep(5); api.pu(x, y, o); await sleep(30); },\n    async dbl(x, y, o = {}) { await api.click(x, y, o); await sleep(40); await api.click(x, y, o); await sleep(30); },\n    async key(k, o = {}) {\n      const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body;\n      const init = { key: k, bubbles: true, cancelable: true, ctrlKey: !!o.ctrl, shiftKey: !!o.shift, altKey: !!o.alt, metaKey: !!o.meta };\n      t.dispatchEvent(new KeyboardEvent('keydown', init));\n      t.dispatchEvent(new KeyboardEvent('keyup', init));\n      await sleep(30);\n    },\n    /* a path drawn with the pen: each point is [x, y], or [x, y, dragX, dragY] for a smooth node;\n       closeOnFirst clicks the first point again to close the path */\n    async penPath(points, closeOnFirst = false) {\n      for (const p of points) {\n        if (p.length === 4) { api.pd(p[0], p[1]); await sleep(5); api.pm(p[2], p[3], { buttons: 1 }); await sleep(5); api.pu(p[2], p[3]); }\n        else { api.pd(p[0], p[1]); await sleep(5); api.pu(p[0], p[1]); }\n        await sleep(40);\n      }\n      if (closeOnFirst) await api.click(points[0][0], points[0][1]);\n    },\n    shape(i) { return VT.dump().layers.flatMap(L => L.shapes)[i]; },\n    shapes() { return VT.dump().layers.flatMap(L => L.shapes); },\n    nodeCount(s) { return s.subs.reduce((a, u) => a + u.nodes.length, 0); },\n    /* a clean document; 1 unit = 1 CSS px, origin at the top-left of the canvas */\n    reset() {\n      VT.setTool('select');\n      VT.loadDocument(JSON.stringify({ name: 'test', layers: [{ id: 'L1', name: 'Layer 1', visible: true, locked: false, shapes: [] }], refs: [] }));\n      const r = document.getElementById('svg').getBoundingClientRect();\n      VT.setView(0, 0, r.width, r.height);\n    },\n    check(name, ok, detail) { window.RESULTS.push({ name, ok: !!ok, detail: detail === undefined ? '' : String(detail).slice(0, 400) }); },\n    /* one scenario; a thrown error becomes a failed check so the rest still runs */\n    async scenario(name, fn) {\n      try { await fn(); } catch (e) { api.check(name + ': threw', false, e && e.stack ? e.stack : String(e)); }\n    },\n  };\n  return api;\n})();\n"
+ },
+ {
+  "name": "copy-paste-offsets-the-copy",
+  "wait": 250,
+  "js": "await H.scenario(\"copy-paste-offsets-the-copy\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200], [300, 300]]); await H.key('Escape');\n      VT.setTool('select'); await H.click(250, 200);\n      await H.key('c', { ctrl: true });\n      await H.key('v', { ctrl: true });\n      const s = H.shapes();\n      H.check('Ctrl+V adds a copy of the selection', s.length === 2, H.J(s.length));\n      H.check('the pasted copy is offset by 10 units', H.close(H.nodesOf(s[1])[0].p, [210, 210]), H.J(H.nodesOf(s[1])[0].p));\n    });"
+ },
+ {
+  "name": "reverse-path-flips-node-order",
+  "wait": 250,
+  "js": "await H.scenario(\"reverse-path-flips-node-order\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200], [300, 300]]); await H.key('Escape');\n      VT.setTool('select'); await H.click(250, 200);\n      document.querySelector('#inspector [data-act=\"rev\"]').click();\n      const n = H.nodesOf(H.shapes()[0]);\n      H.check('Reverse makes the last node first', H.close(n[0].p, [300, 300]) && H.close(n[2].p, [200, 200]), H.J(n.map(x => x.p)));\n    });"
+ },
+ {
+  "name": "alt-click-picks-the-shape-beneath",
+  "wait": 250,
+  "js": "await H.scenario(\"alt-click-picks-the-shape-beneath\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200]]); await H.key('Escape');     // A, drawn first (below)\n      await H.penPath([[230, 160], [270, 240]]); await H.key('Escape');   // B, on top, crossing A at (250,200); its box handles sit away from that point\n      VT.setTool('select');\n      await H.click(250, 200);\n      const top = VT.state().sel[0];\n      H.check('a plain click picks the topmost path', top === H.shapes()[1].id, H.J(VT.state().sel));\n      await H.click(250, 200, { alt: true });\n      H.check('Alt-click picks the path beneath', VT.state().sel[0] === H.shapes()[0].id, H.J(VT.state().sel));\n    });"
+ },
+ {
+  "name": "hand-tool-pans-with-drag",
+  "wait": 250,
+  "js": "await H.scenario(\"hand-tool-pans-with-drag\", async () => {\n      H.reset(); VT.setTool('hand');\n      const p0 = VT.toDoc(300, 300);\n      H.pd(300, 300); H.pm(240, 260, { buttons: 1 }); H.pu(240, 260);\n      await H.sleep(20);\n      const p1 = VT.toDoc(300, 300);\n      H.check('hand tool drag pans by the pointer movement', Math.abs((p1[0] - p0[0]) - 60) < 1 && Math.abs((p1[1] - p0[1]) - 40) < 1, H.J([p0, p1]));\n    });"
+ },
+ {
+  "name": "layer-rename-and-delete-moves-paths-down",
+  "wait": 250,
+  "js": "await H.scenario(\"layer-rename-and-delete-moves-paths-down\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200]]); await H.key('Escape');\n      document.getElementById('addLayer').click();\n      VT.setTool('pen');\n      await H.penPath([[400, 400], [500, 400]]); await H.key('Escape');\n      const top = () => document.querySelectorAll('.lrow')[0];\n      const name = top().querySelector('input.lname');\n      name.value = 'Top line'; name.dispatchEvent(new Event('change', { bubbles: true }));\n      H.check('renaming a layer', VT.doc.layers[1].name === 'Top line', H.J(VT.doc.layers.map(L => L.name)));\n      top().querySelector('[data-act=del]').click();\n      H.check('deleting a layer keeps its paths (moved to the layer below)', VT.doc.layers.length === 1 && VT.doc.layers[0].shapes.length === 2, H.J(VT.doc.layers.map(L => L.shapes.length)));\n    });"
+ },
+ {
+  "name": "delete-key-removes-selected-node-only",
+  "wait": 250,
+  "js": "await H.scenario(\"delete-key-removes-selected-node-only\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200], [300, 300], [200, 300]]); await H.key('Escape');\n      VT.setTool('direct'); await H.click(300, 200);\n      await H.key('Delete');\n      const s = H.shapes()[0];\n      H.check('Delete removes just that node; the path stays open with three nodes', H.nodeCount(s) === 3 && s.subs[0].closed === false, H.J(s.subs.map(u => [u.nodes.length, u.closed])));\n    });"
+ },
+ {
+  "name": "layer-move-up-reorders-the-stack",
+  "wait": 250,
+  "js": "await H.scenario(\"layer-move-up-reorders-the-stack\", async () => {\n      H.reset(); VT.setTool('pen');\n      await H.penPath([[200, 200], [300, 200]]); await H.key('Escape');\n      document.getElementById('addLayer').click();\n      const before = VT.doc.layers.map(L => L.name);\n      document.querySelectorAll('.lrow')[1].querySelector('[data-act=up]').click();   // Layer 1 is the lower row\n      H.check('Move layer up swaps it with the layer above', H.J(VT.doc.layers.map(L => L.name)) === H.J([before[1], before[0]]), H.J(VT.doc.layers.map(L => L.name)));\n    });"
+ },
+ {
+  "name": "reference-corner-handle-scales-and-top-handle-rotates",
+  "wait": 250,
+  "js": "await H.scenario(\"reference-corner-handle-scales-and-top-handle-rotates\", async () => {\n      H.reset();\n      await VT.addRefBlob(await H.fixture(), 'ring.png', [200, 200]);   // 200 x 200 at (100,100), selected\n      await H.drag([300, 300], [340, 340], { steps: 6 });               // south-east corner\n      const r = VT.doc.refs[0];\n      H.check('dragging a reference corner scales it from the opposite corner', Math.abs(r.w - 240) < 0.5 && Math.abs(r.h - 240) < 0.5 && r.x === 100 && r.y === 100, H.J([r.x, r.y, r.w, r.h]));\n      const c = [r.x + r.w / 2, r.y + r.h / 2];\n      await H.drag([c[0], r.y - 24], [c[0] + (r.h / 2 + 24), c[1]], { steps: 8 });   // rotate handle: a quarter turn\n      H.check('dragging the top handle rotates the reference about its centre', Math.abs(VT.doc.refs[0].rot - 90) < 1.5, H.J(VT.doc.refs[0].rot));\n    });"
+ },
+ {
+  "name": "results",
+  "shot": false,
+  "wait": 10,
+  "read": "return window.RESULTS"
+ }
+]

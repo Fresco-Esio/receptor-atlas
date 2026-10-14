@@ -1,0 +1,9 @@
+[
+ {
+  "name": "dose",
+  "shot": false,
+  "js": "const d=document.querySelector('#dose');d.value=500;d.dispatchEvent(new Event('input'));",
+  "wait": 3000,
+  "read": "const k=document.querySelector('.keycol');return {arriving:arriving,keyInline:k.style.opacity,keyComputed:getComputedStyle(k).opacity,visibleGroups:document.querySelectorAll('#key .grp:not(.empty)').length,petals:document.querySelectorAll('.petal-g').length}"
+ }
+]

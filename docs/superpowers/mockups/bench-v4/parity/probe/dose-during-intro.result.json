@@ -1,0 +1,33 @@
+{
+ "note": "v3 medication-bench-v3.html, shoot.mjs --wait W, then a dose input (500) dispatched at once, read 3 s later. arriving true and keycol opacity 0 at W>=1500 means the intro never finished.",
+ "runs": {
+  "wait 600 ms": {
+   "arriving": false,
+   "keyInline": "",
+   "keyComputed": "0.999957",
+   "visibleGroups": 5,
+   "petals": 8
+  },
+  "wait 1500 ms": {
+   "arriving": true,
+   "keyInline": "0",
+   "keyComputed": "0",
+   "visibleGroups": 5,
+   "petals": 8
+  },
+  "wait 2000 ms": {
+   "arriving": true,
+   "keyInline": "0",
+   "keyComputed": "0",
+   "visibleGroups": 5,
+   "petals": 8
+  },
+  "wait 2400 ms": {
+   "arriving": true,
+   "keyInline": "0",
+   "keyComputed": "0",
+   "visibleGroups": 5,
+   "petals": 8
+  }
+ }
+}

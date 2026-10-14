@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication Bench III</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall-recess:oklch(14% 0.011 75);--wall-atrium:oklch(17% 0.012 75);--wall-panel:oklch(20% 0.013 75);
+  --bone:oklch(93% 0.012 85);--bone-read:oklch(86% 0.013 85);--bone-dim:oklch(72% 0.015 85);--bone-faint:oklch(63% 0.013 85);
+  --vermilion:oklch(62% 0.19 35);--brass:oklch(70% 0.055 80);--brass-line:oklch(70% 0.055 80 / 0.28);--brass-faint:oklch(70% 0.055 80 / 0.14);
+  --act-ag:oklch(78% 0.085 158);--act-pa:var(--brass);--act-an:oklch(66% 0.185 38);--act-ri:oklch(72% 0.10 245);
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --f-display:"Marcellus",Georgia,serif;--f-body:"Schibsted Grotesk",system-ui,sans-serif;--f-mono:"Fragment Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--wall-atrium);color:var(--bone-read);font-family:var(--f-body);font-size:17px}
+button{font:inherit;color:inherit}
+.page{min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+
+.head{display:flex;justify-content:space-between;align-items:center;gap:2rem;padding:1.5rem 2.4rem .5rem}
+.head h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.2rem,3.6vw,3rem);letter-spacing:.05em;color:var(--bone);margin:0;line-height:1}
+.tools{display:flex;gap:1.4rem;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--brass-line);border-radius:2px;background:var(--wall-recess)}
+.seg button{background:none;border:0;padding:.55rem 1.15rem;color:var(--bone-faint);cursor:pointer;font-size:1rem}
+.seg button[aria-pressed=true]{color:var(--bone);box-shadow:inset 0 -1px 0 var(--vermilion)}
+.linkbtn{background:none;border:0;color:var(--bone-faint);cursor:pointer;font-size:1rem;padding:.4rem 0;border-bottom:1px solid transparent}
+.linkbtn:hover{color:var(--bone);border-bottom-color:var(--brass)}
+.flag{font-size:.85rem;color:var(--vermilion)}
+
+.bench{display:grid;grid-template-columns:minmax(300px,27%) minmax(0,1fr);gap:2rem;min-height:0;padding:0 2.4rem}
+.rose-col{display:flex;align-items:center;justify-content:center;min-width:0}
+.rose{width:100%;max-width:540px}
+.rose svg{width:100%;height:auto;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--brass-faint)}
+.ring.outer{stroke:var(--brass-line)}
+.spoke{stroke:var(--brass-faint)}
+.ring-tick{font-family:var(--f-mono);font-size:var(--tick-fs,10px);fill:var(--bone-faint)}
+.axis-label{font-family:var(--f-mono);font-size:var(--axis-fs,13px);letter-spacing:.04em;fill:var(--bone-faint);text-transform:uppercase;transition:fill .3s var(--ease),opacity .3s}
+.axis-label.engaged{fill:var(--bone)}
+
+.petal-g{cursor:pointer;transition:opacity .3s var(--ease)}
+
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:2.4rem;align-items:center;min-width:0;min-height:0}
+.fig svg{width:100%;height:auto;display:block;max-height:calc(100vh - 230px)}
+.eng{fill:none;stroke:var(--brass);stroke-width:1;opacity:.7}
+.path-base{fill:none;stroke:var(--brass-faint);stroke-width:1.2}
+.path-lit,.path-flow{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:0;transition:opacity .8s var(--ease),stroke .6s}
+.path-flow{stroke-dasharray:2 14;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.node{fill:var(--wall-panel);stroke:var(--brass);stroke-width:1}
+.glow{fill:none;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .8s var(--ease)}
+.circ.lit .path-lit{opacity:.5}.circ.lit .path-flow{opacity:1}.circ.lit .glow{opacity:1;animation:pulse 2.6s var(--ease) infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4);opacity:.35}}
+.circ.dimmed{opacity:.15}
+.src{font-family:var(--f-body);font-size:11px;fill:var(--bone-faint)}
+
+.key{list-style:none;margin:0;padding:0;display:grid;gap:1.35rem;align-self:center}
+.grp{transition:opacity .4s var(--ease)}
+.grp.dimmed{opacity:.15}
+.rgn{display:block;font-size:.9rem;color:var(--bone-faint);margin-bottom:.25rem}
+.syms{list-style:none;margin:0;padding:0;display:grid;gap:.1rem}
+.sym{display:grid;grid-template-columns:16px auto minmax(0,1fr);gap:.7rem;align-items:baseline;cursor:pointer;max-height:4rem;overflow:hidden;transition:max-height .55s var(--ease),opacity .45s var(--ease),transform .55s var(--ease)}
+.sym .mk{width:16px;height:16px;align-self:center;overflow:visible}
+.mk .shape{fill:none;stroke:var(--c);stroke-width:1.4;transition:stroke .5s}
+.mk .shape-fill{fill:var(--c);transition:fill .5s}
+.mk .lvl{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s var(--ease)}
+.sym .nm{transition:color .6s var(--ease)}
+.sym.off{max-height:0;opacity:0;transform:translateX(-10px);pointer-events:none}
+.grp{max-height:30rem;transition:max-height .6s var(--ease),opacity .45s var(--ease),margin .6s var(--ease)}
+.grp.empty{max-height:0;opacity:0;overflow:hidden;margin-top:-1.35rem}
+.meta{display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:baseline}
+.sym .nm{white-space:nowrap;font-family:var(--f-display);font-size:1.5rem;letter-spacing:.02em;color:var(--bone);line-height:1.25}
+.sym .via{font-family:var(--f-mono);font-size:.8rem;color:var(--c);letter-spacing:.04em}
+.sym.adv .nm{font-family:var(--f-body);font-size:1.08rem;color:var(--bone-dim);line-height:1.6}
+.sym.pending .nm{color:var(--bone-faint)}
+.sym.arriving .nm{color:var(--bone-read)}
+.sym.adv.pending .nm{color:var(--bone-faint)}
+.sym.dimmed{opacity:.12}
+#bkey .sym.adv .nm{font-family:var(--f-display);font-size:1.4rem;color:var(--bone);line-height:1.3}
+#bodyv .fig svg{max-height:calc(100vh - 300px);width:auto;margin:0 auto}
+.keynote{font-size:.9rem;color:var(--bone-faint);margin-top:.9rem;display:flex;gap:1.2rem;flex-wrap:wrap}
+.keynote i{display:inline-block;width:9px;height:9px;background:var(--bone-faint);border:1.5px solid var(--bone-faint);border-radius:50%;margin-right:.45rem;vertical-align:0}
+.keynote .k-adv{border-radius:1px;transform:rotate(45deg) scale(.85)}
+.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.leader{fill:none;stroke:var(--brass-line);stroke-width:1;transition:opacity .4s}
+.leader.dimmed{opacity:.15}
+.view{display:contents}
+.view[hidden]{display:none}
+
+.controls{display:grid;grid-template-columns:minmax(300px,27%) minmax(0,1fr);gap:2rem;padding:.8rem 2.4rem 1.1rem;align-items:end}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1.4rem;align-items:center}
+.ctl .read{font-family:var(--f-display);font-size:2.1rem;color:var(--bone);white-space:nowrap;min-width:6.2ch;line-height:1}
+.ctl .read small{display:block;font-family:var(--f-body);font-size:.85rem;color:var(--bone-faint);margin-top:.3rem;letter-spacing:0}
+.track{position:relative}
+.track svg{position:absolute;left:0;right:0;bottom:30px;width:100%;height:44px;overflow:visible;pointer-events:none}
+.spark{fill:var(--brass-faint)}
+.spark-line{fill:none;stroke:var(--brass);stroke-width:1;opacity:.75}
+.pkl{position:absolute;left:0;right:0;bottom:78px;height:1.1rem;pointer-events:none}
+.pkl span{position:absolute;font-size:.82rem;color:var(--bone-faint);transform:translateX(-50%);white-space:nowrap}
+.rail{position:relative;height:26px}
+.rail .line{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--brass-line);transform-origin:left center}
+input[type=range]{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:26px;margin:0;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:transparent}
+input[type=range]::-moz-range-track{height:2px;background:transparent}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-7.5px;border-radius:50%;background:var(--bone);border:2px solid var(--wall-atrium);box-shadow:0 0 0 1px var(--brass)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--bone);border:2px solid var(--wall-atrium);box-shadow:0 0 0 1px var(--brass)}
+input[type=range]:focus-visible{outline:1px solid var(--brass);outline-offset:4px}
+.rail input{position:absolute;inset:0}
+.ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.78rem;color:var(--bone-faint);margin-top:.2rem}
+
+.caption{padding:.85rem 2.4rem;border-top:1px solid var(--brass-faint);min-height:3rem;color:var(--bone-dim);font-size:1.05rem;background:var(--wall-recess)}
+.caption b{font-weight:500;color:var(--bone)}
+
+@media (max-width:1100px){
+  .head{flex-wrap:wrap;padding:1rem}
+  .bench,.controls{grid-template-columns:1fr;padding:0 1rem}
+  .stage{grid-template-columns:1fr}
+  .leaders{display:none}
+  .rose{max-width:360px}
+  .fig svg{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.path-flow,.circ.lit .glow{animation:none}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1 id="title">Quetiapine</h1>
+    <div class="tools">
+      <span class="flag">Prototype: symptom data provisional</span>
+      <div class="seg" role="group" aria-label="What the stage shows">
+        <button type="button" id="v-mind" aria-pressed="true">Mind</button>
+        <button type="button" id="v-body" aria-pressed="false">Body</button>
+      </div>
+      <button type="button" class="linkbtn" id="replay">Replay</button>
+    </div>
+  </header>
+
+  <div class="bench">
+    <div class="rose-col"><div class="rose" id="rose"></div></div>
+    <div class="stage" id="stage">
+      <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+      <div class="view" id="mind">
+        <div class="fig">
+          <svg id="brain" viewBox="78 40 506 316" role="img" aria-label="Brain circuits the drug reaches">
+            <g id="brain-outline">
+              <path class="eng" pathLength="1" d="M96 222 C76 150 128 66 240 52 C340 40 460 52 526 104 C576 144 580 206 548 238 C522 262 470 262 440 250 C400 234 362 236 332 246 C282 262 200 268 150 256 C124 249 106 240 96 222 Z"/>
+              <path class="eng" pathLength="1" d="M394 240 C398 280 404 312 410 350 M434 246 C436 284 440 316 446 350"/>
+              <ellipse class="eng" pathLength="1" cx="500" cy="282" rx="46" ry="26"/>
+            </g>
+            <g id="circuits"></g>
+          </svg>
+        </div>
+        <div>
+          <ul class="key" id="key"></ul>
+          <p class="keynote"><span><i></i>relieves</span><span><i class="k-adv"></i>can cause</span></p>
+        </div>
+      </div>
+      <div class="view" id="bodyv" hidden>
+        <div class="fig">
+          <svg id="body" viewBox="40 10 220 500" role="img" aria-label="Body outline with the physical effects">
+            <g id="body-outline">
+              <circle class="eng" pathLength="1" cx="150" cy="60" r="34"/>
+              <path class="eng" pathLength="1" d="M140 94 L140 108 M160 94 L160 108"/>
+              <path class="eng" pathLength="1" d="M100 116 C120 108 180 108 200 116 C206 170 204 230 196 300 L104 300 C96 230 94 170 100 116 Z"/>
+              <path class="eng" pathLength="1" d="M100 122 C82 162 74 222 66 290 M200 122 C218 162 226 222 234 290"/>
+              <path class="eng" pathLength="1" d="M110 300 L116 498 M148 304 L140 498 M190 300 L184 498 M152 304 L160 498"/>
+            </g>
+            <g id="organs"></g>
+          </svg>
+        </div>
+        <div><ul class="key" id="bkey"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl">
+      <div class="read" id="dose-read">300<small>mg a day</small></div>
+      <div>
+        <div class="rail"><span class="line"></span><input type="range" id="dose" min="25" max="800" step="25" value="300" aria-label="Daily dose in milligrams"></div>
+        <div class="ticks"><span>25</span><span>200</span><span>400</span><span>600</span><span>800</span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="read" id="time-read">2<small>weeks in</small></div>
+      <div class="track">
+        <div class="pkl" id="pkl"></div>
+        <svg id="track" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="rail"><span class="line"></span><input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="Time since starting"></div>
+        <div class="ticks"><span>1 hour</span><span>1 day</span><span>1 week</span><span>8 weeks</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="caption" id="caption" aria-live="polite"></div>
+</main>
+
+<script>
+/* ======================= data (provisional until the sourced vocabulary lands) ======================= */
+const AFF_TARGETS=[
+  {id:'sert',label:'SERT'},{id:'net',label:'NET'},{id:'dat',label:'DAT'},{id:'d2',label:'D2'},{id:'d3',label:'D3'},
+  {id:'5ht1a',label:'5-HT1A'},{id:'5ht2a',label:'5-HT2A'},{id:'5ht2c',label:'5-HT2C'},{id:'a1',label:'α1'},{id:'a2',label:'α2'},
+  {id:'b1',label:'β1'},{id:'h1',label:'H1'},{id:'m1',label:'M1'},{id:'m3',label:'M3'},{id:'gaba_a',label:'GABA-A'},{id:'mu',label:'μ-OR'}
+];
+const ACT={an:'var(--act-an)',pa:'var(--act-pa)',ri:'var(--act-ri)',ag:'var(--act-ag)'};
+const VERB={an:'blocks',pa:'partially activates',ri:'blocks reuptake at',ag:'activates'};
+const DRUG={
+  name:'Quetiapine',
+  /* pKi from the Cabinet (PDSP medians); curated action and dose band are provisional */
+  bind:{sert:6.0,net:5.0,dat:5.0,d2:6.3,d3:6.5,'5ht1a':6.5,'5ht2a':6.7,'5ht2c':5.9,a1:7.7,a2:7.5,b1:5.3,h1:8.1,m1:6.9,m3:5.9},
+  role:{
+    h1:{act:'an',from:25,full:100},
+    a1:{act:'an',from:50,full:300},
+    '5ht2a':{act:'an',from:100,full:400},
+    '5ht2c':{act:'an',from:150,full:500,via:'norquetiapine'},
+    '5ht1a':{act:'pa',from:150,full:500,via:'norquetiapine'},
+    net:{act:'ri',from:150,full:400,via:'norquetiapine',ext:7.6},
+    m1:{act:'an',from:300,full:600,via:'norquetiapine'},
+    d2:{act:'an',from:300,full:700}
+  },
+  regions:[
+    {id:'pfc',label:'prefrontal cortex',node:[150,140],src:[468,236],srcl:'locus coeruleus',sl:[474,226],path:'M468 236 Q330 70 150 140'},
+    {id:'str',label:'dorsal striatum',node:[286,160],src:[424,236],srcl:'substantia nigra',sl:[392,212],path:'M424 236 Q382 166 286 160'},
+    {id:'nac',label:'nucleus accumbens',node:[212,214],src:[390,258],srcl:'VTA',sl:[372,282],path:'M390 258 Q300 252 212 214'},
+    {id:'hyp',label:'hypothalamus',node:[322,232],src:null,path:'M322 232 Q250 120 168 104'},
+    {id:'amy',label:'amygdala',node:[250,250],src:[452,268],srcl:'raphe',sl:[462,292],path:'M452 268 Q350 296 250 250'}
+  ],
+  mind:[
+    {id:'dmood',label:'Depressed mood',region:'pfc',via:['net','5ht2a'],on:[1*168,4*168]},
+    {id:'cog',label:'Slowed thinking',region:'pfc',via:['m1','h1'],on:[2,48],adv:true},
+    {id:'akath',label:'Restlessness',region:'str',via:['d2'],on:[48,2*168],adv:true},
+    {id:'hall',label:'Hallucinations',region:'nac',via:['d2'],on:[1*168,6*168]},
+    {id:'delu',label:'Delusions',region:'nac',via:['d2'],on:[2*168,6*168]},
+    {id:'agit',label:'Agitation',region:'nac',via:['d2','h1'],on:[2,72]},
+    {id:'sleepon',label:'Sleep onset',region:'hyp',via:['h1'],on:[1,4]},
+    {id:'sleepmt',label:'Sleep maintenance',region:'hyp',via:['h1','5ht2a'],on:[1,72]},
+    {id:'sed',label:'Daytime sedation',region:'hyp',via:['h1'],on:[2,24],adv:true},
+    {id:'worry',label:'Worry',region:'amy',via:['5ht1a'],on:[72,2*168]}
+  ],
+  organs:[
+    {id:'head',label:'head',node:[150,60]},{id:'heart',label:'heart and vessels',node:[164,150]},
+    {id:'gut',label:'gut',node:[146,236]},{id:'metab',label:'metabolism',node:[160,206]}
+  ],
+  body:[
+    {id:'dry',label:'Dry mouth',region:'head',via:['m1'],on:[3,24],adv:true},
+    {id:'ortho',label:'Dizziness on standing',region:'heart',via:['a1'],on:[1,6],adv:true},
+    {id:'tachy',label:'Fast heart rate',region:'heart',via:['a1','m1'],on:[3,72],adv:true},
+    {id:'wt',label:'Weight gain',region:'metab',via:['h1','5ht2c'],on:[2*168,12*168],adv:true},
+    {id:'const',label:'Constipation',region:'gut',via:['m1'],on:[48,168],adv:true}
+  ],
+  pk:{tmax:1.5,half:7,steady:48}
+};
+
+/* ======================= helpers ======================= */
+const S={dose:300,t:2*168,view:'mind'};
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const H=1,W=168,TMAX=8*W;
+const lab=id=>AFF_TARGETS.find(t=>t.id===id).label;
+const engagement=id=>{const r=DRUG.role[id];if(!r||S.dose<r.from)return 0;return .35+.65*Math.min(1,(S.dose-r.from)/(r.full-r.from))};
+const engaged=id=>engagement(id)>0;
+const phase=o=>{if(!o.via.some(engaged))return'off';if(S.t>=o.on[1])return'present';if(S.t>=o.on[0])return'arriving';return'pending'};
+const colorOf=o=>{const id=o.via.find(engaged)||o.via[0];return ACT[DRUG.role[id].act]};
+const fmtSpan=h=>h<24?Math.round(h)+' h':h<168?Math.round(h/24)+' d':Math.round(h/168)+' wk';
+const ease3=x=>1-Math.pow(1-x,3);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ======================= the rose (Cabinet geometry and tween) ======================= */
+const V=300,CC=150,R0=16.5,RMAX=104,PMIN=5,PMAX=9.8,FLOOR=.075;
+const petalV=p=>p==null?0:p<=PMIN?FLOOR:FLOOR+(Math.min(PMAX,p)-PMIN)/(PMAX-PMIN)*(1-FLOOR);
+const petalR=v=>R0+v*(RMAX-R0);
+const ringR=p=>R0+(p-PMIN)/(PMAX-PMIN)*(RMAX-R0);
+const pt=(a,r)=>[CC+r*Math.cos(a),CC+r*Math.sin(a)];
+const f1=n=>n.toFixed(1);
+function wedge(a0,a1,r){const A=pt(a0,R0),B=pt(a0,r),C=pt(a1,r),E=pt(a1,R0),big=(a1-a0)>Math.PI?1:0;return`M${f1(A[0])},${f1(A[1])} L${f1(B[0])},${f1(B[1])} A${f1(r)},${f1(r)} 0 ${big} 1 ${f1(C[0])},${f1(C[1])} L${f1(E[0])},${f1(E[1])} A${R0},${R0} 0 ${big} 0 ${f1(A[0])},${f1(A[1])} Z`}
+const W_MEASURED=1,W_SCREENED=.3,W_SILENT=.12;
+const slotW=AFF_TARGETS.map(t=>{const p=DRUG.bind[t.id];return DRUG.role[t.id]||(p!=null&&p>PMIN)?W_MEASURED:p==null?W_SILENT:W_SCREENED});
+const LAYOUT=(()=>{const tot=slotW.reduce((a,b)=>a+b,0);let acc=0;return AFF_TARGETS.map((t,i)=>{const fr=slotW[i]/tot,c=-Math.PI/2+(acc+fr/2)*2*Math.PI;acc+=fr;return{id:t.id,label:t.label,center:c,half:fr*Math.PI}})})();
+
+const RS=el('svg',{viewBox:`-34 -30 ${V+68} ${V+60}`,role:'img','aria-label':'Target rose: a petal appears for each target engaged at this dose; its length grows with the dose up to the binding strength, its colour is the action'});
+$('#rose').appendChild(RS);
+const defs=el('defs',{},RS);
+const chrome=el('g',{},RS);
+const rings=[el('circle',{class:'ring outer',cx:CC,cy:CC,r:R0},chrome)];
+const ticks=[];
+[6,7,8,9].forEach(p=>{rings.push(el('circle',{class:'ring',cx:CC,cy:CC,r:f1(ringR(p))},chrome));const t=el('text',{class:'ring-tick',x:CC+3,y:f1(CC-ringR(p)+8)},chrome);t.textContent=p;ticks.push(t)});
+rings.push(el('circle',{class:'ring outer',cx:CC,cy:CC,r:RMAX},chrome));
+const spokes=LAYOUT.map(s=>{const e=s.center+s.half,a=pt(e,R0),b=pt(e,RMAX);return el('line',{class:'spoke',x1:f1(a[0]),y1:f1(a[1]),x2:f1(b[0]),y2:f1(b[1]),pathLength:1},chrome)});
+const petalLayer=el('g',{},RS);
+const labels=LAYOUT.map(s=>{const op=Math.max(0,Math.min(1,(s.half*2*180/Math.PI-6)/8));const lp=pt(s.center,RMAX+20);const anc=Math.abs(Math.cos(s.center))<.3?'middle':Math.cos(s.center)>0?'start':'end';const t=el('text',{class:'axis-label',x:f1(lp[0]),y:f1(lp[1]+3),'text-anchor':anc,'data-t':s.id},RS);t.textContent=s.label;t.dataset.op=op;t.style.opacity=op;return t});
+
+/* each slot's live state: v = petal length factor (0..1), e = engagement fill (0..1) */
+const live=AFF_TARGETS.map(()=>({v:0,e:0}));
+const goal=()=>AFF_TARGETS.map(t=>({v:petalV(DRUG.bind[t.id]),e:engagement(t.id)}));
+function paintRose(){
+  let s='';
+  LAYOUT.forEach((slot,i)=>{
+    const t=AFF_TARGETS[i],L=live[i],role=DRUG.role[t.id];
+    if(!role||L.e<=.004)return;
+    const hw=slot.half*.86,rb=petalR(petalV(role.ext||DRUG.bind[t.id])),c=ACT[role.act];
+    s+=`<g class="petal-g" data-t="${t.id}"><path d="${wedge(slot.center-hw,slot.center+hw,R0+(rb-R0)*L.e)}" fill="${c}" fill-opacity=".88" stroke="var(--wall-recess)" stroke-width="1"/></g>`;
+  });
+  petalLayer.innerHTML=s;
+  labels.forEach(l=>l.classList.toggle('engaged',engaged(l.dataset.t)));
+}
+let roseRAF=null;
+function tweenRose(dur=420,stagger=0){
+  const from=live.map(x=>({...x})),to=goal(),t0=performance.now();
+  if(roseRAF)cancelAnimationFrame(roseRAF);
+  if(reduce){to.forEach((g,i)=>live[i]=g);paintRose();return Promise.resolve()}
+  const total=dur+stagger*(live.length-1);
+  return new Promise(res=>{
+    const step=now=>{const el=now-t0;
+      live.forEach((L,i)=>{const k=Math.max(0,Math.min(1,(el-i*stagger)/dur)),e=ease3(k);L.v=from[i].v+(to[i].v-from[i].v)*e;L.e=from[i].e+(to[i].e-from[i].e)*e});
+      paintRose();
+      if(el<total)roseRAF=requestAnimationFrame(step);else{roseRAF=null;res()}};
+    roseRAF=requestAnimationFrame(step);
+    setTimeout(()=>{if(roseRAF){cancelAnimationFrame(roseRAF);roseRAF=null;to.forEach((g,i)=>live[i]=g);paintRose();res()}},total+200);
+  });
+}
+function fitRoseText(){const w=$('#rose').clientWidth;if(!w)return;const sc=w/(V+68);RS.style.setProperty('--axis-fs',(13.5/sc).toFixed(2)+'px');RS.style.setProperty('--tick-fs',(10.5/sc).toFixed(2)+'px')}
+
+/* ======================= brain, body, key ======================= */
+const cg=$('#circuits');
+DRUG.regions.forEach(r=>{
+  const g=el('g',{class:'circ','data-r':r.id},cg);r.g=g;
+  el('path',{class:'path-base',d:r.path},g);
+  r.lit=el('path',{class:'path-lit',d:r.path},g);r.flow=el('path',{class:'path-flow',d:r.path},g);
+  r.glow=el('circle',{class:'glow',cx:r.node[0],cy:r.node[1],r:14},g);
+  el('circle',{class:'node',cx:r.node[0],cy:r.node[1],r:6},g);
+  if(r.src){el('circle',{class:'node',cx:r.src[0],cy:r.src[1],r:3.5},g);const s=el('text',{class:'src',x:r.sl[0],y:r.sl[1]},g);s.textContent=r.srcl}
+});
+const og=$('#organs');
+DRUG.organs.forEach(o=>{o.g=el('g',{class:'circ','data-r':o.id},og);o.glow=el('circle',{class:'glow',cx:o.node[0],cy:o.node[1],r:13},o.g);el('circle',{class:'node',cx:o.node[0],cy:o.node[1],r:5.5},o.g)});
+
+const CIRCLE='M0,-5.2 A5.2,5.2 0 1,1 0,5.2 A5.2,5.2 0 1,1 0,-5.2Z',DIAMOND='M0,-6 L6,0 L0,6 L-6,0Z';
+/* how far an effect has built at the current time: 0 before its onset window, 1 once through it (log time, like the slider) */
+const built=o=>{if(S.t<=o.on[0])return 0;if(S.t>=o.on[1])return 1;return Math.log(S.t/o.on[0])/Math.log(o.on[1]/o.on[0])};
+function buildKey(ul,regions,items){
+  const order=[...regions].sort((a,b)=>a.node[1]-b.node[1]);
+  order.forEach(r=>{
+    const its=items.filter(s=>s.region===r.id);if(!its.length)return;
+    const li=document.createElement('li');li.className='grp';li.dataset.r=r.id;
+    li.innerHTML=`<span class="rgn">${r.label}</span><ul class="syms">${its.map(s=>`<li class="sym${s.adv?' adv':''}" data-s="${s.id}"><svg class="mk" viewBox="-8 -8 16 16" aria-hidden="true"><defs><clipPath id="cp-${s.id}"><rect class="lvl" x="-8" y="-8" width="16" height="16"/></clipPath></defs><path class="shape-fill" clip-path="url(#cp-${s.id})" d="${s.adv?DIAMOND:CIRCLE}"/><path class="shape" d="${s.adv?DIAMOND:CIRCLE}"/></svg><span class="nm">${s.label}</span><span class="meta"><span class="via">${s.via.map(lab).join(' · ')}</span></span></li>`).join('')}</ul>`;
+    ul.appendChild(li);r.li=li;
+  });
+}
+buildKey($('#key'),DRUG.regions,DRUG.mind);
+buildKey($('#bkey'),DRUG.organs,DRUG.body);
+
+/* leaders: one hairline per region, from its node to its group in the key */
+function drawLeaders(){
+  const L=$('#leaders');L.innerHTML='';
+  const st=$('#stage').getBoundingClientRect();
+  const isMind=S.view==='mind',svg=isMind?$('#brain'):$('#body'),regs=isMind?DRUG.regions:DRUG.organs;
+  if(!svg.getScreenCTM()||getComputedStyle(L).display==='none')return;
+  regs.forEach(r=>{
+    if(!r.li||r.li.classList.contains('empty'))return;
+    const n=new DOMPoint(r.node[0],r.node[1]).matrixTransform(svg.getScreenCTM());
+    const lb=r.li.querySelector('.rgn').getBoundingClientRect();
+    const x1=n.x-st.left+9,y1=n.y-st.top,x3=lb.left-st.left-14,y3=lb.top-st.top+lb.height/2,x2=x3-28;
+    r.lead=el('path',{class:'leader',d:`M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y3.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)}`,pathLength:1},L);
+  });
+}
+
+/* ======================= time track ======================= */
+const TR=$('#track');
+const xOf=h=>Math.log10(Math.max(h,1))/Math.log10(TMAX)*1000;
+const hOf=v=>Math.pow(10,v/1000*Math.log10(TMAX));
+const vOf=h=>Math.round(xOf(h));
+const ka=1.6,ke=Math.LN2/DRUG.pk.half;
+const conc=h=>{let c=0;for(let d=0;d*24<=h;d++){const tt=h-d*24;c+=Math.exp(-ke*tt)-Math.exp(-ka*tt)}return c};
+const PTS=[];for(let i=0;i<=700;i++){const h=hOf(i/700*1000);PTS.push([h,conc(h)])}
+const CM=Math.max(...PTS.map(p=>p[1]));
+const sparkA=el('path',{class:'spark'},TR),sparkL=el('path',{class:'spark-line','vector-effect':'non-scaling-stroke'},TR);
+[[DRUG.pk.tmax,'peak '+DRUG.pk.tmax+' h'],[DRUG.pk.half,'half-life '+DRUG.pk.half+' h'],[DRUG.pk.steady,'steady state 2 d']].forEach(([h,s])=>{
+  el('line',{x1:xOf(h),x2:xOf(h),y1:2,y2:44,stroke:'var(--brass-line)','stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'},TR);
+  const sp=document.createElement('span');sp.textContent=s;sp.style.left=(xOf(h)/10)+'%';$('#pkl').appendChild(sp)});
+
+/* ======================= render ======================= */
+let focus=null,hovering=false;
+function render(opts={}){
+  $('#dose-read').innerHTML=`${S.dose}<small>mg a day</small>`;
+  const wk=S.t/168;
+  $('#time-read').innerHTML=S.t<24?`${Math.round(S.t)}<small>${Math.round(S.t)===1?'hour':'hours'} in</small>`:S.t<168?`${Math.round(S.t/24)}<small>${Math.round(S.t/24)===1?'day':'days'} in</small>`:`${Math.floor(wk)}<small>${Math.floor(wk)===1?'week':'weeks'} in</small>`;
+  if(!opts.noRose)tweenRose();
+  DRUG.regions.forEach(r=>{
+    const drivers=DRUG.mind.filter(s=>s.region===r.id&&phase(s)!=='off');
+    const lit=drivers.length>0;r.g.classList.toggle('lit',lit);
+    const col=lit?colorOf(drivers[0]):'var(--brass)';[r.lit,r.flow,r.glow].forEach(p=>p.style.stroke=col);
+  });
+  DRUG.organs.forEach(o=>{const d=DRUG.body.filter(s=>s.region===o.id&&phase(s)!=='off');o.g.classList.toggle('lit',d.length>0);o.glow.style.stroke=d.length?colorOf(d[0]):'var(--brass)'});
+  [...DRUG.mind,...DRUG.body].forEach(s=>{
+    const li=document.querySelector(`[data-s="${s.id}"]`),p=phase(s);
+    li.classList.remove('off','pending','arriving','present');li.classList.add(p);li.style.setProperty('--c',colorOf(s));
+    li.querySelector('.lvl').style.transform=`scaleY(${p==='off'?0:Math.max(0,built(s)).toFixed(3)})`;
+    const how=s.via.filter(engaged).map(id=>`${VERB[DRUG.role[id].act]} ${lab(id)}`).join(' and ');
+    li.dataset.cap=p==='off'?`<b>${s.label}</b> depends on ${s.via.map(lab).join(' or ')}, which quetiapine does not engage at ${S.dose} mg a day.`:`<b>${s.label}</b>: ${s.adv?'can be caused because':'relieved because'} quetiapine ${how}. Usually ${fmtSpan(s.on[0])} to ${fmtSpan(s.on[1])} to show.`;
+  });
+  const k=S.dose/800,y=c=>44-(c/CM)*38*k;
+  const vis=PTS.filter(p=>p[0]<=S.t),line=vis.map((p,i)=>(i?'L':'M')+f1(xOf(p[0]))+' '+f1(y(p[1]))).join(' ');
+  sparkL.setAttribute('d',vis.length>1?line:'');sparkA.setAttribute('d',vis.length>1?line+` L${f1(xOf(vis[vis.length-1][0]))} 44 L0 44 Z`:'');
+  [...DRUG.regions,...DRUG.organs].forEach(r=>{if(!r.li)return;const any=[...DRUG.mind,...DRUG.body].some(s=>s.region===r.id&&phase(s)!=='off');r.li.classList.toggle('empty',!any)});
+  followLeaders();
+  applyFocus();
+  if(!hovering)defaultCaption();
+}
+let followRAF=null;
+function followLeaders(){const t0=performance.now();if(followRAF)cancelAnimationFrame(followRAF);const step=now=>{drawLeaders();followRAF=now-t0<700?requestAnimationFrame(step):null};followRAF=requestAnimationFrame(step)}
+function defaultCaption(){
+  const on=Object.keys(DRUG.role).filter(engaged).map(lab);
+  const now=DRUG.mind.filter(s=>!s.adv&&['present','arriving'].includes(phase(s))).map(s=>s.label.toLowerCase());
+  $('#caption').innerHTML=`At <b>${S.dose} mg a day</b> quetiapine engages ${on.join(', ')}.`+(now.length?` It is acting on ${now.join(', ')}.`:'');
+}
+function applyFocus(){
+  document.querySelectorAll('.dimmed').forEach(e=>e.classList.remove('dimmed'));
+  if(!focus)return;
+  document.querySelectorAll('.petal-g').forEach(g=>{if(!focus.t.has(g.dataset.t))g.style.opacity=.15});
+  labels.forEach(l=>{l.style.opacity=focus.t.has(l.dataset.t)?l.dataset.op:.15*l.dataset.op});
+  document.querySelectorAll('.sym').forEach(li=>{if(!focus.s.has(li.dataset.s))li.classList.add('dimmed')});
+  [...DRUG.regions,...DRUG.organs].forEach(r=>{if(!focus.r.has(r.id)){r.g.classList.add('dimmed');r.li&&r.li.classList.add('dimmed');r.lead&&r.lead.classList.add('dimmed')}});
+}
+function clearFocus(){focus=null;document.querySelectorAll('.petal-g').forEach(g=>g.style.opacity='');labels.forEach(l=>l.style.opacity=l.dataset.op);applyFocus()}
+document.addEventListener('pointerover',e=>{
+  if(introRunning)return;
+  const tg=e.target.closest('[data-t]'),sy=e.target.closest('[data-s]');
+  const all=[...DRUG.mind,...DRUG.body];
+  if(tg){const id=tg.dataset.t,its=all.filter(s=>s.via.includes(id)&&engaged(id));focus={t:new Set([id]),s:new Set(its.map(s=>s.id)),r:new Set(its.map(s=>s.region))};
+    const role=DRUG.role[id],p=DRUG.bind[id];
+    $('#caption').innerHTML=role?`<b>${lab(id)}</b>: quetiapine ${VERB[role.act]} it${role.via?', mostly through its metabolite '+role.via:''}. Binding pKi ${p.toFixed(1)}${role.ext?' (metabolite about '+role.ext.toFixed(1)+')':''}. Engaged from about ${role.from} mg a day.`:p!=null&&p>PMIN?`<b>${lab(id)}</b>: binds at pKi ${p.toFixed(1)}, with no established clinical role for quetiapine.`:`<b>${lab(id)}</b>: no meaningful binding.`;hovering=true}
+  else if(sy){const s=all.find(x=>x.id===sy.dataset.s);focus={t:new Set(s.via),s:new Set([s.id]),r:new Set([s.region])};$('#caption').innerHTML=sy.dataset.cap;hovering=true}
+  else{if(focus){clearFocus()}if(hovering){hovering=false;defaultCaption()}return}
+  document.querySelectorAll('.petal-g').forEach(g=>g.style.opacity='');applyFocus();
+});
+$('#dose').addEventListener('input',e=>{S.dose=+e.target.value;render()});
+$('#time').addEventListener('input',e=>{S.t=hOf(+e.target.value);render({noRose:true})});
+function setView(v){S.view=v;$('#v-mind').setAttribute('aria-pressed',v==='mind');$('#v-body').setAttribute('aria-pressed',v==='body');$('#mind').hidden=v!=='mind';$('#bodyv').hidden=v!=='body';drawLeaders();
+  const fig=v==='mind'?'#brain-outline':'#body-outline';draw(document.querySelectorAll(fig+' .eng'),900,70,0);document.querySelectorAll('#leaders .leader').forEach((p,i)=>p.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:700,delay:300+i*60,easing:'cubic-bezier(0.16,1,0.3,1)',fill:'backwards'}))}
+$('#v-mind').addEventListener('click',()=>setView('mind'));
+$('#v-body').addEventListener('click',()=>setView('body'));
+addEventListener('resize',()=>{fitRoseText();drawLeaders()});
+
+/* ======================= arrival: the fixed instruments assemble, then the drug fills them ======================= */
+const EZ='cubic-bezier(0.16,1,0.3,1)';
+function draw(paths,dur,stagger,delay){return Promise.all([...paths].map((p,i)=>p.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:dur,delay:delay+i*stagger,easing:EZ,fill:'backwards'}).finished.catch(()=>{})))}
+let introRunning=false;
+async function arrive(){
+  introRunning=true;
+  live.forEach(L=>{L.v=0;L.e=0});paintRose();
+  $('#title').animate([{opacity:0,letterSpacing:'.12em'},{opacity:1,letterSpacing:'.05em'}],{duration:1100,easing:EZ});
+  /* the rose frame: rings open from the centre, spokes sweep clockwise, labels follow */
+  rings.forEach((c,i)=>{c.style.transformBox='view-box';c.style.transformOrigin='150px 150px';c.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:900,delay:i*70,easing:EZ,fill:'backwards'})});
+  ticks.forEach((t,i)=>t.animate([{opacity:0},{opacity:1}],{duration:500,delay:500+i*60,fill:'backwards'}));
+  spokes.forEach((s,i)=>s.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:500,delay:300+i*45,easing:EZ,fill:'backwards'}));
+  labels.forEach((l,i)=>l.animate([{opacity:0},{opacity:l.dataset.op}],{duration:500,delay:420+i*45,fill:'backwards'}));
+  /* the brain is engraved; the sliders draw out */
+  draw(document.querySelectorAll('#brain-outline .eng'),1500,180,150);
+  document.querySelectorAll('.path-base').forEach((p,i)=>p.animate([{opacity:0},{opacity:1}],{duration:600,delay:1000+i*90,fill:'backwards'}));
+  document.querySelectorAll('.rail .line').forEach((l,i)=>l.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1100,delay:250+i*150,easing:EZ,fill:'backwards'}));
+  document.querySelectorAll('.ticks,.pkl,.ctl .read').forEach((t,i)=>t.animate([{opacity:0},{opacity:1}],{duration:700,delay:700+i*60,fill:'backwards'}));
+  document.querySelectorAll('.stage .key,.keynote,#leaders,.caption,.tools').forEach(n=>n.style.opacity=0);
+  await new Promise(r=>setTimeout(r,1500));
+  /* the drug arrives: petals grow clockwise, then its circuits and symptoms come up */
+  render({noRose:true});
+  await tweenRose(900,40);
+  drawLeaders();
+  document.querySelectorAll('.stage .key,.keynote,#leaders,.caption,.tools').forEach(n=>{n.style.opacity='';n.animate([{opacity:0},{opacity:1}],{duration:700,easing:EZ})});
+  document.querySelectorAll('#key .grp').forEach((g,i)=>g.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:700,delay:i*110,easing:EZ,fill:'backwards'}));
+  document.querySelectorAll('#leaders .leader').forEach((p,i)=>p.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:800,delay:i*110,easing:EZ,fill:'backwards'}));
+  introRunning=false;
+}
+$('#replay').addEventListener('click',arrive);
+$('#time').value=vOf(S.t);
+fitRoseText();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitRoseText();arrive()});
+</script>
+</body>
+</html>
