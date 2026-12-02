@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Receptor Atlas Tour Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Marcellus&family=Schibsted+Grotesk:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* A 1920 x 1080 stage in the Atlas's register: dark warm wall, Marcellus for titles,
+   Schibsted for captions, brass hairlines. Footage sits in a plate; cards fill the stage. */
+:root {
+  color-scheme: dark;
+  --wall: oklch(13% 0.01 75);
+  --recess: oklch(10.5% 0.009 75);
+  --bone: oklch(93% 0.012 85);
+  --bone-read: oklch(86% 0.013 85);
+  --bone-dim: oklch(72% 0.015 85);
+  --bone-faint: oklch(60% 0.013 85);
+  --brass: oklch(70% 0.055 80);
+  --brass-line: oklch(70% 0.055 80 / 0.3);
+  --brass-faint: oklch(70% 0.055 80 / 0.12);
+  --vermilion: oklch(66% 0.17 35);
+  --display: "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --body: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--wall); overflow: hidden; }
+body { display: grid; place-items: center; font-family: var(--body); color: var(--bone-read); }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--wall); transform-origin: center; }
+#stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, oklch(16% 0.014 75) 0%, var(--wall) 60%, oklch(11% 0.01 75) 100%); }
+
+.scene { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+.scene.on { opacity: 1; }
+
+/* steps inside cards */
+.step { opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.step.on { opacity: 1; transform: none; }
+.step.out { opacity: 0; transform: translateY(-14px); transition: opacity .6s ease, transform .6s ease; }
+
+/* ---- the title card ---- */
+#c-title .rings { position: absolute; inset: 0; display: grid; place-items: center; }
+#c-title .rings svg { width: 1400px; height: 1400px; opacity: 0; transform: scale(.94); transition: opacity 3s ease, transform 12s linear; }
+#c-title.on .rings svg { opacity: 1; transform: scale(1.03); }
+#c-title .rings circle { fill: none; stroke: var(--brass); stroke-opacity: .16; stroke-width: 1; }
+#c-title .wordmark { position: absolute; left: 0; right: 0; top: 268px; text-align: center; font-family: var(--display); font-size: 168px; line-height: 1.02; letter-spacing: .06em; color: var(--bone); text-transform: uppercase; }
+#c-title .wordmark span { display: inline-block; opacity: 0; transform: translateY(.45em); transition: opacity .9s var(--ease), transform 1.1s var(--ease); }
+#c-title .wordmark.on span { opacity: 1; transform: none; }
+#c-title .est { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font-family: var(--mono); font-size: 20px; letter-spacing: .3em; color: var(--bone-faint); text-transform: uppercase; }
+#c-title .tag { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font-size: 36px; line-height: 1.4; color: var(--bone-dim); }
+#c-title .tag em { font-style: normal; color: var(--bone); }
+#c-title .notice { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-size: 30px; color: var(--bone-dim); }
+#c-title .notice b { color: var(--vermilion); font-weight: 500; }
+
+/* ---- the thesis ---- */
+#c-thesis .line { position: absolute; left: 200px; right: 200px; top: 0; height: 100%; display: grid; place-items: center; text-align: center; font-family: var(--display); font-size: 68px; line-height: 1.22; color: var(--bone); text-wrap: balance; }
+#c-thesis .line.small { height: auto; top: 128px; font-size: 44px; color: var(--bone-dim); transition: all 1s var(--ease); }
+#c-thesis .cols { position: absolute; left: 160px; right: 160px; top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; }
+#c-thesis .col { border-top: 1px solid var(--brass-line); padding-top: 34px; display: grid; gap: 14px; }
+#c-thesis .col .n { font-family: var(--display); font-size: 120px; line-height: .9; color: var(--brass); }
+#c-thesis .col .q { font-family: var(--display); font-size: 56px; color: var(--bone); line-height: 1.1; }
+#c-thesis .col .v { font-size: 34px; color: var(--bone-dim); }
+#c-thesis .foot { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-size: 36px; color: var(--bone-read); }
+
+/* ---- chapter cards ---- */
+.chapter .n { position: absolute; left: 200px; top: 250px; font-family: var(--display); font-size: 300px; line-height: .8; color: var(--brass); }
+.chapter .t { position: absolute; left: 200px; top: 600px; font-family: var(--display); font-size: 110px; line-height: 1; color: var(--bone); }
+.chapter .q { position: absolute; left: 204px; top: 740px; font-size: 46px; color: var(--bone-dim); }
+.chapter .rule { position: absolute; left: 200px; right: 200px; top: 566px; height: 1px; background: var(--brass-line); transform-origin: left; transform: scaleX(0); transition: transform 1.4s var(--ease); }
+.chapter.on .rule { transform: scaleX(1); }
+
+/* ---- footage ---- */
+#footage .plate { position: absolute; left: 160px; top: 44px; width: 1600px; height: 900px; border: 1px solid var(--brass-line); background: var(--recess); overflow: hidden; }
+#footage video { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+#footage video.live { display: block; }
+#footage .ptag { position: absolute; top: 8px; right: 160px; font-family: var(--mono); font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--vermilion); padding: 4px 0; }
+#footage .cap { position: absolute; left: 160px; top: 966px; width: 1600px; font-size: 34px; line-height: 1.35; color: var(--bone-read); opacity: 0; transition: opacity .45s ease; }
+#footage .cap.on { opacity: 1; }
+#footage .mark { position: absolute; left: 160px; top: 4px; font-family: var(--display); font-size: 26px; color: var(--brass); letter-spacing: .02em; }
+
+/* ---- closing cards ---- */
+#c-notice .big { position: absolute; left: 200px; right: 200px; top: 300px; font-family: var(--display); font-size: 92px; line-height: 1.1; color: var(--bone); text-wrap: balance; }
+#c-notice .big b { color: var(--vermilion); font-weight: 400; }
+#c-notice .l { position: absolute; left: 200px; right: 300px; font-size: 38px; line-height: 1.4; color: var(--bone-dim); }
+#c-notice .l1 { top: 560px; } #c-notice .l2 { top: 700px; }
+#c-questions .h { position: absolute; left: 200px; top: 150px; font-family: var(--display); font-size: 76px; color: var(--bone); }
+#c-questions ol { position: absolute; left: 200px; right: 200px; top: 300px; list-style: none; padding: 0; display: grid; gap: 44px; }
+#c-questions li { display: grid; grid-template-columns: 80px 1fr; gap: 20px; font-size: 40px; line-height: 1.35; color: var(--bone-read); }
+#c-questions li span { font-family: var(--mono); color: var(--brass); font-size: 30px; padding-top: 8px; }
+#c-end .wm { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-family: var(--display); font-size: 100px; letter-spacing: .06em; text-transform: uppercase; color: var(--bone); }
+#c-end .url { position: absolute; left: 0; right: 0; top: 540px; text-align: center; font-family: var(--mono); font-size: 34px; color: var(--brass); }
+#c-end .f { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 34px; line-height: 1.5; color: var(--bone-dim); }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="The Receptor Atlas tour film">
+
+  <section class="scene" id="c-title" aria-label="Title">
+    <div class="rings" aria-hidden="true"><svg viewBox="0 0 1400 1400"><circle cx="700" cy="700" r="300"/><circle cx="700" cy="700" r="470"/><circle cx="700" cy="700" r="640"/></svg></div>
+    <p class="est step">The Receptor Atlas · Est. MMXXVI</p>
+    <h1 class="wordmark" id="wordmark">The Receptor Atlas</h1>
+    <p class="tag step">A reference in three volumes, from the <em>receptor</em>, through the <em>drug</em>, to the <em>bedside</em>.</p>
+    <p class="notice step"><b>Prototype.</b> Every sentence, number and citation on the site is unreviewed placeholder text.</p>
+  </section>
+
+  <section class="scene" id="c-thesis" aria-label="The idea">
+    <p class="line step" id="th1">Most pharmacology teaching starts from the disorder, and so from the drug class.</p>
+    <p class="line step" id="th2">The Atlas starts from the target: the receptor or transporter where a drug's effects, and its side effects, come from.</p>
+    <div class="cols">
+      <div class="col step"><span class="n">I</span><span class="q">What it does</span><span class="v">The Archive</span></div>
+      <div class="col step"><span class="n">II</span><span class="q">What binds it</span><span class="v">The Cabinet and its Catalogue</span></div>
+      <div class="col step"><span class="n">III</span><span class="q">How it presents</span><span class="v">The Ledger</span></div>
+    </div>
+    <p class="foot step">One receptor, followed through three questions.</p>
+  </section>
+
+  <section class="scene chapter" id="c-arch" aria-label="Chapter one"><span class="n step">I</span><span class="rule"></span><span class="t step">The Archive</span><span class="q step">What a receptor does</span></section>
+  <section class="scene chapter" id="c-cab" aria-label="Chapter two"><span class="n step">II</span><span class="rule"></span><span class="t step">The Cabinet</span><span class="q step">What binds it</span></section>
+  <section class="scene chapter" id="c-cat" aria-label="The Catalogue"><span class="n step">II</span><span class="rule"></span><span class="t step">The Catalogue</span><span class="q step">Ninety-two agents against sixteen targets</span></section>
+  <section class="scene chapter" id="c-led" aria-label="Chapter three"><span class="n step">III</span><span class="rule"></span><span class="t step">The Ledger</span><span class="q step">How it presents at the bedside</span></section>
+  <section class="scene chapter" id="c-next" aria-label="Where it is going"><span class="n step">→</span><span class="rule"></span><span class="t step">Where it is going</span><span class="q step">A mockup: enter through the medication</span></section>
+
+  <section class="scene" id="footage" aria-label="Footage">
+    <figure class="plate">
+      <video id="v-rotunda" src="clips/rotunda.mp4" muted playsinline preload="auto"></video>
+      <video id="v-archive" src="clips/archive.mp4" muted playsinline preload="auto"></video>
+      <video id="v-cabinet" src="clips/cabinet.mp4" muted playsinline preload="auto"></video>
+      <video id="v-catalogue" src="clips/catalogue.mp4" muted playsinline preload="auto"></video>
+      <video id="v-ledger" src="clips/ledger.mp4" muted playsinline preload="auto"></video>
+      <video id="v-bench" src="clips/bench.mp4" muted playsinline preload="auto"></video>
+    </figure>
+    <span class="ptag" id="ptag">Prototype · content unreviewed</span>
+    <p class="cap" id="cap"></p>
+    <p class="mark" id="mark"></p>
+  </section>
+
+  <section class="scene" id="c-notice" aria-label="The notice">
+    <p class="big step">Everything you have just seen is a <b>prototype</b>.</p>
+    <p class="l l1 step">Every sentence, number and citation on the site is unreviewed placeholder text. The structure and the workflow are what is being shown.</p>
+    <p class="l l2 step">The binding values are a scripted pull from one public database under a stated rule. The rule is what is shown; the values await a human check.</p>
+  </section>
+
+  <section class="scene" id="c-questions" aria-label="Questions">
+    <h2 class="h step">What I would like your view on</h2>
+    <ol>
+      <li class="step"><span>01</span>Does organizing by target, rather than by disorder or drug class, match how a resident should learn a medication?</li>
+      <li class="step"><span>02</span>Is one number per drug and target, the median pKi, the right unit for teaching? Would a tiered reading serve better?</li>
+      <li class="step"><span>03</span>Which agents or targets are missing for what you teach, and which could go?</li>
+      <li class="step"><span>04</span>Should a resident meet the receptor first, as the site is now, or the drug, as the bench proposes?</li>
+    </ol>
+  </section>
+
+  <section class="scene" id="c-end" aria-label="End">
+    <p class="wm step">The Receptor Atlas</p>
+    <p class="url step">fresco-esio.github.io/receptor-atlas</p>
+    <p class="f step">A written tour with the same screens and a feedback sheet accompanies this film.<br>October 2026 · prototype · not a dosing or treatment guide</p>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // Fit the stage to the window for human viewing; the recorder runs at exactly 1920 x 1080.
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  // The wordmark's letters rise one by one.
+  const wm = $('#wordmark'); const text = wm.textContent; wm.textContent = '';
+  for (const word of text.split(' ')) {
+    const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.marginRight = '.22em';
+    for (const ch of word) { const c = document.createElement('span'); c.textContent = ch; w.appendChild(c); }
+    wm.appendChild(w); wm.appendChild(document.createTextNode(' '));
+  }
+  $$('#wordmark span span').forEach((c, i) => { c.style.transitionDelay = `${i * 55}ms`; });
+
+  // ---- the plan ----
+  // card: { card, dur, steps: [[t, selector or fn]] }     footage: { video, from, to, mark, tag, caps: [[t, text]] }
+  const plan = [
+    { card: '#c-title', dur: 10.5, steps: [[0.2, '.est'], [0.4, () => $('#wordmark').classList.add('on')], [3.4, '.tag'], [6.4, '.notice']] },
+    { card: '#c-thesis', dur: 15.5, steps: [
+        [0.3, '#th1'], [4.2, () => { $('#th1').classList.add('out'); }], [4.8, '#th2'],
+        [8.8, () => { $('#th2').classList.add('small'); }], [9.3, '.col:nth-child(1)'], [10.1, '.col:nth-child(2)'], [10.9, '.col:nth-child(3)'], [12.8, '.foot'] ] },
+    { video: 'rotunda', from: 0, to: 19.5, mark: 'The rotunda', caps: [
+        [0, 'The site opens on its title. Everything in this film is a prototype.'],
+        [5.2, 'One site, three volumes. The header bar follows a receptor between them.'],
+        [10.6, 'Volume II, the Cabinet, is the working volume and the centre of this film.'],
+        [15.6, 'Volume III reads the same receptors at the bedside.'] ] },
+    { card: '#c-arch', dur: 3, steps: [[0.1, '.n'], [0.5, '.t'], [1.0, '.q']] },
+    { video: 'archive', from: 0, to: 20.5, mark: 'I · The Archive', caps: [
+        [0, 'Volume I, the Archive: what a receptor does.'],
+        [4, 'Five halls, one per transmitter system. Twenty-three receptors and transporters.'],
+        [9, 'One plate per receptor: a paragraph a resident can read in two minutes, and an engraved figure that draws itself.'],
+        [15.8, 'An index jumps between halls. The page is meant to be walked, not searched.'] ] },
+    { card: '#c-cab', dur: 3, steps: [[0.1, '.n'], [0.5, '.t'], [1.0, '.q']] },
+    { video: 'cabinet', from: 0, to: 33.5, mark: 'II · The Cabinet', caps: [
+        [0, 'Volume II, the Cabinet: what binds it. One receptor at a time.'],
+        [3.2, 'Dopamine D2, at physiologic tone.'],
+        [8, 'Antagonism: the wall turns blue and the paragraph describes blockade and what it costs.'],
+        [13.5, 'Agonism: the same receptor, pushed.'],
+        [17.5, 'Back to tone.'],
+        [20.5, 'Below the plate, every agent screened at this target, ranked by binding strength, with the number of measurements behind each.'],
+        [29, 'Three cards follow this receptor into the other volumes: what it does, what binds it, how it presents.'] ] },
+    { card: '#c-cat', dur: 3, steps: [[0.1, '.n'], [0.5, '.t'], [1.0, '.q']] },
+    { video: 'catalogue', from: 0, to: 80, mark: 'II · The Catalogue', caps: [
+        [0, 'The Catalogue: ninety-two agents against sixteen targets, on one surface.'],
+        [3.6, 'Move down the SSRIs and the rose redraws for each: one petal per target, its length the binding strength.'],
+        [11, 'Dot size is pKi. Colour is what the drug does there: orange inhibits, blue blocks reuptake, green activates, brass modulates.'],
+        [19, 'The second-generation antipsychotics.'],
+        [27.5, 'Click an agent to pin it. Risperidone is held.'],
+        [33, 'Hover another and its rose lies over the pinned one: quetiapine against risperidone.'],
+        [39, 'Clozapine against risperidone. Same indication, a different fingerprint.'],
+        [44, 'Every dot carries its evidence: the median, the range, and how many measurements sit behind it.'],
+        [49.5, 'Click a column head to anchor a target. Agents that do not bind D2 fade.'],
+        [56, 'Scroll the anchored table and every class reads against D2.'],
+        [66, 'Clear the anchor; filter by name.'],
+        [71.5, 'The legend: a hollow ring is screened and nothing found; a blank cell is never screened.'],
+        [75.5, 'One source, one rule, every cell comparable. The individual values still await review.'] ] },
+    { card: '#c-led', dur: 3, steps: [[0.1, '.n'], [0.5, '.t'], [1.0, '.q']] },
+    { video: 'ledger', from: 0, to: 24, mark: 'III · The Ledger', caps: [
+        [0, 'Volume III, the Ledger: how it presents.'],
+        [4, 'Filter to one system: dopamine.'],
+        [9, 'Open a row: the baseline role, then excess and deficit, with the signs you would see.'],
+        [15, 'Clinical terms open a short card.'],
+        [21, 'The row links back to the Cabinet and the Archive: from a sign to its mechanism in two clicks.'] ] },
+    { card: '#c-next', dur: 3, steps: [[0.1, '.n'], [0.5, '.t'], [1.0, '.q']] },
+    { video: 'bench', from: 0, to: 36.5, mark: 'Mockup · The medication bench', tag: 'Mockup · provisional data', caps: [
+        [0, 'Where it is going: a mockup, not on the site. Enter through the medication, not the receptor.'],
+        [5.5, 'Lower the dose and targets drop off the rose; the symptoms they drive fold away.'],
+        [13, 'Raise it and they return, with what the drug can cause alongside what it relieves.'],
+        [21, 'Move the time back to the first day and effects that have not built yet disappear.'],
+        [33, 'Point at a region to read why: which targets, which symptoms, and when.'] ] },
+    { card: '#c-notice', dur: 9, steps: [[0.3, '.big'], [2.4, '.l1'], [5.0, '.l2']] },
+    { card: '#c-questions', dur: 14, steps: [[0.3, '.h'], [1.4, 'li:nth-child(1)'], [4.2, 'li:nth-child(2)'], [7.0, 'li:nth-child(3)'], [9.8, 'li:nth-child(4)']] },
+    { card: '#c-end', dur: 6, steps: [[0.3, '.wm'], [1.2, '.url'], [2.2, '.f']] },
+  ];
+  window.filmPlan = plan.map(p => p.card ? [p.card, p.dur] : [p.video, p.to - p.from]);
+
+  // ---- readiness: every clip buffered enough to play through ----
+  const videos = $$('#footage video');
+  Promise.all(videos.map(v => new Promise(res => { if (v.readyState >= 4) res(); else { v.addEventListener('canplaythrough', res, { once: true }); v.addEventListener('error', res, { once: true }); } })))
+    .then(() => document.fonts.ready).then(() => { window.filmReady = true; });
+
+  // ---- running it ----
+  const show = (sel) => $(sel).classList.add('on');
+  const hide = (sel) => $(sel).classList.remove('on');
+
+  async function runCard(p) {
+    const el = $(p.card); el.classList.add('on');
+    const t0 = performance.now();
+    for (const [t, step] of p.steps) {
+      const wait = t * 1000 - (performance.now() - t0); if (wait > 0) await sleep(wait);
+      if (typeof step === 'function') step(); else $$(step, el).forEach(e => e.classList.add('on'));
+    }
+    const left = p.dur * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);
+    el.classList.remove("on"); await sleep(450);
+  }
+
+  async function runFootage(p) {
+    const v = $('#v-' + p.video); const cap = $('#cap');
+    $('#mark').textContent = p.mark; $('#ptag').textContent = p.tag || 'Prototype · content unreviewed';
+    videos.forEach(x => x.classList.remove('live')); v.classList.add('live');
+    v.currentTime = p.from; cap.classList.remove('on'); cap.textContent = '';
+    show('#footage'); await sleep(400);
+    await v.play();
+    let shown = -1;
+    await new Promise(done => {
+      const tick = () => {
+        const ct = v.currentTime - p.from;
+        let i = -1; for (let k = 0; k < p.caps.length; k++) if (p.caps[k][0] <= ct) i = k;
+        if (i !== shown) { shown = i; cap.classList.remove('on'); setTimeout(() => { cap.textContent = i >= 0 ? p.caps[i][1] : ''; cap.classList.add('on'); }, 220); }
+        if (v.ended || v.currentTime >= p.to) { v.pause(); done(); } else requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    hide("#footage"); await sleep(450);
+  }
+
+  window.startFilm = async () => {
+    window.filmDone = false;
+    for (const p of plan) { if (p.card) await runCard(p); else await runFootage(p); }
+    window.filmDone = true;
+  };
+  if (location.hash === '#play') { const go = () => { if (window.filmReady) window.startFilm(); else setTimeout(go, 200); }; go(); }
+})();
+</script>
+</body>
+</html>

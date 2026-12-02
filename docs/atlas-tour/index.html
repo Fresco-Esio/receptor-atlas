@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="dark">
+<title>Receptor Atlas Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Marcellus&family=Schibsted+Grotesk:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: one reading column, 68ch of prose, figures allowed to run wider than
+   the text; the Atlas's own dark register, deliberately single-theme. */
+:root {
+  color-scheme: dark;
+  --wall: oklch(14% 0.01 75);
+  --panel: oklch(18% 0.012 75);
+  --recess: oklch(11.5% 0.01 75);
+  --bone: oklch(93% 0.012 85);
+  --bone-read: oklch(86% 0.013 85);
+  --bone-dim: oklch(72% 0.015 85);
+  --bone-faint: oklch(63% 0.013 85);
+  --brass: oklch(70% 0.055 80);
+  --brass-line: oklch(70% 0.055 80 / 0.28);
+  --brass-faint: oklch(70% 0.055 80 / 0.12);
+  --vermilion: oklch(66% 0.17 35);
+  --display: "Marcellus", "Cormorant Garamond", Georgia, serif;
+  --body: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Fragment Mono", ui-monospace, Menlo, Consolas, monospace;
+  --measure: 68ch;
+  --wide: 1120px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+body {
+  background: var(--wall);
+  color: var(--bone-read);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+  padding-block: 0 6rem;
+}
+:focus-visible { outline: 1px solid var(--brass); outline-offset: 3px; }
+a { color: var(--bone); text-decoration-color: var(--brass); text-underline-offset: 0.18em; }
+a:hover { color: var(--vermilion); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; color: var(--bone); text-wrap: balance; letter-spacing: 0.01em; }
+h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.02; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
+h3 { font-size: 1.3rem; line-height: 1.25; }
+p, li, dd { max-width: var(--measure); }
+strong { color: var(--bone); font-weight: 500; }
+em { font-style: italic; }
+code { font-family: var(--mono); font-size: 0.86em; color: var(--bone); }
+hr { border: 0; border-top: 1px solid var(--brass-line); }
+
+/* The standing notice, pinned above everything. */
+.notice {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  margin-left: calc(-1 * var(--gutter-l));
+  margin-right: calc(-1 * var(--gutter-r));
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+  padding-block: 0.7rem;
+  background: var(--recess);
+  border-bottom: 1px solid var(--brass-line);
+}
+.notice p {
+  max-width: var(--wide);
+  margin-inline: auto;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--bone-dim);
+}
+.notice b { color: var(--vermilion); font-weight: 500; }
+
+.column { max-width: var(--wide); margin-inline: auto; }
+
+/* Masthead */
+.mast { padding-block: 4.5rem 3rem; border-bottom: 1px solid var(--brass-line); display: grid; gap: 1.4rem; }
+.mast .kicker { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--bone-faint); }
+.mast .lede { font-size: 1.25rem; line-height: 1.5; color: var(--bone-read); }
+.mast .lede strong { color: var(--bone); }
+
+/* Contents */
+.contents { padding-block: 2rem; border-bottom: 1px solid var(--brass-line); }
+.contents ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.5rem 2rem; }
+.contents li { max-width: none; }
+.contents a { text-decoration: none; color: var(--bone-dim); display: flex; gap: 0.7rem; padding-block: 0.3rem; border-bottom: 1px solid transparent; }
+.contents a:hover { color: var(--vermilion); }
+.contents .n { font-family: var(--mono); font-size: 0.8rem; color: var(--brass); min-width: 2.2rem; padding-top: 0.25rem; }
+.contents .t { font-family: var(--display); font-size: 1.1rem; color: inherit; }
+
+/* Sections */
+section.stop, section.plain { padding-block: 4rem 2rem; border-bottom: 1px solid var(--brass-line); }
+section > header { display: grid; gap: 0.6rem; margin-bottom: 2rem; }
+section > header .where { font-family: var(--mono); font-size: 0.82rem; color: var(--brass); letter-spacing: 0.06em; overflow-wrap: anywhere; min-width: 0; }
+section > header .where a { color: var(--brass); }
+.prose { display: grid; gap: 1rem; }
+.prose + .prose, .prose + figure, figure + .prose, .prose + .steps, .steps + .prose, figure + figure, .steps + figure, figure + .steps, .ask + .prose, .prose + .ask, figure + .ask, .steps + .ask, .ask + figure, .ask + .steps, h3 + .prose, .prose + h3, figure + h3, .steps + h3, .ask + h3 { margin-top: 2rem; }
+.prose ul, .prose ol { padding-left: 1.3rem; display: grid; gap: 0.5rem; }
+.prose ul li::marker { color: var(--brass); }
+.prose dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 1.4rem; }
+.prose dt { font-family: var(--display); color: var(--bone); font-size: 1.1rem; }
+.prose dd { color: var(--bone-read); }
+@media (max-width: 560px) { .prose dl { grid-template-columns: 1fr; gap: 0.2rem; } .prose dd { margin-bottom: 0.6rem; } }
+
+/* Figures: the screenshots. */
+figure { margin: 0; display: grid; gap: 0.75rem; }
+figure .frame { position: relative; border: 1px solid var(--brass-line); background: var(--recess); }
+figure .frame img { width: 100%; }
+figure .tag {
+  position: absolute; top: 0.6rem; right: 0.6rem;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--vermilion); background: oklch(11.5% 0.01 75 / 0.88);
+  border: 1px solid oklch(66% 0.17 35 / 0.5); padding: 0.28rem 0.5rem;
+}
+figcaption { color: var(--bone-dim); font-size: 0.98rem; line-height: 1.5; max-width: var(--measure); }
+figcaption b { color: var(--bone); font-weight: 500; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+
+/* "On the laptop" steps */
+.steps { display: grid; gap: 0.6rem; }
+.steps h3 { font-size: 1.15rem; }
+.steps ol { padding-left: 1.4rem; display: grid; gap: 0.45rem; counter-reset: none; }
+.steps li::marker { color: var(--brass); font-family: var(--mono); font-size: 0.9em; }
+.steps li { color: var(--bone-read); }
+.steps kbd, .ui { font-family: var(--mono); font-size: 0.86em; color: var(--bone); background: var(--panel); border: 1px solid var(--brass-line); padding: 0.05em 0.4em; border-radius: 2px; white-space: nowrap; }
+
+/* The question for her */
+.ask {
+  border-left: 2px solid var(--vermilion);
+  padding: 0.3rem 0 0.3rem 1.2rem;
+  display: grid; gap: 0.5rem;
+  max-width: calc(var(--measure) + 1.2rem);
+}
+.ask p { font-family: var(--display); font-size: 1.25rem; line-height: 1.35; color: var(--bone); }
+.ask .q { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; color: var(--vermilion); }
+
+/* Feedback sheet */
+.sheet { counter-reset: q; }
+.sheet ol { padding-left: 0; list-style: none; display: grid; gap: 1.1rem; max-width: var(--measure); }
+.sheet li { counter-increment: q; display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.6rem; max-width: none; }
+.sheet li::before { content: counter(q, decimal-leading-zero); font-family: var(--mono); color: var(--brass); font-size: 0.9rem; padding-top: 0.25rem; }
+.sheet li p { font-size: 1.1rem; color: var(--bone); }
+.sheet li small { display: block; grid-column: 2; color: var(--bone-dim); font-size: 0.95rem; }
+.sheet h3 { margin-top: 2.2rem; margin-bottom: 1rem; color: var(--brass); font-size: 1.1rem; }
+.sheet h3:first-of-type { margin-top: 0; }
+
+/* The live script */
+.script table { border-collapse: collapse; width: 100%; max-width: var(--wide); font-size: 0.98rem; }
+.script th, .script td { text-align: left; vertical-align: top; padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--brass-line); }
+.script th { font-family: var(--display); font-weight: 400; color: var(--bone); font-size: 1.05rem; white-space: nowrap; }
+.script td:first-child { font-family: var(--mono); color: var(--brass); white-space: nowrap; font-size: 0.85rem; padding-top: 0.95rem; }
+.script td:last-child { color: var(--bone-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.script .wrap { overflow-x: auto; }
+.script .url { font-family: var(--mono); font-size: 0.82rem; color: var(--bone-dim); word-break: break-all; }
+.script .url a { color: var(--bone-dim); }
+
+footer.colophon { padding-top: 2.5rem; color: var(--bone-faint); font-size: 0.92rem; display: grid; gap: 0.6rem; }
+footer.colophon b { color: var(--vermilion); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  .notice { position: static; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+
+<aside class="notice" aria-label="Standing notice">
+  <p><b>Prototype.</b> Every sentence, number and citation on the site is unreviewed placeholder text. The structure and the workflow are what is being shown; please read the content as filler until it has been checked.</p>
+</aside>
+
+<main class="column">
+
+<header class="mast">
+  <p class="kicker">A tour for reviewers · October 2026</p>
+  <h1>The Receptor Atlas</h1>
+  <p class="lede">A reference for learning how psychiatric medications work, organized around <strong>what they bind</strong> rather than what they treat. One target is followed through three questions: what it does, what binds it, and how it presents. This page walks the site in the order you would, shows what each part is for, and ends with the questions I would most like your view on.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <ol>
+    <li><a href="#idea"><span class="n">00</span><span class="t">The idea</span></a></li>
+    <li><a href="#archive"><span class="n">I</span><span class="t">The Archive</span></a></li>
+    <li><a href="#cabinet"><span class="n">II</span><span class="t">The Cabinet and its Catalogue</span></a></li>
+    <li><a href="#ledger"><span class="n">III</span><span class="t">The Ledger</span></a></li>
+    <li><a href="#next"><span class="n">→</span><span class="t">Where it is going</span></a></li>
+    <li><a href="#feedback"><span class="n">?</span><span class="t">Feedback sheet</span></a></li>
+    <li><a href="#script"><span class="n">⏱</span><span class="t">The ten-minute script</span></a></li>
+  </ol>
+</nav>
+
+<section class="plain" id="idea">
+  <header>
+    <h2>The idea</h2>
+  </header>
+  <div class="prose">
+    <p>Most pharmacology teaching starts from the disorder, and so from the drug class: antidepressants, antipsychotics, anxiolytics. The Atlas starts from the receptor or transporter, because that is where a drug's effects and side effects come from, and because the same target explains the same effect in every class that touches it. Sedation from an antihistamine, an antidepressant and an antipsychotic is one fact about H1, told three times.</p>
+    <p>Every target is followed through three questions, and each question has its own volume with its own form:</p>
+    <dl>
+      <dt>What it does</dt>
+      <dd><strong>The Archive.</strong> Prose. One plate per receptor: where it sits, what it does to the brain, how its tone shows in a person, and an engraved figure.</dd>
+      <dt>What binds it</dt>
+      <dd><strong>The Cabinet.</strong> Tables and instruments. How agonism and antagonism change the picture at each receptor, and which drugs bind it and how tightly. Its <strong>Catalogue</strong> is one table of 92 agents against 16 targets, with the strength and the direction of every measured pair.</dd>
+      <dt>How it presents</dt>
+      <dd><strong>The Ledger.</strong> The bedside. For each target, what too much and too little look like, with the signs you would see.</dd>
+    </dl>
+    <p>A <em>follow this receptor</em> thread carries one entry across all three. Open D2 in the Cabinet and the thread offers "what it does" and "how it presents" without a second search. The three volumes are meant to stay apart: what varies between molecules at a receptor belongs in the Cabinet, what a state looks like at the bedside belongs in the Ledger, and neither restates the other.</p>
+    <p><strong>What it is not.</strong> It is not a dosing or treatment guide, and in its current state it is not yet a reference either. The structure is built. The words and numbers inside it are drafts that have not been reviewed, and the point of this tour is to get your reaction to the shape before that review happens.</p>
+  </div>
+
+  <h3>How each stop reads</h3>
+  <div class="prose">
+    <p>Each stop below shows a screenshot of the live site, says what you would click if you were at the laptop, says what the design is trying to do, and ends with one question for you. Motion is part of the design (figures draw themselves, walls change colour with the receptor's state, petals grow) and does not survive a still image, so the live walk at the end is worth the ten minutes if you have them.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/shell-hero.png" alt="The Atlas title page: THE RECEPTOR ATLAS in large serif capitals on a near-black wall, with a small card at the top right explaining that every receptor has three faces." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>The rotunda.</b> The site opens on its title, with a short card that names the three faces of a receptor. Scrolling walks past the three volumes in turn.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><img src="shots/shell-volumes.png" alt="Volume I, The Receptor Archive, introduced on the rotunda page with a line figure of a neuron and the link Enter the Archive." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>One volume at a time.</b> Each volume is introduced with what it answers, what is in it, and a door into it. The header bar at the top is the one constant: it carries the three volumes, a search, and the thread that follows a receptor between them.</figcaption>
+  </figure>
+</section>
+
+<section class="stop" id="archive">
+  <header>
+    <p class="where">Volume I · <a href="https://fresco-esio.github.io/receptor-atlas/receptor-function.html">receptor-function.html</a></p>
+    <h2>The Archive: what it does</h2>
+  </header>
+  <div class="prose">
+    <p>The Archive is the slow read. Five halls, one per transmitter system, and twenty-three receptors and transporters between them. Each is a numbered plate: the name, a paragraph on what the receptor does and how its tone shows in a person, three short tags for the experiences it shapes, and a line figure of the receptor drawn the way an anatomical engraving would draw it. The page is meant to be walked rather than searched, though an index at the top right jumps between halls.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/archive-specimen.png" alt="Archive plate No. 002, the 5-HT2A receptor: a paragraph of prose on the left and a line engraving of a seven-helix receptor on the right, captioned Fig. 2, excitatory Gq coupling, cortical pyramidal neuron." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>A plate.</b> No. 002, 5-HT2A. The figure draws itself as the plate comes into view; the brass rail on the left marks where you are in the hall. The paragraph is the grain the Archive works at: one receptor, one page, readable in two minutes.</figcaption>
+  </figure>
+  <div class="steps">
+    <h3>On the laptop</h3>
+    <ol>
+      <li>Open the Archive and let the title settle. Scroll once to enter the serotonin hall.</li>
+      <li>Keep scrolling to No. 002 and watch the figure draw.</li>
+      <li>Click <span class="ui">INDEX</span> at the top right to show the five halls, and jump to dopamine.</li>
+      <li>Point out the three tags under the paragraph: they are the receptor's presentations in miniature, and they reappear in the Ledger.</li>
+    </ol>
+  </div>
+  <div class="prose">
+    <p><strong>What it is trying to do.</strong> Give every receptor a plain-prose page a resident could read before meeting any numbers, and make the reading pleasant enough that they would.</p>
+  </div>
+  <div class="ask">
+    <span class="q">Ask</span>
+    <p>Is one paragraph per receptor the right grain, or would you want it split into mechanism, distribution and clinical tone?</p>
+  </div>
+</section>
+
+<section class="stop" id="cabinet">
+  <header>
+    <p class="where">Volume II · <a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_pharmacology_explorer_dashboard.html">neuroreceptor_pharmacology_explorer_dashboard.html</a></p>
+    <h2>The Cabinet: what binds it</h2>
+  </header>
+  <div class="prose">
+    <p>The Cabinet is the working volume and the one to spend most of the time on. It has three views, switched at the top right: the <strong>Cabinet</strong> proper, which reads one receptor at a time; the <strong>Catalogue</strong>, which is the binding table across every agent and target; and a <strong>Primer</strong> on agonism and antagonism for readers who need the vocabulary. The first two are shown here.</p>
+  </div>
+
+  <h3>One receptor at a time</h3>
+  <div class="prose">
+    <p>The Cabinet opens on one receptor, chosen from the list on the left. The plate names the receptor class, gives its mechanism, and carries a three-way switch: <em>physiologic tone</em>, <em>agonism</em>, <em>antagonism</em>. Switching repaints the wall and rewrites the pharmacologic-action paragraph for that state, so the same receptor is read three times: at baseline, pushed, and blocked. A resident learns the direction of an effect before learning any particular drug.</p>
+  </div>
+  <div class="pair">
+    <figure>
+      <div class="frame"><img src="shots/cabinet-receptor.png" alt="The Cabinet showing the Dopamine D2 receptor at physiologic tone: a green-tinted plate with the receptor figure, mechanism of action, pharmacologic action, and a summary line for binding at this target." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>D2 at physiologic tone.</b> The wall is green for baseline. Under the plate, one line sums the evidence at this target before the list opens.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="shots/cabinet-antagonism.png" alt="The same D2 plate with Antagonism selected: the wall has turned blue and the pharmacologic-action paragraph now describes D2 blockade by haloperidol, risperidone and olanzapine." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>D2 blocked.</b> The same plate with antagonism selected. The wall turns blue, the figure changes, and the paragraph now describes blockade and what it costs.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Binding at this target</h3>
+  <div class="prose">
+    <p>Below the plate is the receptor's own binding list: every agent in the collection that has been screened at this target, ranked tightest first. Each row gives the pKi, how many measurements sit behind it, a short bar for their spread, and the agent's most selective other target, so a row reads as a sentence: risperidone binds D2 at 8.5 from 34 measurements, and binds 5-HT2A about ten times more tightly. The line at the top says how much evidence there is at all.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/cabinet-binding-list.png" alt="The Binding at this target list for D2: two columns of agents ranked by pKi, each with the number of measurements, a spread bar and a selectivity note such as 9.8 times 5-HT2A for risperidone. The header reads 55 of 92 agents screened here, 37 bind, 21 actions curated, 409 measurements behind them." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>The list at D2.</b> Agents with a coloured mark have a curated action; a hollow mark means the affinity is known but the direction has not been curated. The last line links to the full Catalogue.</figcaption>
+  </figure>
+  <div class="steps">
+    <h3>On the laptop</h3>
+    <ol>
+      <li>Open the Cabinet and choose <span class="ui">№ III Dopamine D2 Receptor</span> from the list.</li>
+      <li>Click <span class="ui">ANTAGONISM</span>, then <span class="ui">AGONISM</span>, then back to <span class="ui">PHYSIOLOGIC TONE</span>. Let the wall repaint each time.</li>
+      <li>Scroll inside the plate to the binding list. Read one row aloud as a sentence.</li>
+      <li>Point to the three cards at the foot: <em>what it does</em>, <em>what binds it</em>, <em>how it presents</em>. This is the thread that follows D2 into the other volumes.</li>
+    </ol>
+  </div>
+
+  <h3>The Catalogue: the Binding Affinity Plate</h3>
+  <div class="prose">
+    <p>The Catalogue is one table. Ninety-two agents run down the side, grouped by class; sixteen targets run across the top; one dot per pair. Reading a dot:</p>
+    <ul>
+      <li><strong>Size is pKi</strong>, the strength of binding. Higher binds tighter, and each step of one is ten times.</li>
+      <li><strong>Colour is what the drug does there</strong>: green activates, orange inhibits, blue blocks reuptake, brass is a positive modulator.</li>
+      <li><strong>A hollow ring</strong> means the pair was screened and nothing meaningful was found. That is evidence of selectivity.</li>
+      <li><strong>A blank cell</strong> means nobody has screened the pair, which is not the same thing and is left visibly empty on purpose.</li>
+    </ul>
+    <p>To the left of the table, the <strong>affinity rose</strong> redraws for whichever agent is under the pointer: sixteen slots, one petal per target, and the petal's length is the pKi. Two drugs with the same indication and different roses is the picture the whole Catalogue exists to give.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/catalogue-plate.png" alt="The Binding Affinity Plate: a legend for action colours and evidence marks, the affinity rose on the left with sixteen target labels around it, and the agent-by-target dot matrix on the right starting with the SSRIs." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>The plate at rest.</b> The legend at the top right is the whole reading key. The rose on the left is showing two pinned agents: solid petals for one, hatched for the other.</figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <div class="frame"><img src="shots/catalogue-matrix.png" alt="The matrix scrolled to the second-generation antipsychotics, with risperidone pinned and an UNPIN control beside its name; its D2, 5-HT2A, alpha-1 and H1 dots are large and orange." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>Pinned.</b> Clicking an agent pins it. Risperidone's row is held and its rose is drawn solid.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="shots/catalogue-hover.png" alt="With risperidone pinned, the pointer rests on quetiapine; the rose shows quetiapine's petals solid and risperidone's as dashed outlines for comparison." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>Compared.</b> Hovering a second agent lays its rose over the pinned one, dashed against solid. Here quetiapine against risperidone.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/catalogue-anchor.png" alt="The matrix with the D2 column anchored: D2 is underlined in the column heads, agents that do not bind D2 are greyed out, and the fingerprint panel lists risperidone and haloperidol with their top three targets." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>Anchored on D2.</b> Clicking a column head anchors that target: agents that do not bind it fade, so the table becomes "everything that touches D2". The panel under the rose spells out the pinned fingerprints in words.</figcaption>
+  </figure>
+  <div class="steps">
+    <h3>On the laptop</h3>
+    <ol>
+      <li>Click <span class="ui">CATALOGUE</span> at the top right.</li>
+      <li>Run the pointer down the SSRIs and watch the rose change shape with each row.</li>
+      <li>Scroll the table to the second-generation antipsychotics. Hover <span class="ui">Risperidone</span>, then click it to pin.</li>
+      <li>Hover <span class="ui">Quetiapine</span>, then <span class="ui">Clozapine</span>, and read the two roses against each other.</li>
+      <li>Click the <span class="ui">D2</span> column head to anchor it. Point out who fades.</li>
+      <li>Type <span class="ui">pram</span> into the filter to narrow to the SSRIs that match, then clear it.</li>
+      <li>Hover any single dot for its tooltip: the median, the range, and how many measurements sit behind it.</li>
+    </ol>
+  </div>
+
+  <h3>Where the numbers come from</h3>
+  <div class="prose">
+    <p>Every number in the Catalogue comes from one source under one rule, so that values can be compared across the table at all. Relative affinity only means something within one methodology, and mixing sources produces a table whose columns cannot be compared.</p>
+    <ul>
+      <li><strong>Affinity</strong> comes from the NIMH PDSP Kᵢ database, human receptors only, taken as the median of all human values for the pair, and shown as pKi. Where a receptor has subtypes, the tightest subtype is reported and named.</li>
+      <li><strong>Direction</strong> (agonist, antagonist, modulator, reuptake inhibitor) comes separately from IUPHAR/BPS and is shown only where IUPHAR curates one. A binding database does not know direction.</li>
+      <li><strong>Only radioligand binding counts.</strong> Functional-assay rows are excluded, because Kᵢ and functional potency are different quantities.</li>
+      <li><strong>Censored screens</strong> (nothing found above 10,000 nM) are counted as "screened, nothing there" and never averaged into a median.</li>
+      <li><strong>Every cell carries its spread</strong>: how many measurements, the lowest and the highest. A median with nothing behind it is not reported as a number.</li>
+    </ul>
+    <p>Affinity is not occupancy. pKi says how tightly a drug binds in vitro at equilibrium, not how much of the receptor it occupies in a patient; that depends on dose, unbound brain concentration, metabolites and endogenous tone, none of which are on the page. The site says so in its own footer.</p>
+    <p><strong>What is being shown here is the rule.</strong> The individual values were pulled by a script and have not yet been checked by a person. Please read them, like everything else on the site, as filler until they have been.</p>
+  </div>
+  <div class="prose">
+    <p><strong>What it is trying to do.</strong> Put the entire binding picture of psychiatric pharmacology on one surface, with the evidence behind each number visible, so that "why does this drug do that" can be answered by pointing.</p>
+  </div>
+  <div class="ask">
+    <span class="q">Ask</span>
+    <p>Is one number per drug and target, the median pKi, the right unit for teaching residents? Or would a tiered reading (strong, moderate, weak) serve them better, and what would it lose?</p>
+    <p>Which agents or targets are missing for what you teach, and which could go?</p>
+  </div>
+</section>
+
+<section class="stop" id="ledger">
+  <header>
+    <p class="where">Volume III · <a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_clinical_table.html">neuroreceptor_clinical_table.html</a></p>
+    <h2>The Ledger: how it presents</h2>
+  </header>
+  <div class="prose">
+    <p>The Ledger is the bedside table. Sixteen receptors and transporters, one row each, grouped by system. A row reads left to right from the receptor's baseline role into its two failure modes, excess and deficit or blockade, with the signs you would see. Filters narrow by system and by state. Opening a row adds the matching Stahl cross-reference, the primary citation, and links back to the other two volumes. Clinical terms inside a row open a short card.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/ledger-top.png" alt="The Clinical Ledger header: What each receptor does, and what its loss or excess looks like at the bedside, with filters for system and state and the top of the table beneath." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+    <figcaption><b>The Ledger.</b> Filters by system and by state at the top; the table beneath. A cheat-sheet view prints the whole table on one page.</figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <div class="frame"><img src="shots/ledger-row.png" alt="The Dopamine D2 row opened: excess presentations on the left, deficit and blockade presentations on the right, and below them the Stahl cross-reference, the primary citation and links to the Cabinet and the Archive." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>D2, opened.</b> Excess on the left, blockade on the right, and under them the cross-reference, the citation and the way back to the other volumes.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="shots/ledger-term.png" alt="A card titled Neuroleptic Malignant Syndrome over the dimmed Ledger, with a short description and a list of clinical manifestations, and an Acknowledged button." width="1440" height="900" loading="lazy"><span class="tag">Content unreviewed</span></div>
+      <figcaption><b>A term card.</b> Clinical terms in a row open a short card rather than leaving the table.</figcaption>
+    </figure>
+  </div>
+  <div class="steps">
+    <h3>On the laptop</h3>
+    <ol>
+      <li>Open the Ledger. Click <span class="ui">DOPAMINE</span> under System to narrow to four rows.</li>
+      <li>Click the D2 row to open it. Read one item from each column.</li>
+      <li>Click <span class="ui">Neuroleptic malignant syndrome</span> to open its card, then close it.</li>
+      <li>Click <span class="ui">Cabinet</span> in the opened row to show the thread going back to what binds D2.</li>
+    </ol>
+  </div>
+  <div class="prose">
+    <p><strong>What it is trying to do.</strong> Give the bedside its own volume, so the clinical picture is not squeezed into a footnote under a binding table, and so that a sign leads back to a mechanism in two clicks.</p>
+  </div>
+  <div class="ask">
+    <span class="q">Ask</span>
+    <p>Does the excess and deficit framing hold up for the targets you teach, or does it break down for the transporters and the ion channels?</p>
+  </div>
+</section>
+
+<section class="stop" id="next">
+  <header>
+    <p class="where">A mockup, not on the site</p>
+    <h2>Where it is going</h2>
+  </header>
+  <div class="prose">
+    <p>Everything on the site today is entered through a receptor. The next step is to enter through a medication. The medication bench is a design mockup that opens from the project folder rather than the site: choose a drug (quetiapine for the pilot), set a daily dose and a time since starting, and the page answers with four things at once. The rose shows which targets that dose reaches and how strongly. The brain shows, region by region, which symptoms the drug relieves and which it can cause, with onset built in, so a symptom only appears once the time has reached it. The track shows the drug level over the first eight weeks. A second dose can be pinned to compare.</p>
+    <p>Its symptom data is provisional too. It is here so that you can react to the direction before it is built.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="shots/bench-mockup.png" alt="The medication bench mockup for quetiapine on a dark red ground: a dose rail at 300 mg a day and a time rail at two weeks across the top, the affinity rose on the left, and a sagittal brain on the right with callouts for prefrontal cortex, dorsal striatum, nucleus accumbens, hypothalamus and amygdala listing symptoms relieved and caused." width="1920" height="1080" loading="lazy"><span class="tag">Mockup · content provisional</span></div>
+    <figcaption><b>The bench.</b> Quetiapine at 300 mg a day, two weeks in. Filled marks are effects that have built; symptoms it relieves lead each callout, and what it can cause follows.</figcaption>
+  </figure>
+  <div class="ask">
+    <span class="q">Ask</span>
+    <p>Which should a resident meet first, the receptor or the drug? And is dose against time the right pair of controls, or is there a third you would want on the page?</p>
+  </div>
+</section>
+
+<section class="plain sheet" id="feedback">
+  <header>
+    <h2>Feedback sheet</h2>
+  </header>
+  <div class="prose">
+    <p>These are the decisions I most want a second opinion on. Short answers are fine; "cut it" is a complete answer.</p>
+  </div>
+  <h3>Direction</h3>
+  <ol>
+    <li><p>Does organizing by target rather than by disorder or drug class match how you would want a resident to learn a medication?</p><small>The whole site rests on this. If the answer is no, the rest is detail.</small></li>
+    <li><p>Which entry point should come first: the receptor, as the site is now, or the medication, as the bench proposes?</p></li>
+  </ol>
+  <h3>The Catalogue</h3>
+  <ol>
+    <li><p>Is one number per drug and target, the median pKi from one source, the right thing to show trainees? Would you rather see Kᵢ in nM, a qualitative tier, or something about occupancy?</p></li>
+    <li><p>Which agents or targets are missing for your teaching, and which of the 92 and 16 could go?</p></li>
+    <li><p>Is the distinction between "screened, nothing found" and "never screened" useful at the bedside, or is it noise for a trainee?</p></li>
+  </ol>
+  <h3>What to cut</h3>
+  <ol>
+    <li><p>Which of the three volumes earns its place least, and what would you remove from it?</p></li>
+  </ol>
+  <h3>What is missing</h3>
+  <ol>
+    <li><p>What would you need to see before you trusted a number on the page enough to use it in teaching?</p><small>A visible source, a reviewer's mark, a date, agreement with a text you already use.</small></li>
+    <li><p>Who else should see this, and in what setting: resident didactics, a journal club, a pharmacology elective, or nowhere yet?</p></li>
+  </ol>
+</section>
+
+<section class="plain script" id="script">
+  <header>
+    <h2>The ten-minute script</h2>
+  </header>
+  <div class="prose">
+    <p>For presenting live on a laptop. Use a desktop browser at least 1,400 pixels wide, let each page finish loading before you move, and dismiss the "Got it" card on the title page once. The site is at <a href="https://fresco-esio.github.io/receptor-atlas/">fresco-esio.github.io/receptor-atlas</a>; the bench opens from the project folder.</p>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Stop</th><th scope="col">Do</th><th scope="col">Say</th><th scope="col">Time</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Open the title page. Scroll once past the three volumes.<br><span class="url"><a href="https://fresco-esio.github.io/receptor-atlas/">fresco-esio.github.io/receptor-atlas/</a></span></td>
+          <td>One receptor, three questions: what it does, what binds it, how it presents. Everything on the site is placeholder text until reviewed.</td>
+          <td>0:30</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Open the Archive. Scroll to No. 002. Click INDEX.<br><span class="url"><a href="https://fresco-esio.github.io/receptor-atlas/receptor-function.html">…/receptor-function.html</a></span></td>
+          <td>The slow read. One page per receptor, in prose, before any numbers.</td>
+          <td>1:00</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Open the Cabinet. Choose D2. Switch antagonism, agonism, tone. Scroll to the binding list.<br><span class="url"><a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_pharmacology_explorer_dashboard.html">…/neuroreceptor_pharmacology_explorer_dashboard.html</a></span></td>
+          <td>The same receptor read three ways. Then every drug that has been tested here, ranked, with the evidence count beside each.</td>
+          <td>2:00</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Click CATALOGUE. Hover down the SSRIs. Pin risperidone, hover quetiapine and clozapine. Click the D2 column head. Hover one dot.<br><span class="url"><a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_pharmacology_explorer_dashboard.html#catalogue">…/neuroreceptor_pharmacology_explorer_dashboard.html#catalogue</a><br>already anchored on D2: <a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_pharmacology_explorer_dashboard.html#anchor=dopamine_d2">…#anchor=dopamine_d2</a></span></td>
+          <td>Ninety-two drugs against sixteen targets on one surface. Size is strength, colour is direction, a ring is "tested, nothing there", blank is "never tested". One source, one rule; the numbers themselves still need review.</td>
+          <td>4:00</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Open the Ledger. Filter DOPAMINE. Open the D2 row. Click the NMS term. Click Cabinet in the row.<br><span class="url"><a href="https://fresco-esio.github.io/receptor-atlas/neuroreceptor_clinical_table.html">…/neuroreceptor_clinical_table.html</a></span></td>
+          <td>The bedside volume. Too much, too little, and the way back to mechanism in two clicks.</td>
+          <td>1:30</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Open the bench mockup from the project folder. Drag the dose, then the time.<br><span class="url">docs/superpowers/mockups/bench-v4/final-v5/index.html</span></td>
+          <td>Where it is going: enter through the drug. A mockup with provisional data, shown for the direction only.</td>
+          <td>1:00</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Hand over this page, open at the feedback sheet.</td>
+          <td>Short answers are fine. "Cut it" is a complete answer.</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="colophon">
+  <p><b>Prototype.</b> Every sentence, number and citation on the site is unreviewed placeholder text, and the screenshots on this page show it in that state. The binding values come from a scripted pull of a public database under a stated rule; the rule is what is being shown, and the values await a human check.</p>
+  <p>Screenshots taken from the live site on 16 October 2026 at 1440 × 900, and from the bench mockup at 1920 × 1080. The site is an educational prototype and not a dosing or treatment guide.</p>
+</footer>
+
+</main>
+</body>
+</html>
