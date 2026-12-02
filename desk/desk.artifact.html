@@ -5235,7 +5235,7 @@ const SEED = {
   }
  }
 };
-const BUILT_AT = '2026-09-27T00:00:59.078Z';
+const BUILT_AT = '2026-12-02T23:46:07.769Z';
 // ---------- storage: claude.ai db when it answers, else this browser ----------
 const LS = 'atlas-desk-changes-v1';
 const STORE_LABEL = { browser: 'this browser', 'claude.ai': 'claude.ai' };
@@ -5377,7 +5377,7 @@ function renderPicker() {
 const HINT_KEY = 'atlas-desk-hint-dismissed';
 let hintOff = false;
 const hintDismissed = () => { if (hintOff) return true; try { return localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; } };
-const ARCHIVE_LABELS = { abstract: 'Abstract', presentation: 'Presentation', effect: 'Effect', receptor_class: 'Receptor class', ligand: 'Ligand', figure_caption: 'Figure caption' };
+const ARCHIVE_LABELS = { abstract: 'Abstract', presentation: 'Presentation (not shown on the site)', effect: 'Effect', receptor_class: 'Receptor class', ligand: 'Ligand', figure_caption: 'Figure caption (not shown on the site)' };
 const CLINICAL_LABELS = { sys: 'System', name: 'Name', cls: 'Class', baseline: 'Baseline', mech: 'Mechanism', stahl: 'Stahl', onset: 'Onset', time_course: 'Time course', over: 'Over', under: 'Under', agonists: 'Agonists', antagonists: 'Antagonists', risk_factors: 'Risk factors', monitoring: 'Monitoring' };
 const fid = path => 'f-' + path.replace('.', '-');
 /** inner: pre-built HTML (a spannable field's text with its brackets); such a field also carries data-field. */
@@ -5401,14 +5401,14 @@ function render() {
   let html = `<div class="h-rx">${esc(v.label)}</div><div class="h-vol">${esc(v.volumes.join(' · '))}</div>`;
   if (v.archive) {
     if (!spansOf(id).length && !hintDismissed()) html += `<div class="tiny hint" id="hint"><span>Select a sentence, then choose the source that supports it. Brackets and their cards appear as you go.</span><button type="button" data-hint-x aria-label="Dismiss the hint">×</button></div>`;
-    html += fieldHTML('archive.abstract', 'Abstract', v.archive.abstract, true, spanHTML(id, 'archive.abstract', v.archive.abstract || ''));
-    html += `<div class="fld" data-f="archive.body"><label id="f-archive-body-l">Body</label><div class="editor" id="body" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-labelledby="f-archive-body-l" data-paragraphs="archive.body">${bodyHTML(id, v)}</div></div>`;
+    html += fieldHTML('archive.abstract', 'Summary', v.archive.abstract, true, spanHTML(id, 'archive.abstract', v.archive.abstract || ''));
+    html += `<div class="fld" data-f="archive.body"><label id="f-archive-body-l">Body (not shown on the site)</label><div class="editor" id="body" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-labelledby="f-archive-body-l" data-paragraphs="archive.body">${bodyHTML(id, v)}</div></div>`;
     for (const k of ['presentation', 'effect', 'receptor_class', 'ligand', 'figure_caption']) html += fieldHTML('archive.' + k, ARCHIVE_LABELS[k], v.archive[k], false);
-    html += listHTML('archive.tags', 'Tags', v.archive.tags || []);
+    html += listHTML('archive.tags', 'Tags (not shown on the site)', v.archive.tags || []);
   }
-  if (v.volumes.includes('cabinet')) html += fieldHTML('claim', 'Cabinet claim', v.claim, false);
+  if (v.volumes.includes('cabinet')) html += fieldHTML('claim', 'Claim (not shown on the site)', v.claim, false);
   if (v.clinical) {
-    html += `<section class="ledger"><h2>Ledger · Volume III</h2><div class="lgrid">`;
+    html += `<section class="ledger"><h2>Clinical picture</h2><p class="tiny">The site shows baseline, excess and deficit.</p><div class="lgrid">`;
     for (const k of ['sys', 'name', 'cls', 'baseline', 'mech', 'stahl', 'onset', 'time_course']) html += `<div class="fld" data-f="clinical.${k}"><label for="${fid('clinical.' + k)}">${esc(CLINICAL_LABELS[k])}</label><textarea id="${fid('clinical.' + k)}" data-scalar="clinical.${k}" rows="2">${esc(v.clinical[k] ?? '')}</textarea></div>`;
     for (const k of ['over', 'under', 'agonists', 'antagonists', 'risk_factors', 'monitoring']) html += listHTML('clinical.' + k, CLINICAL_LABELS[k], v.clinical[k] || []);
     html += `</div></section>`;
