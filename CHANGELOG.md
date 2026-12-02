@@ -102,6 +102,10 @@ reader who wrote a number down needs to know it moved.
     figure and summary, then the medications that bind it grouped by what they do there
     with their pKi, then baseline, excess and deficit from the clinical rows. A receptor
     with no binding data or no clinical row leaves that section out.
+    Above deficit, baseline and excess the receptor is drawn blocked, at rest and
+    activated (not for transporters, or receptors outside the roster). Medications that
+    bind with no action recorded in this collection are named in one line under the
+    columns instead of filling an "Effect unrecorded" column.
   - **A medication's page**: as before. A target's name and its label on the plate open
     the receptor's page. M3 has binding data but no receptor entry, so it is not a link.
   No displayed value changed; the same numbers appear in fewer places.

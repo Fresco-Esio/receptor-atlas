@@ -1141,6 +1141,13 @@
   .unbound { margin-top: 2.2rem; max-width: 70ch; color: var(--bone-dim); font-size: 0.98rem; line-height: 1.7; }
   .unbound a { color: inherit; text-decoration: none; transition: color 0.3s var(--ease); }
   .unbound a:hover { color: var(--vermilion); }
+  .unbound + .unbound { margin-top: 1rem; }
+  .unbound a span { font-family: var(--mono); font-size: 0.8em; }
+  .roll + .unbound { margin-top: 2.6rem; }
+  .clinical .eng { display: block; overflow: visible; width: 100%; max-width: 380px; margin-bottom: 1.2rem; }
+  .clinical .eng .stroke { stroke: var(--bone-dim); stroke-width: 1; }
+  .clinical .eng .stroke.faint { stroke: var(--brass-line); }
+  .clinical .eng .stroke.warm { stroke: var(--vermilion); }
   .clinical { margin-top: clamp(3.5rem, 8vh, 5rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem clamp(2rem, 4vw, 4.5rem); }
   .clinical p, .clinical li { padding: 0.6rem 0; color: var(--bone-read); font-size: 1rem; line-height: 1.5; }
   .clinical li { border-bottom: 1px solid var(--brass-faint); }
@@ -1907,14 +1914,18 @@
       .map((agent) => ({ agent, b: agent.b[targetId] })).sort((x, y) => y.b.pki - x.b.pki);
     if (!held.length) return "";
     const none = AGENTS.filter((agent) => agent.b[targetId] && agent.b[targetId].n === 0);
-    const kinds = [["Activate it", ["rise"]], ["Boost it", ["pam"]], ["Partly activate it", ["partial"]], [transporter ? "Stop it" : "Block it", ["hang"]], ["Push it below rest", ["inverse"]], ["Effect unrecorded", ["thread"]]];
+    const kinds = [["Activate it", ["rise"]], ["Boost it", ["pam"]], ["Partly activate it", ["partial"]], [transporter ? "Stop it" : "Block it", ["hang"]], ["Push it below rest", ["inverse"]]];
+    /* Bound, but this collection records no action for it: named in one line, not given a column. */
+    const unrecorded = held.filter((x) => FIG.form(x.b) === "thread");
     const groups = kinds.map(([title, forms]) => ({ title, items: held.filter((x) => forms.includes(FIG.form(x.b))) })).filter((group) => group.items.length);
     const item = (x) => `<li><a href="${medHref(x.agent)}">${esc(x.agent.name)}<span>${x.b.pki.toFixed(1)}</span></a></li>`;
+    const named = (x) => `<a href="${medHref(x.agent)}">${esc(x.agent.name)} <span>${x.b.pki.toFixed(1)}</span></a>`;
     return `
         <section class="binds rv" style="--reveal-order:6" aria-label="Medications that bind it">
-          <div class="roll" style="--cols:${Math.max(2, Math.min(4, groups.length))}">
+          ${groups.length ? `<div class="roll" style="--cols:${Math.max(2, Math.min(4, groups.length))}">
             ${groups.map((group) => `<div><h2>${group.title}</h2><ul>${group.items.map(item).join("")}</ul></div>`).join("")}
-          </div>
+          </div>` : ""}
+          ${unrecorded.length ? `<p class="unbound">Also bind it, with no action recorded here: ${unrecorded.map(named).join(", ")}.</p>` : ""}
           ${none.length ? `<p class="unbound">Tested here, nothing bound: ${none.map((agent) => `<a href="${medHref(agent)}">${esc(agent.name)}</a>`).join(", ")}.</p>` : ""}
         </section>`;
   }
@@ -1924,11 +1935,17 @@
     const row = CLINICAL[entry.number];
     if (!row) return "";
     const items = (xs) => `<ul>${(xs || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    /* The receptor drawn in each state, low activity to high: blocked, at rest, activated.
+       Transporters and receptors outside the roster have no such drawing and run as text. */
+    const targetId = ENTRY_TARGET[entry.number];
+    const drawn = targetId && window.FIG && !["sert", "net", "dat"].includes(targetId);
+    const index = drawn ? CAT.targets.findIndex((target) => target.id === targetId) : 0;
+    const fig = (kind) => drawn ? FIG.receptor(targetId, kind, index) : "";
     return `
-        <section class="clinical rv" style="--reveal-order:7" aria-label="Clinical picture">
-          <div><h2>At baseline</h2><p>${esc(row.baseline || "")}</p></div>
-          <div><h2>In excess</h2>${items(row.over)}</div>
-          <div><h2>In deficit</h2>${items(row.under)}</div>
+        <section class="clinical drawn rv" style="--reveal-order:7" aria-label="Clinical picture">
+          <div>${fig("hang")}<h2>In deficit</h2>${items(row.under)}</div>
+          <div>${fig("rest")}<h2>At baseline</h2><p>${esc(row.baseline || "")}</p></div>
+          <div>${fig(targetId === "gaba_a" ? "pam" : "rise")}<h2>In excess</h2>${items(row.over)}</div>
         </section>`;
   }
 
@@ -2031,6 +2048,15 @@
     return ghost;
   }
 
+  /* The engravings keep a tall frame; side by side they are cut to the band they all draw
+     in, so the text sits close beneath. */
+  function trimStateFigures(svgs) {
+    let top = Infinity, bottom = -Infinity;
+    for (const svg of svgs) { try { const box = svg.getBBox(); top = Math.min(top, box.y); bottom = Math.max(bottom, box.y + box.height); } catch (e) { return; } }
+    if (!(bottom > top)) return;
+    for (const svg of svgs) { const [x, , width] = svg.getAttribute("viewBox").split(/\s+/).map(Number); svg.setAttribute("viewBox", `${x} ${top - 14} ${width} ${bottom - top + 28}`); }
+  }
+
   function activateEntryView(entry, { figureAlreadyDrawn }) {
     viewEntry.innerHTML = entryMarkup(entry);
     const figure = viewEntry.querySelector(".entry-fig");
@@ -2047,6 +2073,7 @@
       container.classList.add("is-in");
       if (replayStrokes) figure.classList.add("is-in");
       viewEntry.querySelector(".entry-title").focus({ preventScroll: true });
+      trimStateFigures(viewEntry.querySelectorAll(".clinical .eng"));
     });
   }
 
