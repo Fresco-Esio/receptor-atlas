@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A medication · The Cabinet</title>
-<meta name="description" content="One medication in the Cabinet of the Receptor Atlas: what it holds, how tightly, and what it does there.">
+<title>A medication · Receptor Atlas</title>
+<meta name="description" content="One medication in the Receptor Atlas: what it holds, how tightly, and what it does there.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&family=Fragment+Mono&display=swap" rel="stylesheet">
@@ -14,22 +14,18 @@
 <link rel="expect" href="#drawn" blocking="render">
 </head>
 <body data-room="atrium" data-view="m">
-<aside class="rail" id="rail" aria-hidden="true"><div class="rail-fill" id="railFill"></div></aside>
-<div class="rail-edge" id="railEdge" aria-hidden="true"></div>
-
 <button type="button" class="tab" id="indexTab" aria-expanded="false" aria-controls="index">Index</button>
-<a class="tab tab-atlas" href="the-receptor-atlas.html">↩ Atlas</a>
 
-<nav class="index" id="index" aria-label="Index of the Cabinet" inert>
+<nav class="index" id="index" aria-label="Index" inert>
   <p class="index-ask" id="indexAsk" hidden></p>
-  <label class="index-find"><span class="sr-only">Find a medication or a target</span>
+  <label class="index-find"><span class="sr-only">Find a medication or a receptor</span>
     <input id="indexFind" type="search" autocomplete="off" spellcheck="false" placeholder="Find"></label>
   <div class="index-list" id="indexList"></div>
 </nav>
 
 <main id="view"></main>
 <aside class="note" id="note" role="note" hidden></aside>
-<noscript><p>The Cabinet is drawn by script, so it needs JavaScript to be on.</p></noscript>
+<noscript><p>This page is drawn by script, so it needs JavaScript to be on.</p></noscript>
 
 <script src="assets/cabinet/data.js"></script>
 <script src="assets/cabinet/figures.js"></script>

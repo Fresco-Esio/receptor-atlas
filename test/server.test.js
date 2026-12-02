@@ -16,13 +16,13 @@ test('serves the desk html at its path', async () => {
   assert.match(res.headers.get('content-type'), /text\/html/);
 });
 
-test('serves the atlas shell (not just any html) at /', async () => {
+test('serves the front page (not just any html) at /', async () => {
   const res = await fetch(`${base}/`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type'), /text\/html/);
   const body = await res.text();
-  // a marker unique to the-receptor-atlas.html, so a wrong mapping would fail
-  assert.match(body, /The Receptor Atlas/);
+  // a marker unique to the front page, so a wrong mapping would fail
+  assert.match(body, /id="frontReceptors"/);
 });
 
 test('unknown path returns 404 json', async () => {

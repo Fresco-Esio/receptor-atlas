@@ -560,7 +560,7 @@ body {
 <a class="skip" href="#work">Skip the queue, go to the specimen</a>
 
 <header class="mast">
-  <a class="brand" href="the-receptor-atlas.html" title="Back to the Atlas">
+  <a class="brand" href="receptor-function.html" title="Back to the site">
     <span class="tick" aria-hidden="true"></span>
     <span class="wm">The Conservator&rsquo;s Desk</span>
   </a>
@@ -898,11 +898,9 @@ function wireCombo(root, onPick) {
 /* ════════════════════ THE WORK PANE ════════════════════ */
 function deepLinksHtml(r) {
   const canon = NAV_CANON[r.id];
-  return (r.vols || []).map(v => {
-    const volId = ATLAS_VOL_ID[v]; if (!volId) return '';
-    const hash = volId === 'archive' ? `#vol/archive` : (canon ? `#vol/${volId}/${canon}` : `#vol/${volId}`);
-    return `<a class="slink" href="the-receptor-atlas.html${hash}" target="_blank" rel="noopener">Open in the ${v}</a>`;
-  }).join('');
+  /* one site now: a receptor has one page, reached by its entry number */
+  const entry = { '5ht1a': 1, '5ht2a': 2, '5ht2c': 3, sert: 5, d1: 6, d2: 7, dat: 9, alpha1: 10, alpha2: 11, beta1: 12, net: 13, nmda: 14, gaba_a: 16, m1: 18, h1: 20, mu: 21 }[canon];
+  return `<a class="slink" href="receptor-function.html${entry ? '#/entry/' + entry : ''}" target="_blank" rel="noopener">Open on the site</a>`;
 }
 function fmtStamp(s) {
   if (!s) return 'never';

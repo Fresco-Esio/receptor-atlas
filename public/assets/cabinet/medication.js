@@ -1,8 +1,8 @@
 /* cabinet-medication.html: one medication, or two set side by side. */
 (() => {
-  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, no3, measured, termFor, actWord, verb, term, rail, here, keys, page, width, lead } = CAB;
+  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, measured, termFor, actWord, verb, term, here, keys, page, width } = CAB;
 
-  const tlink = x => `<a href="${U.t(x.t)}">${x.t.label}${x.b && x.b.n ? ` <span>${fmt(x.b.pki)}</span>` : ''}</a>`;
+  const tlink = x => { const to = U.t(x.t), inner = `${x.t.label}${x.b && x.b.n ? ` <span>${fmt(x.b.pki)}</span>` : ''}`; return to ? `<a href="${to}">${inner}</a>` : `<span>${inner}</span>`; };
   function stateFor(t, b) {
     const rx = RX[t.id]; if (!rx || !b.act) return null;
     return b.act === 'an' ? rx.understimulated : rx.overstimulated;
@@ -13,11 +13,10 @@
     return `<section class="hold reveal">
       <figure class="hold-fig">${FIG.receptor(t.id, f, i)}</figure>
       <div>
-        <h2><a href="${U.archive(t) || U.t(t)}">${esc(rx ? rx.name.replace(/ \(.*\)$/, '') : t.label)}</a></h2>
+        <h2>${U.t(t) ? `<a href="${U.t(t)}">${esc(rx ? rx.name.replace(/ \(.*\)$/, '') : t.label)}</a>` : esc(rx ? rx.name.replace(/ \(.*\)$/, '') : t.label)}</h2>
         <p class="does">${cap(actWord(b)).match(/^[AEIOU]/) ? 'An' : 'A'} ${term(termFor(b), esc(actWord(b)))} here, holding at pKᵢ ${fmt(b.pki)} across ${b.n === 1 ? 'one measurement' : word(b.n) + ' measurements'}.</p>
         ${s ? `<p class="state">${short ? `Toward ${esc(s.title)}, stopping short of it` : esc(s.title)}</p><ul>${s.presentation.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ul>`
             : `<p class="state">${esc(t.def)}.</p>`}
-        ${U.archive(t) ? '' : `<p class="more"><a href="${U.t(t)}">Everything that holds ${t.label}</a></p>`}
       </div>
     </section>`;
   }
@@ -79,10 +78,10 @@
     const none = T.filter(t => a.b[t.id] && a.b[t.id].n === 0), never = T.filter(t => !a.b[t.id]);
     const name = esc(a.name);
     return `
-      <div class="topline"><a href="${U.row(a)}">← ${g.roman} · ${esc(g.label)}</a>${z ? `<span><a href="${U.m(z)}">Turn to ${esc(z.name)}</a> · <a href="${U.m(a)}">Put it away</a></span>` : ''}</div>
+      <div class="topline"><a href="${U.home}">← Receptor Atlas</a>${z ? `<span><a href="${U.m(z)}">Turn to ${esc(z.name)}</a> · <a href="${U.m(a)}">Put it away</a></span>` : ''}</div>
       <article>
         <header class="spec-head">
-          ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1><p class="no">No. ${no3(a)}</p></div>`}
+          ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1></div>`}
           ${z ? `<p class="lede">${esc(compareLede(a, z))}</p>` : readsHTML(a)}
         </header>
         <figure class="membrane reveal"><div id="plate"></div>
@@ -91,7 +90,7 @@
         </figure>
         ${z ? compareSay(a, z) : reads.map(holdHTML).join('')}
         <dl class="provenance">
-          <dt>Class</dt><dd><a href="${U.hall(g)}">${esc(g.label)}</a></dd>
+          <dt>Class</dt><dd>${esc(g.label)}</dd>
           ${unrec.length ? `<dt>Also holds, effect unrecorded</dt><dd>${unrec.map(tlink).join(', ')}</dd>` : ''}
           ${weak.length ? `<dt>Holds weakly</dt><dd>${weak.map(tlink).join(', ')}</dd>` : ''}
           ${none.length ? `<dt>Tested, nothing bound</dt><dd>${none.map(t => tlink({ t })).join(', ')}</dd>` : ''}
@@ -99,8 +98,8 @@
           <dt>Source</dt><dd>${m.length ? `${m.reduce((s, x) => s + x.b.n, 0)} human measurements, PDSP KiDB; actions IUPHAR/BPS` : 'No human binding in PDSP KiDB for these targets'}</dd>
         </dl>
         <nav class="walk" aria-label="Neighbouring medications">
-          ${prev ? `<a href="${U.m(prev)}">← No. ${no3(prev)}<b>${esc(prev.name)}</b></a>` : '<span></span>'}
-          ${next ? `<a href="${U.m(next)}">No. ${no3(next)} →<b>${esc(next.name)}</b></a>` : '<span></span>'}
+          ${prev ? `<a href="${U.m(prev)}"><b>← ${esc(prev.name)}</b></a>` : '<span></span>'}
+          ${next ? `<a href="${U.m(next)}"><b>${esc(next.name)} →</b></a>` : '<span></span>'}
         </nav>
       </article>`;
   }
@@ -111,9 +110,8 @@
     z = BY[param('with')]; if (!z || z === a) z = null;
     here.a = a;
     document.body.dataset.room = WALL[a.g];
-    document.title = `${z ? `${a.name} and ${z.name}` : a.name} · The Cabinet`;
+    document.title = `${z ? `${a.name} and ${z.name}` : a.name} · Receptor Atlas`;
     $('view').innerHTML = specimenHTML(a, z);
-    rail(GROUP[a.g].i);
     return true;
   }
   function figures() {
@@ -123,6 +121,5 @@
   page(draw, figures);
 
   keys.step = d => { if (!a || z) return; const n = AG[AG.indexOf(a) + d]; if (n) location.href = U.m(n); };
-  keys.escape = () => { location.href = !a ? 'cabinet.html' : z ? U.m(a) : U.row(a); };
-  addEventListener('pageshow', () => lead.set(a ? a.slug + (z ? '+' + z.slug : '') : ''));
+  keys.escape = () => { location.href = a && z ? U.m(a) : U.home; };
 })();

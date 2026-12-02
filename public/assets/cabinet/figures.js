@@ -9,6 +9,9 @@
    Receptor engravings are the Archive's own three archetypes, redrawn with the drug in place.
    Membranes are laid out in real pixels, so a stroke is always one pixel wide. */
 window.FIG = (() => {
+  /* a target's page is its receptor entry; M3 has none */
+  const ENTRY = { serotonin_5ht1a: 1, serotonin_5ht2a: 2, serotonin_5ht2c: 3, sert: 5, dopamine_d2: 7, dopamine_d3: 8, dat: 9, alpha_1: 10, alpha_2: 11, beta_1: 12, net: 13, gaba_a: 16, muscarinic_m1: 18, histamine_h1: 20, mu_opioid: 21 };
+  const receptorHref = t => ENTRY[t.id] ? `receptor-function.html#/entry/${ENTRY[t.id]}` : null;
   const FAMILIES = [3, 2, 3, 3, 1, 2, 1, 1]; // transporters, dopamine, serotonin, adrenergic, H1, muscarinic, GABA-A, mu
   const GAP = 0.42, PMIN = 5, PMAX = 9.8;
   const h01 = p => Math.max(0.05, Math.min(1, (p - PMIN) / (PMAX - PMIN)));
@@ -102,7 +105,8 @@ window.FIG = (() => {
         if (clash) text = text.replace(`x="${r1(xs[i] - dx)}" y="${r1(tipY(b))}"`, `x="${r1(xs[i] - dx - 8)}" y="${r1(tipY(b))}"`);
       }
       const off = !screened(b) && !screened(tb) ? ' off' : '';
-      links += `<a href="cabinet-target.html?t=${t.id}" class="fl${off}${i === warm ? ' warm' : ''}" data-i="${i}" aria-label="${t.label}: every medication that holds it"><rect x="${x0}" y="0" width="${r1(u)}" height="${H}" fill="transparent"/><text x="${r1(xs[i])}" y="${yt + band / 2 + 4}" text-anchor="middle" style="font-size:${font}px">${t.label}</text></a>`;
+      const to = receptorHref(t);
+      links += `<a ${to ? `href="${to}" ` : ''}class="fl${off}${i === warm ? ' warm' : ''}" data-i="${i}" aria-label="${t.label}"><rect x="${x0}" y="0" width="${r1(u)}" height="${H}" fill="transparent"/><text x="${r1(xs[i])}" y="${yt + band / 2 + 4}" text-anchor="middle" style="font-size:${font}px">${t.label}</text></a>`;
     });
     return `<svg class="memb memb-plate" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${opts.label || ''}"><path class="rail-line" d="${rails || 'M0 0'}"/>${marks}<g class="twin">${twins.replaceAll(' pathLength="1"', '')}</g>${text}${links}</svg>`;
   }
@@ -182,5 +186,5 @@ window.FIG = (() => {
     return `<svg class="eng" viewBox="0 0 520 420" aria-hidden="true">${s}</svg>`;
   }
 
-  return { columns, row, plate, chandelier, formMark, receptor, form, tightest };
+  return { columns, row, plate, chandelier, formMark, receptor, form, tightest, receptorHref };
 })();

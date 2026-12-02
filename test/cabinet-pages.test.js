@@ -13,19 +13,21 @@ test('the Cabinet pages embed the same roster as the Cabinet volume', () => {
     'run: node scripts/cabinet-data.mjs');
 });
 
-for (const page of ['cabinet.html', 'cabinet-medication.html', 'cabinet-target.html']) {
+for (const page of ['cabinet-medication.html', 'receptor-function.html']) {
   test(`${page}: every local file it names is there`, () => {
     const html = readFileSync(pub(page), 'utf8');
     const refs = [...html.matchAll(/(?:href|src)="([^":#]+\.(?:css|js|html))"/g)].map(m => m[1]);
-    assert.ok(refs.length > 5);
+    assert.ok(refs.length > 3);
     assert.deepEqual(refs.filter(r => !existsSync(pub(r))), []);
   });
 }
 
-test('Archive links from the Cabinet pages land on the entry of the same target', () => {
-  const js = readFileSync(pub('assets/cabinet/cabinet.js'), 'utf8');
-  const map = Object.fromEntries([...js.match(/const ARCHIVE = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], Number(m[2])]));
+test('a target on a medication page and the binding on a receptor page name the same receptor', () => {
+  const js = readFileSync(pub('assets/cabinet/figures.js'), 'utf8');
+  const map = Object.fromEntries([...js.match(/const ENTRY = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], Number(m[2])]));
   const archive = readFileSync(pub('receptor-function.html'), 'utf8');
+  const back = Object.fromEntries([...archive.match(/const ENTRY_TARGET = \{([^}]+)\}/)[1].matchAll(/(\d+): "(\w+)"/g)].map(m => [m[2], Number(m[1])]));
+  assert.deepEqual(back, map, 'figures.js ENTRY and receptor-function.html ENTRY_TARGET must be inverses');
   const title = n => archive.match(new RegExp(`number: ${n}, title: "([^"]+)"`))?.[1];
   const labels = Object.fromEntries([...readFileSync(OUT, 'utf8').matchAll(/"id":"(\w+)","label":"([^"]+)"/g)].map(m => [m[1], m[2]]));
   for (const [id, n] of Object.entries(map)) {

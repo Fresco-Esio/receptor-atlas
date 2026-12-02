@@ -17,11 +17,7 @@ import { publish, verifyAssetRefs } from '../scripts/publish.js';
 
 const VOLUME_PAGES = [
   'receptor-function.html',
-  'neuroreceptor_pharmacology_explorer_dashboard.html',
-  'neuroreceptor_clinical_table.html',
-  'cabinet.html',
   'cabinet-medication.html',
-  'cabinet-target.html',
 ];
 
 // data file -> the live endpoint it must mirror.
@@ -70,7 +66,7 @@ for (const [file, endpoint] of DATA) {
   });
 }
 
-test('the shell ships as index.html alongside the volume pages', async () => {
+test('the front page ships as index.html alongside the pages', async () => {
   for (const f of ['index.html', ...VOLUME_PAGES])
     assert.ok((await stat(join(outDir, f))).isFile(), `${f} should exist in dist`);
 });

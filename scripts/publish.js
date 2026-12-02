@@ -61,14 +61,15 @@ const SHIM = `<script>
 </script>
 `;
 
+// The site is two pages: the front page with every receptor's page inside it, and the
+// medication page. The old dashboard and clinical table stay in public/ only as the
+// files the seed reads; they are not published.
 const VOLUME_PAGES = [
-  'receptor-function.html',                          // Archive
-  'neuroreceptor_pharmacology_explorer_dashboard.html', // Cabinet
-  'neuroreceptor_clinical_table.html',               // Ledger
-  'cabinet.html', 'cabinet-medication.html', 'cabinet-target.html', // the Cabinet by medication
+  'receptor-function.html',   // front page and receptor pages
+  'cabinet-medication.html',  // one medication, or two side by side
 ];
-const STANDALONE_PAGES = ['receptor-atlas-demo.html']; // no /api calls; copied as-is
-const SHELL = 'the-receptor-atlas.html';               // served at / -> index.html
+const STANDALONE_PAGES = [];
+const SHELL = 'receptor-function.html';                // also served at / -> index.html
 
 // Shared CSS/JS that every page links RELATIVELY (assets/tokens.css, …). Copied
 // wholesale so the bundle is self-contained and works at a domain root or a
@@ -136,10 +137,9 @@ export async function publish(db, outDir) {
 
   // 3. The shell, minus the Desk affordance, as index.html so a static host serves
   //    it at /. Its iframe/link paths are relative and resolve inside dist/.
-  const shell = scrubDeskLink(await readFile(join(PUBLIC, SHELL), 'utf8'));
+  //    It is already written under its own name in step 2, which is what pages link to.
+  const shell = scrubDeskLink(await readFile(join(outDir, SHELL), 'utf8'));
   await writeFile(join(outDir, 'index.html'), shell);
-  //    Also under its own name: every page's way back to the Atlas links to that.
-  await writeFile(join(outDir, SHELL), shell);
 
   // 4. Fully standalone pages, verbatim.
   for (const page of STANDALONE_PAGES)

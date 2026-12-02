@@ -82,9 +82,9 @@ export function createServer(dbPath, { seed = false, autoPublish = false, publis
       }
     }
 
-    // Static files from public/. '/' maps to the atlas shell BEFORE normalize,
+    // Static files from public/. '/' maps to the front page BEFORE normalize,
     // because on Windows normalize('/') is '\'.
-    const pathname = url.pathname === '/' ? '/the-receptor-atlas.html' : url.pathname;
+    const pathname = url.pathname === '/' ? '/receptor-function.html' : url.pathname;
     const safe = normalize(pathname).replace(/^(\.\.[/\\])+/, '');
     const file = join(PUBLIC, safe);
     // The real traversal guarantee: the resolved path must stay inside PUBLIC.

@@ -10,18 +10,16 @@ import { readFileSync } from 'node:fs';
 // the rules were written. Each of these three rules was broken on a DIFFERENT page than
 // the one originally checked, which is the whole argument for sweeping all of them.
 const PUBLISHED = [
-  'the-receptor-atlas.html',              // shell, served as index.html
-  'receptor-function.html',               // Archive
-  'neuroreceptor_pharmacology_explorer_dashboard.html', // Cabinet
-  'neuroreceptor_clinical_table.html',    // Ledger
-  'receptor-atlas-demo.html',             // standalone walkthrough
+  'receptor-function.html',               // front page and receptor pages, served as index.html
+  'neuroreceptor_pharmacology_explorer_dashboard.html', // unpublished: the roster's source
+  'neuroreceptor_clinical_table.html',    // unpublished: the clinical rows' source
   // The Desk is not published to the web, but it is the surface the curator spends
   // the most hours in, and it is where the type floor drifted furthest before the
   // redesign. Holding it to the same three rules is the point of having them.
   'the-conservators-desk.html',
-  // The Cabinet by medication.
-  'cabinet.html', 'cabinet-medication.html', 'cabinet-target.html',
-  ...['cabinet.css', 'cabinet.js', 'figures.js', 'home.js', 'medication.js', 'target.js'].map(f => `assets/cabinet/${f}`),
+  // The medication page.
+  'cabinet-medication.html',
+  ...['cabinet.css', 'cabinet.js', 'figures.js', 'medication.js'].map(f => `assets/cabinet/${f}`),
 ];
 
 const read = page => readFileSync(new URL(`../public/${page}`, import.meta.url), 'utf8');
