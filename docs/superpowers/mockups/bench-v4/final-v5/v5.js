@@ -4,11 +4,15 @@
    Arithmetic: ../model.js (window.BenchModel). Drug knowledge: ../data/quetiapine.js (window.BENCH). Figures:
    ../figures/*.js (window.BenchFigures). View metadata (walls, lit inks, region fills): ../bench-meta.js.
 
-   The plate (plateLayout), on screens wide enough for it: the owner's arrangement (2026-10-14). The front and striatal
-   regions stand in a column to the brain's left, the hypothalamus and amygdala in one to its right; both columns start level
-   with the top of the figure and spread to the foot of the stage, and the brain takes the width between them. Every callout
-   is set left, its name first, and its leader lands on the name. Where the brain would come out narrower than PLATE_MIN,
-   the solver below lays the page out instead.
+   Every callout, in either layout, is set left with its region's name first, and its leader lands on the name: at the
+   end of the name when the leader comes from the right, at its start when it comes from the left (owner, 2026-10-14).
+
+   The plate (plateLayout), where it fits: the owner's arrangement (2026-10-14). Brain: the front and striatal regions stand
+   in a column to the brain's left, the hypothalamus and amygdala in one to its right, the right column's names level with
+   the left's; both columns start level with the top of the figure and spread to the foot of the stage, and the brain takes
+   the width between them. Body: one column to the figure's right, each organ's name level with the organ where the boxes
+   allow, so the leaders run straight across. Where the figure would come out narrower than its PLATE min, the solver below
+   lays the page out instead.
 
    The placed layout (the solver, layout). Each callout's box is measured with every symptom shown, so it never moves when the dose
    or time changes; positions are found once per screen size (on load and after a resize settles). The figure is rasterised
@@ -19,8 +23,8 @@
      sides  SIDES names the side of each region its box may sit on, in order of preference (prefrontal to the front,
             striatum and hypothalamus up, accumbens and amygdala down; body organs to the right)
      shape  every leader runs only at 0, 45 and 90 degrees: it leaves its region straight and turns once (at 45 or 90
-            degrees), landing on a short horizontal shoulder level with the symptom row nearest the region (octi, ortho;
-            plate convention). EXIT fixes a region's leaving direction (the hypothalamus leaves upward)
+            degrees), landing on a short horizontal shoulder level with the region's name (octi, ortho; plate convention).
+            EXIT fixes a region's leaving direction (the hypothalamus leaves upward)
    Placement is greedy, so five orders are tried and the cheapest kept. The figure is drawn as large as the free space
    allows: every scale from full size down to 50% is tried, a smaller figure costing 2.5 px of leader per px of width given
    up. Two passes: strict sides, then any side (own sides preferred). Below the plate, desktop sizes from 1440 x 900 are
@@ -37,7 +41,9 @@
   var STACK = window.matchMedia('(max-width: 1099px), (max-height: 699px)');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var S = { dose: M.K.doseDefault, t: M.K.timeDefaultH, view: 'mind', names: false };
+  /* names: "All regions" is on, so a region shows its callout (its name alone) even with nothing happening there */
+  /* pin: a dose pinned for comparison (null: not comparing) */
+  var S = { dose: M.K.doseDefault, t: M.K.timeDefaultH, view: 'mind', names: false, pin: null };
   var held = null, hover = null;
 
   function $(s) { return document.querySelector(s); }
@@ -78,7 +84,7 @@
   /* =================================================================== the rose */
   var CC = 150, R0 = 20, RMAX = 140, LABEL_R = 158, VB0 = -30, VBW = 360;
   var SLOTS = M.roseSlots(DRUG), TARGETS = D.targets;
-  var petals = {}, labels = {}, liveE = TARGETS.map(function () { return 0; }), tween = null;
+  var petals = {}, labels = {}, ghosts = {}, pinE = null, liveE = TARGETS.map(function () { return 0; }), tween = null;
   function pt(a, r) { return [CC + r * Math.cos(a), CC + r * Math.sin(a)]; }
   function P(p) { return f1(p[0]) + ' ' + f1(p[1]); }
   function wedge(a0, a1, r) {
@@ -105,13 +111,15 @@
       if (d > bestD) { bestD = d; best = a; }
     }
     [6, 7, 8, 9].forEach(function (p) { var r = ringR(p) + 9, t = el('span', 'tick t' + p, layer, String(p)); place(t, CC + r * Math.cos(best), CC + r * Math.sin(best)); });
-    var g = svgEl('g', {}, svg);
-    petals = {}; labels = {};
+    var g = svgEl('g', {}, svg), gg = svgEl('g', { class: 'ghosts' }, svg);
+    petals = {}; labels = {}; ghosts = {};
     TARGETS.forEach(function (t, i) {
       var role = drug.role[t.id];
       if (!role) return;
       var p = svgEl('path', { class: 'petal', fill: ACT[role.act], 'data-t': t.id }, g);
       petals[t.id] = p;
+      /* the pinned dose's petal: a dashed outline over the live one, drawn only while comparing */
+      ghosts[t.id] = svgEl('path', { class: 'ghost' }, gg);
       var slot = SLOTS[i], cx = Math.cos(slot.center);
       var b = el('button', 'lbl ' + (Math.abs(cx) < 0.3 ? 'a-middle' : cx > 0 ? 'a-start' : 'a-end'), layer, t.label);
       b.type = 'button';
@@ -131,7 +139,15 @@
       var s = SLOTS[i];
       p.setAttribute('d', e[i] > M.K.paintFloor ? wedge(s.center - s.half * 0.86, s.center + s.half * 0.86, R0 + M.petalFraction(DRUG, t.id, e[i]) * (RMAX - R0)) : '');
       /* a label fades with its petal (v5.css .lbl.gone), never pops */
-      labels[t.id].classList.toggle('gone', !(e[i] > 0) && !(tween && tween.to[i] > 0));
+      labels[t.id].classList.toggle('gone', !(e[i] > 0) && !(tween && tween.to[i] > 0) && !(pinE && pinE[i] > 0));
+    });
+  }
+  function paintGhosts() {
+    TARGETS.forEach(function (t, i) {
+      var p = ghosts[t.id];
+      if (!p) return;
+      var s = SLOTS[i];
+      p.setAttribute('d', pinE && pinE[i] > M.K.paintFloor ? wedge(s.center - s.half * 0.86, s.center + s.half * 0.86, R0 + M.petalFraction(DRUG, t.id, pinE[i]) * (RMAX - R0)) : '');
     });
   }
   function roseTo(target) {
@@ -149,6 +165,7 @@
 
   /* the key: the action colours this drug uses, the two shapes, and what a petal's length means */
   var CIRCLE = 'M-7 0 A7 7 0 1 0 7 0 A7 7 0 1 0 -7 0 Z', DIAMOND = 'M0 -8 L8 0 L0 8 L-8 0 Z';
+  var CIRCLE_R = 'M-10.2 0 A10.2 10.2 0 1 0 10.2 0 A10.2 10.2 0 1 0 -10.2 0 Z', DIAMOND_R = 'M0 -10.8 L10.8 0 L0 10.8 L-10.8 0 Z';
   /* a mark fills from the bottom by area, not by height, so an effect 30% built shows 30% of the shape inked (a circle or a
      diamond holds little area near its bottom point). Returns the fill's top and height in the mark's own units */
   function fillOf(adv, b) {
@@ -209,6 +226,24 @@
     var st = el('span', 'start', dr.parentNode);
     st.style.setProperty('--f', String(doseF(DOSE_START)));
     st.title = 'Lowest starting dose, ' + DOSE_START + ' mg';
+    /* compare: pin the dose; the pinned dose shows on the rail (a dashed ring, named above it), as dashed petals in the rose,
+       and on the marks of the symptoms that differ between the two doses */
+    var pm = el('span', 'pinmark', dr.parentNode);
+    pm.setAttribute('aria-hidden', 'true');
+    var cb = el('button', 'cmp', $('.ctl-dose'), 'Compare with this dose');
+    cb.type = 'button'; cb.id = 'cmp'; cb.setAttribute('aria-pressed', 'false');
+    cb.addEventListener('click', function (e) {
+      e.stopPropagation();
+      held = null;
+      S.pin = S.pin == null ? S.dose : null;
+      cb.setAttribute('aria-pressed', String(S.pin != null));
+      cb.textContent = S.pin == null ? 'Compare with this dose' : 'Stop comparing';
+      dr.parentNode.classList.toggle('pinned', S.pin != null);
+      if (S.pin != null) { pm.style.setProperty('--f', String(doseF(S.pin))); pm.dataset.d = String(S.pin); }
+      say(S.pin == null ? 'Stopped comparing.' : 'Pinned ' + S.pin + ' mg. Move the dose to compare with it.');
+      /* comparing changes no box's size (the difference is drawn on the marks), so nothing is placed again */
+      render();
+    });
     ticks($('#time-ticks'), M.timeTicks());
     var svg = $('#track'); clear(svg);
     markers = M.pkMarkers(DRUG).map(function (m) { var x = f1(m.x * TW); return svgEl('line', { class: 'marker', x1: x, x2: x, y1: 0, y2: TB }, svg); });
@@ -327,9 +362,15 @@
     });
     $('#credit').textContent = (meta.creditShort || F.credit || '').replace(/H\. V\. Carter/g, 'H. V. Carter');
     buildCallouts();
+    /* a region on the figure (its fill or outline) and its node answer the pointer as its name does. They are not in the tab
+       order: the name is the keyboard's way in */
+    groups.forEach(function (g) {
+      var hits = [nodes[g.id], meta.fill && document.getElementById(meta.fill[g.id])].filter(Boolean);
+      hits.forEach(function (h) { h.classList.add('hit'); wireTrace(h, { region: g.id }); });
+    });
   }
 
-  /* one callout per region: its name (shown on request, or while traced), then its symptoms. What the drug treats leads:
+  /* one callout per region: its name, then its symptoms. What the drug treats leads:
      the symptoms it relieves come first at full size; what it can cause follows, one type step down, after a short rule */
   function buildCallouts() {
     var host = $('#callouts'); clear(host); clear($('#leaders'));
@@ -338,9 +379,13 @@
     groups.forEach(function (g, gi) {
       var co = el('div', 'co off', host);
       co.dataset.g = g.id;
-      var name = el('p', 'co-name', co);
-      el('span', 'n', name, String(gi + 1));
-      name.appendChild(document.createTextNode(cap(g.label)));
+      /* the name is a button: pointing at it, or at the region on the figure, traces the region (its symptoms and the
+         targets behind them) */
+      var name = el('p', 'co-name', co), nb = el('button', 'rn', name);
+      nb.type = 'button';
+      el('span', 'n', nb, String(gi + 1));
+      nb.appendChild(document.createTextNode(cap(g.label)));
+      wireTrace(nb, { region: g.id });
       var list = el('div', 'co-list', co);
       g.items.filter(function (s) { return !s.adv; }).concat(g.items.filter(function (s) { return s.adv; })).forEach(function (s) {
         var row = el('div', 'sym' + (s.adv ? ' adv' : ''), list);
@@ -354,6 +399,8 @@
         svgEl('path', { d: shape }, cp);
         svgEl('rect', { class: 'f', x: -11, y: 11, width: 22, height: 0, 'clip-path': 'url(#cp-' + s.id + ')' }, v);
         svgEl('path', { class: 'o', d: shape }, v);
+        /* the ring round the mark: drawn while comparing, on a symptom that happens now but not at the pinned dose */
+        svgEl('path', { class: 'rg', d: s.adv ? DIAMOND_R : CIRCLE_R }, v);
         el('span', 'lb', b, s.label);
         wireTrace(b, { symptom: s.id });
         symEls[s.id] = { row: row, btn: b, adv: !!s.adv, label: s.label };
@@ -363,7 +410,7 @@
       /* the leader and its pin live as long as the callout: layout() moves them, so a resize never replays the entrance */
       var line = svgEl('polyline', { class: 'ld', pathLength: '1' }, $('#leaders'));
       var pin = svgEl('circle', { class: 'pin', r: PIN_R }, $('#leaders'));
-      cos[g.id] = { el: co, name: name, num: num, items: g.items, line: line, pin: pin };
+      cos[g.id] = { el: co, name: name, btn: nb, label: cap(g.label), num: num, items: g.items, line: line, pin: pin };
     });
   }
 
@@ -581,15 +628,15 @@
           var rank = sides[id] ? sides[id].indexOf(at.side) : 0;
           if (rank < 0 && strict) continue;
           var extra = rank >= 0 ? 100 * rank : 240;
-          /* the leader lands on the symptom row nearest the region (the box's bottom row if the region is below its middle,
-             else its top row), from the box's side nearer the region */
-          var end = a[1] > r.y + r.h / 2, rowY = end ? r.y + r.h - b.bot / 2 : r.y + b.top / 2;
+          /* the leader lands on the region's name, from the box's side nearer the region: at the end of the name from the
+             right, at its start from the left; its shoulder sits outside the box */
+          var end = a[1] > r.y + r.h / 2, rowY = r.y + b.nameMid;
           var fromRight = a[0] > r.x + r.w / 2, ex = fromRight ? r.x + r.w + LAND_GAP : r.x - LAND_GAP;
           var Sh = [ex + (fromRight ? SHOULDER : -SHOULDER), rowY];
           var ddx = Math.abs(Sh[0] - a[0]), ddy = Math.abs(Sh[1] - a[1]);
           var lb = Math.max(ddx, ddy) + 0.6 * Math.min(ddx, ddy) + SHOULDER + extra + deep[id];
           if (total + lb >= cap) continue;
-          cands.push({ r: r, at: { side: at.side, end: end, fromRight: fromRight }, E: [ex, rowY], Sh: Sh, extra: extra, lb: lb });
+          cands.push({ r: r, at: { side: at.side, end: end, fromRight: fromRight }, E: [fromRight ? r.x + b.nameW + LAND_GAP : ex, rowY], Sh: Sh, extra: extra, lb: lb });
         }
       }
       cands.sort(function (p, q) { return p.lb - q.lb; });
@@ -624,41 +671,67 @@
      cheapest route that crosses nothing */
   /* level: a region in the second column whose box (and so its name) sits level with one in the first, so the names share
      a line across the brain: the hypothalamus with the prefrontal cortex, the amygdala with the accumbens */
-  var PLATE = { mind: { cols: [['pfc', 'str', 'nac'], ['hyp', 'amy']], level: { hyp: 'pfc', amy: 'nac' },
-    shape: { str: 'straight', hyp: 'diag', amy: 'diag' } } };
-  var PLATE_MIN = 440;   /* px: the narrowest brain the plate will draw; below it the solver lays the page out */
+  /* spread: a column runs from the top of the figure to the foot of the stage; at: each box sits with its name level with its
+     region, as near as the boxes allow (the body's organs stand one above another, so their leaders run straight across).
+     min: the narrowest figure, in px, the plate will draw; below it the solver lays the page out */
+  var PLATE = {
+    mind: { cols: [['pfc', 'str', 'nac'], ['hyp', 'amy']], fill: 'spread', level: { hyp: 'pfc', amy: 'nac' },
+      shape: { str: 'straight', hyp: 'diag', amy: 'diag' }, min: 440 },
+    body: { cols: [[], ['head', 'heart', 'gut', 'metab']], fill: 'at', level: {}, shape: {}, min: 160 }
+  };
   function plateLayout(W, H, box) {
     var P = PLATE[S.view];
     if (!P) return null;
-    var creditH = 28, ar = VB[2] / VB[3], foot = H - creditH;
-    var cw = P.cols.map(function (ids) { return Math.max.apply(null, ids.map(function (id) { return box[id].w; })); });
-    var colH = P.cols.map(function (ids) { return ids.reduce(function (t, id) { return t + box[id].h; }, 0) + 24 * (ids.length - 1); });
-    /* the gap between a column and the brain, and the margin above both (the top of the figure and of each column) */
+    var creditH = 28, ar = VB[2] / VB[3], foot = H - creditH, GAP_Y = 24;
+    /* only the regions this drug has callouts for */
+    var cols = P.cols.map(function (ids) { return ids.filter(function (id) { return box[id]; }); });
+    var cw = cols.map(function (ids) { return ids.length ? Math.max.apply(null, ids.map(function (id) { return box[id].w; })) : 0; });
+    var colH = cols.map(function (ids) { return ids.reduce(function (t, id) { return t + box[id].h; }, 0) + GAP_Y * Math.max(0, ids.length - 1); });
+    /* the gap between a column and the figure, and the margin above both (the top of the figure and of each column) */
     var G = Math.round(Math.max(48, Math.min(96, W * 0.05))), y0 = Math.round(H * 0.08);
+    var gaps = cw.filter(function (w) { return w > 0; }).length * G;
     if (Math.max.apply(null, colH) > foot - y0) y0 = 0;
     if (Math.max.apply(null, colH) > foot - y0) return null;
-    /* the brain at most half the stage's width (as the owner set it), so the plate keeps a margin on wide screens */
-    var fw = Math.min(W - cw[0] - cw[1] - 2 * G, (foot - y0) * ar, W * 0.5);
-    if (fw < PLATE_MIN) return null;
-    var k = fw / VB[2], x0 = Math.round((W - (cw[0] + G + fw + G + cw[1])) / 2), fx = x0 + cw[0] + G, fy = y0;
+    /* the figure at most half the stage's width (as the owner set it), so the plate keeps a margin on wide screens */
+    var fw = Math.min(W - cw[0] - cw[1] - gaps, (foot - y0) * ar, W * 0.5);
+    if (fw < P.min) return null;
+    var k = fw / VB[2], fh = fw / ar, x0 = Math.round((W - (cw[0] + fw + cw[1] + gaps)) / 2);
+    var fx = x0 + cw[0] + (cw[0] ? G : 0), fy = P.fill === 'at' ? Math.round(y0 + (foot - y0 - fh) / 2) : y0;
     var colX = [x0, Math.round(fx + fw + G)];
-    /* each column spreads from the top to the foot: first box at the top, last at the foot, even gaps between */
     var rects = {}, anchors = {};
-    P.cols.forEach(function (ids, ci) {
-      var gap = ids.length > 1 ? (foot - y0 - colH[ci] + 24 * (ids.length - 1)) / (ids.length - 1) : 0, y = y0;
-      ids.forEach(function (id) {
-        rects[id] = { x: colX[ci], y: Math.round(y), w: cw[ci], h: box[id].h, col: ci };
-        y += box[id].h + gap;
-      });
-    });
-    /* the second column takes the first column's lines where it has a partner there, unless that would overlap or pass the foot */
-    var lv = P.level || {}, col2 = P.cols[1].map(function (id) { return lv[id] && rects[lv[id]] ? rects[lv[id]].y : rects[id].y; });
-    var fits = col2.every(function (y, i) {
-      var id = P.cols[1][i], next = col2[i + 1];
-      return y + box[id].h <= foot && (next == null || y + box[id].h + 24 <= next);
-    });
-    if (fits) P.cols[1].forEach(function (id, i) { rects[id].y = col2[i]; });
     groups.forEach(function (g) { anchors[g.id] = anchorPx(g.id, fx, fy, k); });
+    cols.forEach(function (ids, ci) {
+      if (P.fill === 'spread') {
+        /* the column spreads from the top to the foot: first box at the top, last at the foot, even gaps between */
+        var gap = ids.length > 1 ? (foot - y0 - colH[ci] + GAP_Y * (ids.length - 1)) / (ids.length - 1) : 0, y = y0;
+        ids.forEach(function (id) {
+          rects[id] = { x: colX[ci], y: Math.round(y), w: cw[ci], h: box[id].h, col: ci };
+          y += box[id].h + gap;
+        });
+      } else {
+        /* each name level with its region; where two boxes would meet, the lower moves down, and where the column would pass
+           the foot, the boxes move up together */
+        var ys = ids.map(function (id) { return anchors[id][1] - box[id].nameMid; });
+        for (var i = 0; i < ids.length; i++) {
+          ys[i] = Math.max(ys[i], 0);
+          if (i) ys[i] = Math.max(ys[i], ys[i - 1] + box[ids[i - 1]].h + GAP_Y);
+        }
+        for (var j = ids.length - 1; j >= 0; j--) {
+          ys[j] = Math.min(ys[j], foot - box[ids[j]].h);
+          if (j < ids.length - 1) ys[j] = Math.min(ys[j], ys[j + 1] - GAP_Y - box[ids[j]].h);
+        }
+        if (ys.length && ys[0] < 0) return;
+        ids.forEach(function (id, n) { rects[id] = { x: colX[ci], y: Math.round(ys[n]), w: cw[ci], h: box[id].h, col: ci }; });
+      }
+    });
+    if (cols.some(function (ids) { return ids.some(function (id) { return !rects[id]; }); })) return null;
+    /* the second column takes the first column's lines where it has a partner there, unless that would overlap or pass the foot */
+    var lv = P.level || {}, col2 = cols[1].map(function (id) { return lv[id] && rects[lv[id]] ? rects[lv[id]].y : rects[id].y; });
+    var fits = col2.every(function (y, i) {
+      var id = cols[1][i], next = col2[i + 1];
+      return y + box[id].h <= foot && (next == null || y + box[id].h + GAP_Y <= next);
+    });
+    if (fits) cols[1].forEach(function (id, i) { rects[id].y = col2[i]; });
     var o = rasterise(W, H, fx, fy, k, 10), rg = routeGrid(W, H, fx, fy, k), res = {}, leaders = [], ids = Object.keys(rects);
     /* the leaders the owner shaped go first, so the others route round them */
     ids.sort(function (a, b) { return (P.shape[a] ? 0 : 1) - (P.shape[b] ? 0 : 1); });
@@ -704,10 +777,9 @@
     }
     fb.style.margin = '';
     /* the plate first, measured as the plate sets its callouts (name first); where it does not fit, the solver */
-    stage.classList.toggle('flank', !!PLATE[S.view]);
     var W = stage.clientWidth, H = stage.clientHeight, box = measure();
     var sol = plateLayout(W, H, box);
-    if (!sol) { stage.classList.remove('flank'); box = measure(); }
+    stage.classList.toggle('flank', !!sol);
     var kMax = Math.min(W / VB[2], (H - 28) / VB[3]);
     /* every scale from full size down to 50% is tried; a smaller figure costs 2.5 px of leader for each px of width it gives up */
     var bestScore = Infinity;
@@ -739,10 +811,6 @@
     Object.keys(sol.res).forEach(function (id) {
       var r = sol.res[id].r, at = sol.res[id].at, a = sol.anchors[id], c = cos[id].el;
       c.style.left = r.x + 'px'; c.style.top = r.y + 'px'; c.style.width = r.w + 'px'; c.style.height = r.h + 'px';
-      /* the symptoms sit at the end the leader lands on; the name sits at the far end. A leader landing from the right
-         meets right-set rows, marks on the right, the way a plate sets the labels on the figure's left */
-      c.classList.toggle('below', at.end);
-      c.classList.toggle('rt', at.fromRight);
       /* the leader starts on the pin's ring, not at its centre */
       var pts = sol.res[id].pts.map(function (p) { return p.slice(); }), p0 = pts[0], p1 = pts[1];
       var d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
@@ -759,7 +827,9 @@
   }
 
   /* =================================================================== render */
-  function visible(s) { return s.phase === 'arriving' || s.phase === 'present'; }
+  /* during the intro nothing is happening yet: the symptoms, their callouts and the petals wait for the figure to draw */
+  var introHold = !reduce;
+  function visible(s) { return !introHold && (s.phase === 'arriving' || s.phase === 'present'); }
   /* the pointer or focus previews a trace even while another is held; moving away returns to the held one */
   function traceSets(snap) {
     var ref = hover || held;
@@ -767,6 +837,13 @@
     if (ref.symptom) {
       var s = snap.symptoms.filter(function (x) { return x.id === ref.symptom; })[0];
       return { targets: s.via, symptoms: [s.id], anchors: [s.region], key: s.colourKey };
+    }
+    if (ref.region) {
+      /* a region: the symptoms showing there, and every target behind them */
+      var here = snap.symptoms.filter(function (x) { return x.region === ref.region && visible(x); });
+      var tg = [];
+      here.forEach(function (x) { x.via.forEach(function (v) { if (tg.indexOf(v) < 0) tg.push(v); }); });
+      return { targets: tg, symptoms: here.map(function (x) { return x.id; }), anchors: [ref.region], key: here.length ? here[0].colourKey : null, region: true };
     }
     var tr = M.traceFor(DRUG, ref, { dose: S.dose, t: S.t });
     if (!tr) return null;
@@ -800,31 +877,43 @@
     var snap = M.snapshot(DRUG, { dose: S.dose, t: S.t });
     noteChanges(snap);
     renderInputs(snap);
-    roseTo(snap.targets.map(function (t) { return t.e; }));
-    var tr = traceSets(snap), bySym = {};
+    roseTo(snap.targets.map(function (t) { return introHold ? 0 : t.e; }));
+    var tr = traceSets(snap), bySym = {}, pinSnap = S.pin != null ? M.snapshot(DRUG, { dose: S.pin, t: S.t }) : null, pinBy = {};
     snap.symptoms.forEach(function (s) { bySym[s.id] = s; });
+    if (pinSnap) pinSnap.symptoms.forEach(function (s) { pinBy[s.id] = s; });
+    pinE = pinSnap ? pinSnap.targets.map(function (t) { return t.e; }) : null;
+    paintGhosts();
+    $('#key .len').textContent = pinSnap ? 'Dashed: only at ' + S.pin + ' mg. Ringed: not at ' + S.pin + ' mg.' : 'A longer petal binds more tightly (rings: pKi).';
 
-    /* symptoms: shown (full ink) or gone; the mark fills as the effect builds */
+    /* symptoms: shown (full ink) or gone; the mark fills as the effect builds. While comparing, a row shows if it happens at
+       either dose: one happening only now is ringed; one happening only at the pinned dose keeps an empty, dashed mark. The
+       "why" line says the same in words, and each row's name says it to a screen reader */
+    var rowOn = {};
     Object.keys(symEls).forEach(function (id) {
-      var s = bySym[id], e = symEls[id], on = visible(s);
+      var s = bySym[id], e = symEls[id], now = visible(s), atPin = !!pinSnap && visible(pinBy[id]), on = now || atPin;
+      var onlyNow = !!pinSnap && now && !atPin, onlyPin = !!pinSnap && atPin && !now;
+      rowOn[id] = on;
       e.row.classList.toggle('on', on);
+      e.row.classList.toggle('cmp-now', onlyNow);
+      e.row.classList.toggle('cmp-pin', onlyPin);
+      var note = onlyNow ? 'Not at ' + S.pin + ' mg.' : onlyPin ? 'Only at ' + S.pin + ' mg.' : '';
       e.btn.tabIndex = on ? 0 : -1;
       e.btn.setAttribute('aria-hidden', on ? 'false' : 'true');
       e.btn.style.setProperty('--c', ACT[s.colourKey]);
       e.btn.classList.toggle('held', !!held && held.symptom === id);
       e.btn.setAttribute('aria-pressed', String(!!held && held.symptom === id));
-      e.btn.setAttribute('aria-label', M.plain(s.sentence));
+      e.btn.setAttribute('aria-label', M.plain(s.sentence) + (note ? ' ' + note : ''));
       /* an effect that has just begun shows a sliver of fill, so it never reads as an empty outline */
-      var f = on ? Math.max(0.3, Math.min(1, s.built)) : 0, r = e.btn.querySelector('.f'), fy = fillOf(e.adv, f);
+      var f = now ? Math.max(0.3, Math.min(1, s.built)) : 0, r = e.btn.querySelector('.f'), fy = fillOf(e.adv, f);
       r.setAttribute('y', f1(fy[0])); r.setAttribute('height', f1(fy[1]));
     });
 
     /* the short rule that sets what the drug can cause apart: on the first side effect showing, while a symptom it relieves
        shows above it */
     groups.forEach(function (g) {
-      var rel = g.items.some(function (s) { return !s.adv && visible(bySym[s.id]); }), first = true;
+      var rel = g.items.some(function (s) { return !s.adv && rowOn[s.id]; }), first = true;
       g.items.filter(function (s) { return s.adv; }).forEach(function (s) {
-        var on = visible(bySym[s.id]);
+        var on = rowOn[s.id];
         symEls[s.id].row.classList.toggle('split', rel && on && first);
         if (on) first = false;
       });
@@ -833,23 +922,26 @@
     /* regions: a callout shows when it holds a symptom that is happening; its name shows on request or while traced */
     var meta = figMeta();
     groups.forEach(function (g) {
+      /* listed: the callout shows (a row shows, at either dose); shown: something happens there now, so it takes colour */
       var c = cos[g.id], live = g.items.filter(function (s) { return visible(bySym[s.id]); });
+      var listed = g.items.some(function (s) { return rowOn[s.id]; });
       var shown = live.length > 0, traced = !!tr && tr.anchors.indexOf(g.id) >= 0;
       var key = shown ? (traced && tr.key ? tr.key : bySym[live[0].id].colourKey) : null;
       /* a callout that has just appeared plays its entrance: the leader draws out from the region, then the rows unfold
          (v5.css .co.fresh). Rows that arrive in a callout already showing open at once */
-      if (shown && !c.wasShown && !reduce) {
+      if (listed && !c.wasShown && !reduce) {
         c.el.classList.add('fresh');
         clearTimeout(c.freshT);
         c.freshT = setTimeout(function () { c.el.classList.remove('fresh'); }, 900);
       }
-      c.wasShown = shown;
-      c.el.classList.toggle('off', !shown && !S.names);
-      c.el.classList.toggle('unnamed', !S.names && !traced);
+      c.wasShown = listed;
+      c.btn.classList.toggle('held', !!held && held.region === g.id);
+      c.btn.setAttribute('aria-pressed', String(!!held && held.region === g.id));
+      c.el.classList.toggle('off', !listed && !S.names);
       c.el.classList.toggle('traced', traced);
-      c.num.classList.toggle('off', !shown);
+      c.num.classList.toggle('off', !listed);
       [c.line, c.pin].forEach(function (n) {
-        n.classList.toggle('on', shown || S.names);
+        n.classList.toggle('on', listed || S.names);
         /* a leader off the trace goes quiet, so the traced one reads as the path from region to symptom */
         n.classList.toggle('quiet', !shown || (!!tr && !traced));
         n.classList.toggle('traced', traced);
@@ -898,7 +990,26 @@
     /* why: the traced sentence, or what to do */
     var why = $('#why');
     var ref = hover || held;
+    if (introHold) { why.textContent = ''; return; }
     if (tr && ref.symptom) richText(why, bySym[ref.symptom].sentence);
+    else if (tr && ref.region) {
+      /* "Prefrontal cortex: relieves depressed mood and pressured speech; can cause slowed thinking. Through D2 and 5-HT2A."
+         Set in the first form that fits the four lines: every name, then three and how many more, then counts */
+      var rs = tr.symptoms.map(function (id) { return bySym[id]; }), rl = cos[ref.region].label;
+      var rel = rs.filter(function (x) { return x.polarity === 'relieve'; }).map(function (x) { return x.label.toLowerCase(); });
+      var cau = rs.filter(function (x) { return x.polarity === 'cause'; }).map(function (x) { return x.label.toLowerCase(); });
+      var via = tr.targets.map(M.labelOf);
+      if (!rs.length) richText(why, '<b>' + rl + '</b>: nothing it drives here is showing at this dose and time.');
+      else {
+        var rforms = [list, names3, function (a) { return a.length + (a.length === 1 ? ' symptom' : ' symptoms'); }];
+        for (var rf = 0; rf < rforms.length; rf++) {
+          var nm = rforms[rf];
+          richText(why, '<b>' + rl + '</b>: ' + [rel.length ? 'relieves ' + nm(rel) : '', cau.length ? 'can cause ' + nm(cau) : ''].filter(Boolean).join('; ') +
+            '. Through ' + (rf < 2 ? list(via) : names3(via)) + '.');
+          if (why.scrollHeight <= why.clientHeight + 1) break;
+        }
+      }
+    }
     else if (tr && ref.target) {
       /* what the target drives on this figure, then on the other one: the brain view does not claim the body's symptoms.
          "Here: relieves a and b; can cause c. In the body: can cause d." The box holds four lines, so the sentence is set in
@@ -926,6 +1037,27 @@
         if (why.scrollHeight <= why.clientHeight + 1) break;
       }
     }
+    else if (pinSnap) {
+      /* comparing: what moving from the pinned dose to this one adds and takes away here, most names first */
+      var mineC = Object.keys(symEls);
+      var pick = function (cls, pol) {
+        return mineC.filter(function (id) { return symEls[id].row.classList.contains(cls) && bySym[id].polarity === pol; }).map(function (id) { return symEls[id].label.toLowerCase(); });
+      };
+      var gr = pick('cmp-now', 'relieve'), gc = pick('cmp-now', 'cause'), lr = pick('cmp-pin', 'relieve'), lc = pick('cmp-pin', 'cause');
+      if (S.dose === S.pin) richText(why, 'Pinned at <b>' + S.pin + ' mg</b>. Move the dose to compare with it.');
+      else if (!gr.length && !gc.length && !lr.length && !lc.length) richText(why, 'From ' + S.pin + ' to <b>' + S.dose + ' mg</b> the same symptoms show here; the dashed petals show how the binding changes.');
+      else {
+        var cforms = [list, names3, function (a) { return a.length + (a.length === 1 ? ' symptom' : ' symptoms'); }];
+        for (var cf = 0; cf < cforms.length; cf++) {
+          var nm = cforms[cf];
+          richText(why, 'From ' + S.pin + ' to <b>' + S.dose + ' mg</b> it ' + [
+            gr.length ? 'also relieves ' + nm(gr) : '', gc.length ? 'can also cause ' + nm(gc) : '',
+            lr.length ? 'no longer relieves ' + nm(lr) : '', lc.length ? 'no longer causes ' + nm(lc) : ''
+          ].filter(Boolean).join('; ') + '.');
+          if (why.scrollHeight <= why.clientHeight + 1) break;
+        }
+      }
+    }
     else if (gone && S.dose > 0) richText(why, gone);
     else {
       /* at rest it says what the drug is doing here, what it relieves first */
@@ -946,11 +1078,12 @@
     node.addEventListener('blur', function () { hover = null; render(); });
     node.addEventListener('click', function (e) {
       e.stopPropagation();
-      held = held && (held.symptom || held.target) === (ref.symptom || ref.target) ? null : ref;
+      held = held && refKey(held) === refKey(ref) ? null : ref;
       render();
-      say(held ? 'Held: ' + (ref.symptom ? symEls[ref.symptom].label : M.labelOf(ref.target)) + '. Escape releases it.' : 'Released.');
+      say(held ? 'Held: ' + (ref.symptom ? symEls[ref.symptom].label : ref.region ? cos[ref.region].label : M.labelOf(ref.target)) + '. Escape releases it.' : 'Released.');
     });
   }
+  function refKey(r) { return r.symptom ? 's:' + r.symptom : r.region ? 'r:' + r.region : 't:' + r.target; }
   function release() { if (held) { held = null; render(); say('Released.'); } }
   /* a click elsewhere releases a held trace, except on the rails and the tools */
   document.addEventListener('click', function (e) { if (!e.target.closest('.inputs, .tools')) release(); });
@@ -1000,5 +1133,29 @@
   STACK.addEventListener('change', relayout);
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(relayout);
   relayout();
+
+  /* the intro, on first load only (none with reduced motion, and no replay): the rose's frame and the figure draw in; then
+     the petals grow, the leaders draw out and the callouts unfold, as they do whenever something starts to happen. The
+     figure's strokes carry pathLength 1 and their --draw-order (figures/*.js): the cortex draws over 800 ms, every other
+     stroke over 300 ms from 120 ms, 12 ms apart in its order (v4's timing). A figure without them fades in instead */
+  function drawFigure() {
+    var end = 0;
+    $$('#fig path[pathLength]').forEach(function (p) {
+      if (!p.animate) return;
+      var order = parseFloat(p.style.getPropertyValue('--draw-order')) || 0, contour = order <= 1;
+      var dur = contour ? 800 : 300, delay = contour ? 0 : 120 + order * 12;
+      end = Math.max(end, delay + dur);
+      p.animate([{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }],
+        { duration: dur, delay: delay, easing: 'ease-out', fill: 'backwards' });
+    });
+    if (!end) { var fb = $('#figbox'); fb.classList.remove('enter'); void fb.offsetWidth; fb.classList.add('enter'); end = 280; }
+    return end;
+  }
+  if (introHold) {
+    var bench = $('#bench');
+    bench.classList.add('intro');
+    /* a timer, not the animations' end: a page opened in a background tab still arrives */
+    setTimeout(function () { introHold = false; bench.classList.remove('intro'); render(); }, drawFigure() + 60);
+  }
   window.BenchV5 = { S: S, render: render, layout: layout, placed: function () { return placed; } };
 })();

@@ -179,6 +179,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: absolute; top: 14px; width: 2px; height: 16px; margin-left: -1px; background: var(--brass); pointer-events: none;
   left: calc(var(--th) / 2 + var(--f) * (100% - var(--th)));
 }
+/* compare: the pinned dose on the rail, a dashed ring named above it; the button under the readout */
+.rail .pinmark {
+  display: none; position: absolute; top: 11px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%;
+  border: 1.5px dashed var(--bone); pointer-events: none; left: calc(var(--th) / 2 + var(--f) * (100% - var(--th)));
+}
+.rail.pinned .pinmark { display: block; }
+.rail .pinmark::after {
+  content: attr(data-d) " mg"; position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px);
+  font-size: var(--t-small); line-height: 1; color: var(--bone); white-space: nowrap;
+}
+.ctl .cmp {
+  grid-column: 1; grid-row: 3; justify-self: start; align-self: start; padding: 0; font-size: var(--t-small); line-height: 1.2;
+  color: var(--bone-read); text-decoration: underline; text-decoration-color: var(--brass-line); text-underline-offset: 4px;
+  -webkit-user-select: none; user-select: none;
+}
+.ctl .cmp:hover { color: var(--bone); text-decoration-color: var(--brass); }
+.ctl .cmp[aria-pressed="true"] { color: var(--bone); text-decoration-color: var(--bone); }
+.ctl .cmp:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
 /* the readouts keep one width whatever the value (v5.js sizeReadouts measures the widest), so the rails never shift */
 .ticks { position: relative; height: 24px; font-size: var(--t-small); color: var(--bone-read); line-height: 1; }
 .ticks span {
@@ -220,6 +238,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .rose-svg .ring.outer { stroke: color-mix(in oklch, var(--brass) 60%, transparent); }
 .rose-svg .spoke { stroke: var(--brass-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rose-svg .petal { cursor: pointer; transition: fill var(--fade) var(--ease); }
+.rose-svg .ghost { fill: none; stroke: var(--bone); stroke-width: 1.2px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 .rose-svg .petal.hollow { fill: none !important; stroke: var(--brass); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rose-layer { pointer-events: none; }
 .rose-layer .lbl {
@@ -305,15 +324,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: absolute; display: flex; flex-direction: column; pointer-events: auto;
   transition: opacity var(--fade) var(--ease);
 }
-.co .co-list { order: 0; }
-.co .co-name { order: 1; padding: var(--s1) 0 0; }
-.co.below { justify-content: flex-end; }
-.co.below .co-name { order: -1; padding: 0 0 var(--s1); }
-.co.rt { align-items: flex-end; text-align: right; }
-.co.rt .sym > button { flex-direction: row-reverse; }
-/* the plate (v5.js plateLayout): every callout set left, its name first and always shown, its leader landing on the name */
-.stage.flank .co .co-name { order: -1; padding: 0 0 var(--s1); }
-.stage.flank .co.unnamed .co-name { opacity: 1; }
+/* every callout, in either layout: set left, its region's name first (the heading its symptoms are grouped under), and its
+   leader landing on the name (owner, 2026-10-14) */
+.co .co-name { order: -1; padding: 0 0 var(--s1); }
 .co.measure { width: auto !important; height: auto !important; }
 .co.notrans .sym, .co.notrans .sym > button { transition: none !important; }
 .co.measure .sym { grid-template-rows: 1fr; transition: none; }
@@ -328,7 +341,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: opacity var(--fade) var(--ease);
 }
 .co-name .n { display: none; }
-.co.unnamed .co-name { opacity: 0; }
+/* the name traces its region: it answers the hand as a symptom does (brass underline on hover, bone when held) */
+.co-name .rn { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.co-name .rn:hover, .co-name .rn.held { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
+.co-name .rn.held { text-decoration-color: var(--bone); text-decoration-thickness: 2px; }
+.co-name .rn:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+/* a region on the figure, and its node, answer the pointer too (the region's whole area, filled or not) */
+.fig-svg .hit { pointer-events: all; cursor: pointer; }
 .co.traced .co-name { opacity: 1; color: var(--bone); }
 
 /* a symptom row: it collapses to nothing when gone and opens when it arrives, so the callout never keeps a faded line */
@@ -354,7 +373,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sym.adv.on > button { padding: var(--row-pad-adv) 0; }
 /* the short brass rule above the first side effect, while a symptom it relieves shows above it */
 .sym > button { background: linear-gradient(var(--brass-line), var(--brass-line)) no-repeat left top / 0 1px; }
-.co.rt .sym > button { background-position: right top; }
 .sym.split.on > button { background-size: 32px 1px; }
 .sym.adv.split.on > button { padding-top: calc(var(--row-pad-adv) + 4px); }
 .sym > button:hover .lb, .sym > button.held .lb { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
@@ -365,8 +383,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sym .mk .o { fill: none; stroke: var(--c); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
 .sym .mk .f { fill: var(--c); transition: y var(--fade) var(--ease), height var(--fade) var(--ease); }
 .sym .when { font-size: var(--t-small); color: var(--bone-read); }
+/* compare: a symptom happening only at the pinned dose keeps an empty, dashed mark; one happening only now is ringed */
+.sym .mk .rg { fill: none; stroke: none; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sym.cmp-now .mk .rg { stroke: var(--bone); }
+.sym.cmp-pin .mk .o { stroke-dasharray: 3 2.5; }
 
 .credit { position: absolute; right: 0; bottom: 0; font-size: var(--t-small); color: var(--bone-read); line-height: 1.3; text-align: right; }
+
+/* ---------- the intro (v5.js drawFigure): the figure's strokes draw in; the rest of the drawing waits for them ---------- */
+/* the engraved sulci and arbor are ink fills, not strokes, so they fade in as the outlines land; the circuits and nodes come
+   once the figure has drawn; the rose's rings, spokes and numbers fade in first */
+.fig-svg .engraved { transition: opacity 700ms var(--ease) 500ms; }
+.fig-svg .circuits, .fig-svg .node { transition: opacity 240ms linear, fill var(--fade) var(--ease), stroke var(--fade) var(--ease); }
+.intro .fig-svg .engraved { opacity: 0; transition: none; }
+.intro .fig-svg .circuits, .intro .fig-svg .node { opacity: 0; }
+.intro .fig-svg .region { fill: none !important; }
+@keyframes fadein { from { opacity: 0; } }
+.intro .rose-svg .ring, .intro .rose-svg .spoke, .intro .rose-layer .tick { animation: fadein 360ms var(--ease) 120ms both; }
 
 /* ---------- reduced motion: things still change, but nothing travels ---------- */
 /* leaders, pins and rows appear and go with a short cross-fade instead of drawing, scaling and unfolding */

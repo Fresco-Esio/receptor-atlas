@@ -42,7 +42,7 @@
   function view() { return B.S.view; }
   function figKey() { return view() === 'mind' ? 'brainGrays' : 'bodyGrays'; }
   function callouts() { return $$('#callouts .co'); }
-  function nameOf(co) { var n = $('.co-name', co); return n ? n.lastChild.textContent : co.dataset.g; }
+  function nameOf(co) { var n = $('.co-name .rn', co) || $('.co-name', co); return n ? n.lastChild.textContent : co.dataset.g; }
   function box(e) { return { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }; }
   function storeKey() { return 'bench-v5-arrange:' + view() + ':' + stage.clientWidth + 'x' + stage.clientHeight; }
 
@@ -78,7 +78,7 @@
     if (!a || !p) return;
     var r = box(co);
     /* the box's text sets toward its leader, as on the page: rows end at the end it lands on, marks on the side it lands on */
-    var fromRight = a[0] > r.x + r.w / 2, end = a[1] > r.y + r.h / 2, flank = stage.classList.contains('flank');
+    var fromRight = a[0] > r.x + r.w / 2, end = a[1] > r.y + r.h / 2, flank = true;   /* the page sets every callout left, name first (v5.css .co) */
     /* the page's two-column plate sets every callout left, name first; otherwise the text sets toward the leader */
     co.classList.toggle('rt', !flank && fromRight); co.classList.toggle('below', !flank && end);
     /* to the name: the name heads the callout and the leader lands on it; otherwise on the symptom row nearest the region */
@@ -243,7 +243,7 @@
   function setGrid(g) { if (pref.grid) pref.lastGrid = pref.grid; pref.grid = g; savePref(); placeGrid(); status(); }
   function setToName(on) {
     pref.toName = on; savePref();
-    /* the names show while leaders land on them (the page's Region names option) */
+    /* every region shows while arranging, even one with nothing happening (the page's All regions option) */
     if (on && !B.S.names) document.getElementById('names').click();
     rerouteAll(); sync();
   }

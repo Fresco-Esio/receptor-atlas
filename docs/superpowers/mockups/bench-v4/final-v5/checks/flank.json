@@ -1,4 +1,15 @@
 [
- { "name": "read", "wait": 100, "shot": false,
-   "read": "var st = document.getElementById('stage'), fb = document.getElementById('figbox'), P = BenchV5.placed(); var cos = Array.prototype.map.call(document.querySelectorAll('#callouts .co:not(.off)'), function (co) { var id = co.dataset.g, n = co.querySelector('.co-name'), cs = getComputedStyle(n), pts = P[id] ? P[id].line.getAttribute('points').trim().split(' ') : []; return id + '@' + co.offsetLeft + ',' + co.offsetTop + ' w' + co.offsetWidth + ' h' + co.offsetHeight + ' ends ' + (pts[pts.length - 1] || '-') + ' name ' + cs.fontSize + ' op' + cs.opacity; }); return 'pass ' + st.dataset.pass + ' flank ' + st.classList.contains('flank') + ' || stage ' + st.clientWidth + 'x' + st.clientHeight + ' fig ' + fb.offsetLeft + ',' + fb.offsetTop + ' w' + fb.offsetWidth + ' || ' + cos.join(' || ');" }
+ {
+  "name": "mind",
+  "wait": 100,
+  "shot": true,
+  "read": "var st = document.getElementById('stage'), fb = document.getElementById('figbox'), P = BenchV5.placed(); var cos = Array.prototype.map.call(document.querySelectorAll('#callouts .co:not(.off)'), function (co) { var id = co.dataset.g, n = co.querySelector('.co-name'), cs = getComputedStyle(n), pts = P[id] ? P[id].line.getAttribute('points').trim().split(' ') : []; return id + '@' + co.offsetLeft + ',' + co.offsetTop + ' w' + co.offsetWidth + ' h' + co.offsetHeight + ' ends ' + (pts[pts.length - 1] || '-') + ' name ' + cs.fontSize + ' op' + cs.opacity; }); return 'pass ' + st.dataset.pass + ' flank ' + st.classList.contains('flank') + ' || stage ' + st.clientWidth + 'x' + st.clientHeight + ' fig ' + fb.offsetLeft + ',' + fb.offsetTop + ' w' + fb.offsetWidth + ' || ' + cos.join(' || ');"
+ },
+ {
+  "name": "body",
+  "wait": 1500,
+  "shot": true,
+  "js": "document.getElementById('v-body').click();",
+  "read": "var st = document.getElementById('stage'), fb = document.getElementById('figbox'), P = BenchV5.placed(); var cos = Array.prototype.map.call(document.querySelectorAll('#callouts .co:not(.off)'), function (co) { var id = co.dataset.g, n = co.querySelector('.co-name'), cs = getComputedStyle(n), pts = P[id] ? P[id].line.getAttribute('points').trim().split(' ') : []; return id + '@' + co.offsetLeft + ',' + co.offsetTop + ' w' + co.offsetWidth + ' h' + co.offsetHeight + ' ends ' + (pts[pts.length - 1] || '-') + ' name ' + cs.fontSize + ' op' + cs.opacity; }); return 'pass ' + st.dataset.pass + ' flank ' + st.classList.contains('flank') + ' || stage ' + st.clientWidth + 'x' + st.clientHeight + ' fig ' + fb.offsetLeft + ',' + fb.offsetTop + ' w' + fb.offsetWidth + ' || ' + cos.join(' || ');"
+ }
 ]

@@ -1,0 +1,37 @@
+[
+ {
+  "name": "pin",
+  "wait": 600,
+  "shot": false,
+  "js": "window.setDose = function (d) { var r = document.getElementById('dose'); r.value = String(d); r.dispatchEvent(new Event('input', { bubbles: true })); }; document.getElementById('cmp').click();",
+  "read": "var b = document.getElementById('cmp'); return 'button ' + b.textContent + ' pressed ' + b.getAttribute('aria-pressed') + ' || pin ' + document.querySelector('.rail .pinmark').dataset.d + ' shown ' + getComputedStyle(document.querySelector('.rail .pinmark')).display + ' || why: ' + document.getElementById('why').textContent + ' || key: ' + document.querySelector('#key .len').textContent;"
+ },
+ {
+  "name": "down-to-50",
+  "wait": 900,
+  "shot": true,
+  "js": "setDose(50);",
+  "read": "var gh = Array.prototype.filter.call(document.querySelectorAll('.rose-svg .ghost'), function (p) { return p.getAttribute('d'); }).length; return 'rows: ' + Array.prototype.map.call(document.querySelectorAll('.sym.cmp-now, .sym.cmp-pin'), function (r) { return r.querySelector('.lb').textContent + (r.classList.contains('cmp-now') ? ' [ringed]' : ' [dashed]'); }).join('; ') + ' || ghosts ' + gh + ' || placed: ' + Array.prototype.map.call(document.querySelectorAll('#callouts .co:not(.off)'), function (c) { return c.dataset.g + '@' + c.offsetLeft + ',' + c.offsetTop; }).join(' ') + ' || why: ' + document.getElementById('why').textContent + ' || key: ' + document.querySelector('#key .len').textContent;"
+ },
+ {
+  "name": "up-to-800",
+  "wait": 900,
+  "shot": true,
+  "js": "setDose(800);",
+  "read": "return 'rows: ' + Array.prototype.map.call(document.querySelectorAll('.sym.cmp-now, .sym.cmp-pin'), function (r) { return r.querySelector('.lb').textContent + (r.classList.contains('cmp-now') ? ' [ringed]' : ' [dashed]'); }).join('; ') + ' || why: ' + document.getElementById('why').textContent;"
+ },
+ {
+  "name": "time-1-day-at-25",
+  "wait": 900,
+  "shot": true,
+  "js": "setDose(25); var t = document.getElementById('time'); t.value = '500'; t.dispatchEvent(new Event('input', { bubbles: true }));",
+  "read": "return 'rows: ' + Array.prototype.map.call(document.querySelectorAll('.sym.cmp-now, .sym.cmp-pin'), function (r) { return r.querySelector('.lb').textContent + (r.classList.contains('cmp-now') ? ' [ringed]' : ' [dashed]'); }).join('; ') + ' || why: ' + document.getElementById('why').textContent;"
+ },
+ {
+  "name": "stop",
+  "wait": 600,
+  "shot": false,
+  "js": "document.getElementById('cmp').click();",
+  "read": "return 'button ' + document.getElementById('cmp').textContent + ' || tags left ' + document.querySelectorAll('.sym.cmp-now, .sym.cmp-pin').length + ' || ghosts ' + Array.prototype.filter.call(document.querySelectorAll('.rose-svg .ghost'), function (p) { return p.getAttribute('d'); }).length + ' || key: ' + document.querySelector('#key .len').textContent;"
+ }
+]

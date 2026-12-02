@@ -1,0 +1,17 @@
+[
+ { "name": "hover-fill", "wait": 300, "shot": true,
+   "js": "document.getElementById('r-pfc').dispatchEvent(new MouseEvent('mouseenter'));",
+   "read": "var co = document.querySelector('#callouts .co[data-g=\"pfc\"]'); return 'traced ' + co.classList.contains('traced') + ' || why: ' + document.getElementById('why').textContent + ' || lit labels: ' + Array.prototype.map.call(document.querySelectorAll('.rose-layer .lbl.on'), function (l) { return l.textContent; }).join(',');" },
+ { "name": "click-name", "wait": 300, "shot": false,
+   "js": "document.getElementById('r-pfc').dispatchEvent(new MouseEvent('mouseleave')); document.querySelector('#callouts .co[data-g=\"amy\"] .rn').click();",
+   "read": "var b = document.querySelector('#callouts .co[data-g=\"amy\"] .rn'); return 'held ' + b.getAttribute('aria-pressed') + ' class ' + b.className + ' || why: ' + document.getElementById('why').textContent + ' || say: ' + document.getElementById('say').textContent;" },
+ { "name": "node-hover-over-held", "wait": 300, "shot": false,
+   "js": "document.querySelector('#fig .node.hit').dispatchEvent(new MouseEvent('mouseenter'));",
+   "read": "return 'why: ' + document.getElementById('why').textContent;" },
+ { "name": "escape", "wait": 200, "shot": false,
+   "js": "document.querySelector('#fig .node.hit').dispatchEvent(new MouseEvent('mouseleave')); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));",
+   "read": "return 'held ' + document.querySelector('#callouts .co[data-g=\"amy\"] .rn').getAttribute('aria-pressed') + ' || why: ' + document.getElementById('why').textContent;" },
+ { "name": "body-organ", "wait": 1500, "shot": true,
+   "js": "document.getElementById('v-body').click(); setTimeout(function () { document.getElementById('r-heart').dispatchEvent(new MouseEvent('mouseenter')); }, 900);",
+   "read": "return 'why: ' + document.getElementById('why').textContent;" }
+]

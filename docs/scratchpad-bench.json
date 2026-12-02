@@ -1,0 +1,1586 @@
+{
+ "url": "file:///O:/Receptor%20Museum/atlas-app/docs/superpowers/mockups/bench-v4/final/index.html",
+ "shots": [
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\bench-v4\\final\\judge-v3-r3-kinship\\bench-1920x1080.png",
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\bench-v4\\final\\judge-v3-r3-kinship\\bench-1440x900.png",
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\bench-v4\\final\\judge-v3-r3-kinship\\bench-1280x720.png",
+  "O:\\Receptor Museum\\atlas-app\\docs\\superpowers\\mockups\\bench-v4\\final\\judge-v3-r3-kinship\\bench-375x812.png"
+ ],
+ "audits": {
+  "1920x1080": {
+   "viewport": "1920x1080",
+   "textCount": 79,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 0,
+   "textOnStrokeSamples": [],
+   "textOnFills": 1,
+   "textOnFillSamples": [
+    {
+     "text": "1",
+     "over": [
+      "r-pfc"
+     ]
+    }
+   ],
+   "nearMisses": {
+    "textLeft": 12,
+    "textLeftPairs": [
+     [
+      331,
+      336.5
+     ],
+     [
+      382.5,
+      385
+     ],
+     [
+      485,
+      486.5
+     ],
+     [
+      485,
+      487
+     ],
+     [
+      959,
+      962
+     ],
+     [
+      1063,
+      1067.5
+     ],
+     [
+      1118.5,
+      1123.5
+     ],
+     [
+      1123.5,
+      1129
+     ]
+    ],
+    "blockLeft": 1,
+    "blockRight": 0,
+    "blockTop": 14,
+    "blockBottom": 14,
+    "regionPairs": []
+   },
+   "regions": {
+    "head": [
+     96,
+     32.4,
+     1728,
+     105.5
+    ],
+    "tools": [
+     1284.1,
+     32.4,
+     539.9,
+     68.4
+    ],
+    "legend": [
+     96,
+     151.9,
+     1728,
+     20.4
+    ],
+    "plate": [
+     96,
+     172.3,
+     1728,
+     701.4
+    ],
+    "figure": [
+     96,
+     245.7,
+     749.6,
+     627.9
+    ],
+    "rose": [
+     903.2,
+     245.7,
+     403.2,
+     627.9
+    ],
+    "dose": [
+     903.2,
+     576.5,
+     403.2,
+     168
+    ],
+    "key": [
+     1364,
+     245.7,
+     460,
+     627.9
+    ],
+    "time": [
+     96,
+     890.9,
+     1728,
+     167.5
+    ]
+   },
+   "grid": {
+    "source": {
+     "x": "BENCH_GRID",
+     "y": "BENCH_GRID"
+    },
+    "x": [
+     96,
+     845.6,
+     903.2,
+     1306.4,
+     1364,
+     1824
+    ],
+    "y": [
+     32.4,
+     137.9,
+     151.9,
+     172.3,
+     245.7,
+     873.7,
+     890.9
+    ],
+    "checked": 110,
+    "nearCount": 1,
+    "farCount": 54,
+    "near": [
+     {
+      "name": "relieves",
+      "edge": "text-left",
+      "at": 847.4,
+      "line": 845.6,
+      "off": 1.8
+     }
+    ],
+    "far": [
+     {
+      "name": "tools",
+      "edge": "left",
+      "at": 1284.1,
+      "line": 1306.4,
+      "off": 22.3
+     },
+     {
+      "name": "tools",
+      "edge": "bottom",
+      "at": 100.8,
+      "line": 137.9,
+      "off": 37.1
+     },
+     {
+      "name": "dose",
+      "edge": "top",
+      "at": 576.5,
+      "line": 873.7,
+      "off": 297.2
+     },
+     {
+      "name": "dose",
+      "edge": "bottom",
+      "at": 744.5,
+      "line": 873.7,
+      "off": 129.2
+     },
+     {
+      "name": "time",
+      "edge": "bottom",
+      "at": 1058.4,
+      "line": 890.9,
+      "off": 167.5
+     },
+     {
+      "name": "Mind",
+      "edge": "text-left",
+      "at": 1604.1,
+      "line": 1824,
+      "off": 219.9
+     },
+     {
+      "name": "Body",
+      "edge": "text-left",
+      "at": 1681.3,
+      "line": 1824,
+      "off": 142.7
+     },
+     {
+      "name": "Replay",
+      "edge": "text-left",
+      "at": 1767.9,
+      "line": 1824,
+      "off": 56.1
+     },
+     {
+      "name": "Prototype. Symptom data provisional.",
+      "edge": "text-left",
+      "at": 1547,
+      "line": 1364,
+      "off": 183
+     },
+     {
+      "name": "blocks",
+      "edge": "text-left",
+      "at": 385.1,
+      "line": 96,
+      "off": 289.1
+     },
+     {
+      "name": "partially activates",
+      "edge": "text-left",
+      "at": 485.2,
+      "line": 845.6,
+      "off": 360.4
+     },
+     {
+      "name": "blocks reuptake",
+      "edge": "text-left",
+      "at": 671.5,
+      "line": 845.6,
+      "off": 174.1
+     },
+     {
+      "name": "can cause",
+      "edge": "text-left",
+      "at": 959.1,
+      "line": 903.2,
+      "off": 55.9
+     },
+     {
+      "name": "The fill rises as the effect builds",
+      "edge": "text-left",
+      "at": 1067.3,
+      "line": 903.2,
+      "off": 164.1
+     },
+     {
+      "name": "1",
+      "edge": "text-left",
+      "at": 211.5,
+      "line": 96,
+      "off": 115.5
+     },
+     {
+      "name": "2",
+      "edge": "text-left",
+      "at": 294,
+      "line": 96,
+      "off": 198
+     }
+    ]
+   },
+   "offGrid": 55,
+   "leaders": {
+    "count": 5,
+    "maxLength": 1504.5,
+    "figures": 0,
+    "crossOutline": null,
+    "crossing": [],
+    "longest": [
+     {
+      "name": "1#4",
+      "len": 1504.5,
+      "ends": [
+       [
+        710.5,
+        632.6
+       ],
+       [
+        1340,
+        691.8
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#3",
+      "len": 1160,
+      "ends": [
+       [
+        845.6,
+        532.1
+       ],
+       [
+        1340,
+        559.3
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#2",
+      "len": 1048.3,
+      "ends": [
+       [
+        845.7,
+        529.5
+       ],
+       [
+        1340,
+        426.7
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#1",
+      "len": 979.2,
+      "ends": [
+       [
+        845,
+        505.7
+       ],
+       [
+        1340,
+        356.2
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#0",
+      "len": 857.2,
+      "ends": [
+       [
+        826.4,
+        442.3
+       ],
+       [
+        1340,
+        254.7
+       ]
+      ],
+      "figures": []
+     }
+    ]
+   },
+   "voids": {
+    "frame": [
+     71.3,
+     19.4,
+     1824,
+     1056.4
+    ],
+    "fullWidth": 32,
+    "columns": [
+     {
+      "x0": 96,
+      "x1": 845.6,
+      "px": 84,
+      "y0": 852,
+      "y1": 936
+     },
+     {
+      "x0": 903.2,
+      "x1": 1306.4,
+      "px": 192,
+      "y0": 744,
+      "y1": 936
+     },
+     {
+      "x0": 1364,
+      "x1": 1824,
+      "px": 140,
+      "y0": 100,
+      "y1": 240
+     }
+    ],
+    "largest": 192,
+    "at": {
+     "x0": 903.2,
+     "x1": 1306.4,
+     "px": 192,
+     "y0": 744,
+     "y1": 936
+    }
+   },
+   "frame": {
+    "margins": {
+     "left": 71.3,
+     "right": 96,
+     "top": 19.4,
+     "bottom": 21.6
+    },
+    "horizontalImbalance": 24.7,
+    "coverage": "87.8%",
+    "hScroll": false,
+    "vScroll": false,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 16,
+    "distinctSizes": [
+     16,
+     17,
+     18,
+     19,
+     22,
+     27,
+     48,
+     63,
+     88
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk"
+    ],
+    "lowContrast": 0,
+    "lowContrastSamples": []
+   }
+  },
+  "1440x900": {
+   "viewport": "1440x900",
+   "textCount": 79,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 0,
+   "textOnStrokeSamples": [],
+   "textOnFills": 1,
+   "textOnFillSamples": [
+    {
+     "text": "1",
+     "over": [
+      "r-pfc"
+     ]
+    }
+   ],
+   "nearMisses": {
+    "textLeft": 8,
+    "textLeftPairs": [
+     [
+      243,
+      246.5
+     ],
+     [
+      267,
+      272.5
+     ],
+     [
+      818,
+      822.5
+     ],
+     [
+      822.5,
+      826.5
+     ],
+     [
+      826.5,
+      830.5
+     ],
+     [
+      984.5,
+      988.5
+     ],
+     [
+      985,
+      988.5
+     ],
+     [
+      1211,
+      1212
+     ]
+    ],
+    "blockLeft": 0,
+    "blockRight": 0,
+    "blockTop": 14,
+    "blockBottom": 14,
+    "regionPairs": []
+   },
+   "regions": {
+    "head": [
+     72,
+     27,
+     1296,
+     83.6
+    ],
+    "tools": [
+     843.8,
+     27,
+     524.2,
+     66.4
+    ],
+    "legend": [
+     72,
+     123.2,
+     1296,
+     19.2
+    ],
+    "plate": [
+     72,
+     142.4,
+     1296,
+     576.9
+    ],
+    "figure": [
+     72,
+     210,
+     547.2,
+     509.3
+    ],
+    "rose": [
+     662.4,
+     210,
+     302.4,
+     509.3
+    ],
+    "dose": [
+     662.4,
+     457.8,
+     302.4,
+     146.1
+    ],
+    "key": [
+     1008,
+     210,
+     360,
+     509.3
+    ],
+    "time": [
+     72,
+     733.6,
+     1296,
+     148.4
+    ]
+   },
+   "grid": {
+    "source": {
+     "x": "BENCH_GRID",
+     "y": "BENCH_GRID"
+    },
+    "x": [
+     72,
+     619.2,
+     662.4,
+     964.8,
+     1008,
+     1368
+    ],
+    "y": [
+     27,
+     110.6,
+     123.2,
+     142.4,
+     210,
+     719.2,
+     733.6
+    ],
+    "checked": 110,
+    "nearCount": 2,
+    "farCount": 53,
+    "near": [
+     {
+      "name": "blocks reuptake",
+      "edge": "text-left",
+      "at": 622.1,
+      "line": 619.2,
+      "off": 2.9
+     },
+     {
+      "name": "The fill rises as the effect builds",
+      "edge": "text-left",
+      "at": 1002.2,
+      "line": 1008,
+      "off": 5.8
+     }
+    ],
+    "far": [
+     {
+      "name": "tools",
+      "edge": "left",
+      "at": 843.8,
+      "line": 964.8,
+      "off": 121
+     },
+     {
+      "name": "tools",
+      "edge": "bottom",
+      "at": 93.4,
+      "line": 110.6,
+      "off": 17.2
+     },
+     {
+      "name": "dose",
+      "edge": "top",
+      "at": 457.8,
+      "line": 210,
+      "off": 247.8
+     },
+     {
+      "name": "dose",
+      "edge": "bottom",
+      "at": 603.8,
+      "line": 719.2,
+      "off": 115.4
+     },
+     {
+      "name": "time",
+      "edge": "bottom",
+      "at": 882,
+      "line": 733.6,
+      "off": 148.4
+     },
+     {
+      "name": "Mind",
+      "edge": "text-left",
+      "at": 1163.8,
+      "line": 1008,
+      "off": 155.8
+     },
+     {
+      "name": "Body",
+      "edge": "text-left",
+      "at": 1236.4,
+      "line": 1368,
+      "off": 131.6
+     },
+     {
+      "name": "Replay",
+      "edge": "text-left",
+      "at": 1318.1,
+      "line": 1368,
+      "off": 49.9
+     },
+     {
+      "name": "Prototype. Symptom data provisional.",
+      "edge": "text-left",
+      "at": 1091,
+      "line": 1008,
+      "off": 83
+     },
+     {
+      "name": "blocks",
+      "edge": "text-left",
+      "at": 347,
+      "line": 619.2,
+      "off": 272.2
+     },
+     {
+      "name": "partially activates",
+      "edge": "text-left",
+      "at": 443.9,
+      "line": 619.2,
+      "off": 175.3
+     },
+     {
+      "name": "relieves",
+      "edge": "text-left",
+      "at": 790.6,
+      "line": 662.4,
+      "off": 128.2
+     },
+     {
+      "name": "can cause",
+      "edge": "text-left",
+      "at": 898.7,
+      "line": 964.8,
+      "off": 66.1
+     },
+     {
+      "name": "1",
+      "edge": "text-left",
+      "at": 155.9,
+      "line": 72,
+      "off": 83.9
+     },
+     {
+      "name": "2",
+      "edge": "text-left",
+      "at": 215.8,
+      "line": 72,
+      "off": 143.8
+     },
+     {
+      "name": "3",
+      "edge": "text-left",
+      "at": 242.8,
+      "line": 72,
+      "off": 170.8
+     }
+    ]
+   },
+   "offGrid": 55,
+   "leaders": {
+    "count": 5,
+    "maxLength": 1139.7,
+    "figures": 0,
+    "crossOutline": null,
+    "crossing": [],
+    "longest": [
+     {
+      "name": "1#4",
+      "len": 1139.7,
+      "ends": [
+       [
+        520.3,
+        492.2
+       ],
+       [
+        984,
+        574
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#3",
+      "len": 884.7,
+      "ends": [
+       [
+        618.9,
+        418.9
+       ],
+       [
+        984,
+        466.7
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#2",
+      "len": 799.7,
+      "ends": [
+       [
+        618.9,
+        417
+       ],
+       [
+        984,
+        359.4
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#1",
+      "len": 749,
+      "ends": [
+       [
+        618.5,
+        399.6
+       ],
+       [
+        984,
+        301.5
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#0",
+      "len": 657.5,
+      "ends": [
+       [
+        604.9,
+        353.3
+       ],
+       [
+        984,
+        219
+       ]
+      ],
+      "figures": []
+     }
+    ]
+   },
+   "voids": {
+    "frame": [
+     53.8,
+     17,
+     1391.8,
+     880
+    ],
+    "fullWidth": 60,
+    "columns": [
+     {
+      "x0": 72,
+      "x1": 619.2,
+      "px": 104,
+      "y0": 668,
+      "y1": 772
+     },
+     {
+      "x0": 662.4,
+      "x1": 964.8,
+      "px": 168,
+      "y0": 604,
+      "y1": 772
+     },
+     {
+      "x0": 1008,
+      "x1": 1368,
+      "px": 108,
+      "y0": 620,
+      "y1": 728
+     }
+    ],
+    "largest": 168,
+    "at": {
+     "x0": 662.4,
+     "x1": 964.8,
+     "px": 168,
+     "y0": 604,
+     "y1": 772
+    }
+   },
+   "frame": {
+    "margins": {
+     "left": 53.8,
+     "right": 48.3,
+     "top": 17,
+     "bottom": 18
+    },
+    "horizontalImbalance": 5.5,
+    "coverage": "89.3%",
+    "hScroll": false,
+    "vScroll": false,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 16,
+    "distinctSizes": [
+     16,
+     17,
+     18,
+     20,
+     36,
+     48,
+     66
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk"
+    ],
+    "lowContrast": 0,
+    "lowContrastSamples": []
+   }
+  },
+  "1280x720": {
+   "viewport": "1280x720",
+   "textCount": 76,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 3,
+   "textOnStrokeSamples": [
+    {
+     "text": "7",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "9",
+     "crosses": [
+      "ring"
+     ]
+    },
+    {
+     "text": "pKi",
+     "crosses": [
+      "leader"
+     ]
+    }
+   ],
+   "textOnFills": 1,
+   "textOnFillSamples": [
+    {
+     "text": "1",
+     "over": [
+      "r-pfc"
+     ]
+    }
+   ],
+   "nearMisses": {
+    "textLeft": 11,
+    "textLeftPairs": [
+     [
+      172,
+      175.5
+     ],
+     [
+      175.5,
+      178.5
+     ],
+     [
+      326.5,
+      329
+     ],
+     [
+      329,
+      332.5
+     ],
+     [
+      597,
+      600
+     ],
+     [
+      738.5,
+      742.5
+     ],
+     [
+      832.5,
+      836.5
+     ],
+     [
+      833,
+      836.5
+     ]
+    ],
+    "blockLeft": 0,
+    "blockRight": 0,
+    "blockTop": 4,
+    "blockBottom": 4,
+    "regionPairs": []
+   },
+   "regions": {
+    "head": [
+     64,
+     18,
+     1152,
+     73.4
+    ],
+    "tools": [
+     691.8,
+     18,
+     524.2,
+     66.4
+    ],
+    "legend": [
+     64,
+     97.4,
+     1152,
+     19.2
+    ],
+    "plate": [
+     64,
+     116.6,
+     1152,
+     469.4
+    ],
+    "figure": [
+     64,
+     166.6,
+     415.2,
+     419.4
+    ],
+    "rose": [
+     517.6,
+     166.6,
+     300,
+     419.4
+    ],
+    "dose": [
+     517.6,
+     388.9,
+     300,
+     120.8
+    ],
+    "key": [
+     856,
+     166.6,
+     360,
+     419.4
+    ],
+    "time": [
+     64,
+     602,
+     1152,
+     100
+    ]
+   },
+   "grid": {
+    "source": {
+     "x": "BENCH_GRID",
+     "y": "BENCH_GRID"
+    },
+    "x": [
+     64,
+     479.2,
+     517.6,
+     817.6,
+     856,
+     1216
+    ],
+    "y": [
+     18,
+     91.4,
+     97.4,
+     116.6,
+     166.6,
+     586,
+     602
+    ],
+    "checked": 107,
+    "nearCount": 1,
+    "farCount": 51,
+    "near": [
+     {
+      "name": "tools",
+      "edge": "bottom",
+      "at": 84.4,
+      "line": 91.4,
+      "off": 7
+     }
+    ],
+    "far": [
+     {
+      "name": "tools",
+      "edge": "left",
+      "at": 691.8,
+      "line": 817.6,
+      "off": 125.8
+     },
+     {
+      "name": "dose",
+      "edge": "top",
+      "at": 388.9,
+      "line": 586,
+      "off": 197.1
+     },
+     {
+      "name": "dose",
+      "edge": "bottom",
+      "at": 509.7,
+      "line": 586,
+      "off": 76.3
+     },
+     {
+      "name": "time",
+      "edge": "bottom",
+      "at": 702,
+      "line": 602,
+      "off": 100
+     },
+     {
+      "name": "Mind",
+      "edge": "text-left",
+      "at": 1011.8,
+      "line": 856,
+      "off": 155.8
+     },
+     {
+      "name": "Body",
+      "edge": "text-left",
+      "at": 1084.4,
+      "line": 1216,
+      "off": 131.6
+     },
+     {
+      "name": "Replay",
+      "edge": "text-left",
+      "at": 1166.1,
+      "line": 1216,
+      "off": 49.9
+     },
+     {
+      "name": "Prototype. Symptom data provisional.",
+      "edge": "text-left",
+      "at": 939,
+      "line": 856,
+      "off": 83
+     },
+     {
+      "name": "blocks",
+      "edge": "text-left",
+      "at": 329,
+      "line": 479.2,
+      "off": 150.2
+     },
+     {
+      "name": "partially activates",
+      "edge": "text-left",
+      "at": 415.9,
+      "line": 479.2,
+      "off": 63.3
+     },
+     {
+      "name": "blocks reuptake",
+      "edge": "text-left",
+      "at": 584.1,
+      "line": 517.6,
+      "off": 66.5
+     },
+     {
+      "name": "relieves",
+      "edge": "text-left",
+      "at": 742.6,
+      "line": 817.6,
+      "off": 75
+     },
+     {
+      "name": "can cause",
+      "edge": "text-left",
+      "at": 840.7,
+      "line": 856,
+      "off": 15.3
+     },
+     {
+      "name": "The fill rises as the effect builds",
+      "edge": "text-left",
+      "at": 934.2,
+      "line": 856,
+      "off": 78.2
+     },
+     {
+      "name": "1",
+      "edge": "text-left",
+      "at": 127,
+      "line": 64,
+      "off": 63
+     },
+     {
+      "name": "2",
+      "edge": "text-left",
+      "at": 172,
+      "line": 64,
+      "off": 108
+     }
+    ]
+   },
+   "offGrid": 52,
+   "leaders": {
+    "count": 5,
+    "maxLength": 948.8,
+    "figures": 0,
+    "crossOutline": null,
+    "crossing": [],
+    "longest": [
+     {
+      "name": "1#4",
+      "len": 948.8,
+      "ends": [
+       [
+        404,
+        380.6
+       ],
+       [
+        832,
+        478.4
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#3",
+      "len": 750.3,
+      "ends": [
+       [
+        478.8,
+        325.1
+       ],
+       [
+        832,
+        386.2
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#2",
+      "len": 680.7,
+      "ends": [
+       [
+        478.8,
+        323.6
+       ],
+       [
+        832,
+        294
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#1",
+      "len": 643.5,
+      "ends": [
+       [
+        478.5,
+        310.4
+       ],
+       [
+        832,
+        245.8
+       ]
+      ],
+      "figures": []
+     },
+     {
+      "name": "1#0",
+      "len": 572.4,
+      "ends": [
+       [
+        468.2,
+        275.3
+       ],
+       [
+        832,
+        175.6
+       ]
+      ],
+      "figures": []
+     }
+    ]
+   },
+   "voids": {
+    "frame": [
+     50.3,
+     12,
+     1232,
+     706
+    ],
+    "fullWidth": 72,
+    "columns": [
+     {
+      "x0": 64,
+      "x1": 479.2,
+      "px": 100,
+      "y0": 524,
+      "y1": 624
+     },
+     {
+      "x0": 517.6,
+      "x1": 817.6,
+      "px": 108,
+      "y0": 516,
+      "y1": 624
+     },
+     {
+      "x0": 856,
+      "x1": 1216,
+      "px": 80,
+      "y0": 516,
+      "y1": 596
+     }
+    ],
+    "largest": 108,
+    "at": {
+     "x0": 517.6,
+     "x1": 817.6,
+     "px": 108,
+     "y0": 516,
+     "y1": 624
+    }
+   },
+   "frame": {
+    "margins": {
+     "left": 50.3,
+     "right": 48,
+     "top": 12,
+     "bottom": 14
+    },
+    "horizontalImbalance": 2.3,
+    "coverage": "89%",
+    "hScroll": false,
+    "vScroll": false,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 16,
+    "distinctSizes": [
+     16,
+     18,
+     19,
+     28,
+     38,
+     44
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk"
+    ],
+    "lowContrast": 0,
+    "lowContrastSamples": []
+   }
+  },
+  "375x812": {
+   "viewport": "375x812",
+   "textCount": 28,
+   "textOverlaps": 0,
+   "textOverlapSamples": [],
+   "textOnStrokes": 0,
+   "textOnStrokeSamples": [],
+   "textOnFills": 0,
+   "textOnFillSamples": [],
+   "nearMisses": {
+    "textLeft": 9,
+    "textLeftPairs": [
+     [
+      35,
+      36
+     ],
+     [
+      35,
+      38
+     ],
+     [
+      36,
+      38
+     ],
+     [
+      105,
+      107.5
+     ],
+     [
+      189.5,
+      193.5
+     ],
+     [
+      193.5,
+      199
+     ],
+     [
+      199,
+      203.5
+     ],
+     [
+      203.5,
+      208.5
+     ]
+    ],
+    "blockLeft": 1,
+    "blockRight": 0,
+    "blockTop": 3,
+    "blockBottom": 1,
+    "regionPairs": []
+   },
+   "regions": {
+    "head": [
+     16,
+     24,
+     343,
+     142.5
+    ],
+    "tools": [
+     16,
+     81.1,
+     343,
+     66.4
+    ],
+    "legend": [
+     16,
+     177.9,
+     343,
+     127.9
+    ],
+    "plate": [
+     16,
+     305.8,
+     343,
+     1413.7
+    ],
+    "rose": [
+     16,
+     383.5,
+     343,
+     460
+    ],
+    "dose": [
+     16,
+     706.5,
+     343,
+     137
+    ]
+   },
+   "grid": {
+    "source": {
+     "x": "BENCH_GRID",
+     "y": "BENCH_GRID"
+    },
+    "x": [
+     16,
+     359,
+     16,
+     359,
+     16,
+     359
+    ],
+    "y": [
+     24,
+     166.5,
+     177.9,
+     305.8,
+     883.5,
+     1719.5,
+     1732.5
+    ],
+    "checked": 48,
+    "nearCount": 0,
+    "farCount": 28,
+    "near": [],
+    "far": [
+     {
+      "name": "tools",
+      "edge": "top",
+      "at": 81.1,
+      "line": 24,
+      "off": 57.1
+     },
+     {
+      "name": "tools",
+      "edge": "bottom",
+      "at": 147.5,
+      "line": 166.5,
+      "off": 19
+     },
+     {
+      "name": "rose",
+      "edge": "top",
+      "at": 383.5,
+      "line": 305.8,
+      "off": 77.7
+     },
+     {
+      "name": "rose",
+      "edge": "bottom",
+      "at": 843.5,
+      "line": 883.5,
+      "off": 40
+     },
+     {
+      "name": "dose",
+      "edge": "top",
+      "at": 706.5,
+      "line": 883.5,
+      "off": 177
+     },
+     {
+      "name": "dose",
+      "edge": "bottom",
+      "at": 843.5,
+      "line": 883.5,
+      "off": 40
+     },
+     {
+      "name": "Mind",
+      "edge": "text-left",
+      "at": 35,
+      "line": 16,
+      "off": 19
+     },
+     {
+      "name": "Body",
+      "edge": "text-left",
+      "at": 107.7,
+      "line": 16,
+      "off": 91.7
+     },
+     {
+      "name": "Replay",
+      "edge": "text-left",
+      "at": 189.4,
+      "line": 359,
+      "off": 169.6
+     },
+     {
+      "name": "blocks",
+      "edge": "text-left",
+      "at": 36,
+      "line": 16,
+      "off": 20
+     },
+     {
+      "name": "partially activates",
+      "edge": "text-left",
+      "at": 217.5,
+      "line": 359,
+      "off": 141.5
+     },
+     {
+      "name": "blocks reuptake",
+      "edge": "text-left",
+      "at": 36,
+      "line": 16,
+      "off": 20
+     },
+     {
+      "name": "relieves",
+      "edge": "text-left",
+      "at": 219.5,
+      "line": 359,
+      "off": 139.5
+     },
+     {
+      "name": "can cause",
+      "edge": "text-left",
+      "at": 38,
+      "line": 16,
+      "off": 22
+     },
+     {
+      "name": "6",
+      "edge": "text-left",
+      "at": 193.5,
+      "line": 359,
+      "off": 165.5
+     },
+     {
+      "name": "7",
+      "edge": "text-left",
+      "at": 198.9,
+      "line": 359,
+      "off": 160.1
+     }
+    ]
+   },
+   "offGrid": 28,
+   "leaders": null,
+   "voids": {
+    "frame": [
+     16,
+     18,
+     359,
+     812
+    ],
+    "fullWidth": 96,
+    "columns": [
+     {
+      "x0": 16,
+      "x1": 359,
+      "px": 96,
+      "y0": 308,
+      "y1": 404
+     }
+    ],
+    "largest": 96,
+    "at": {
+     "x0": 16,
+     "x1": 359,
+     "px": 96,
+     "y0": 308,
+     "y1": 404
+    }
+   },
+   "frame": {
+    "margins": {
+     "left": 16,
+     "right": 16,
+     "top": 18,
+     "bottom": -31.5
+    },
+    "horizontalImbalance": 0,
+    "coverage": "89.4%",
+    "hScroll": false,
+    "vScroll": true,
+    "clippedText": []
+   },
+   "type": {
+    "smallestPx": 16,
+    "distinctSizes": [
+     16,
+     18,
+     40,
+     44
+    ],
+    "families": [
+     "Marcellus",
+     "Schibsted Grotesk"
+    ],
+    "lowContrast": 0,
+    "lowContrastSamples": []
+   }
+  }
+ },
+ "console": []
+}

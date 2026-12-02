@@ -158,6 +158,15 @@ These three are functional, never decorative. They name receptor state in the Ca
 
 **There is exactly one label step.** `--lbl` (0.6875rem / 11px) is the floor for any text a reader has to act on. A second token, `--lbl-sm`, once shipped at 0.6rem (9.6px) and carried real controls on four pages; it is retired to an alias of `--lbl` and must never be given a smaller value again. `test/design-conformance.test.js` enforces both the floor and the alias across every published page.
 
+### Bench scale (medication bench prototype)
+The bench is read at arm's length while a learner drags a dose, so it runs one step larger than the shelves. These steps live only in `docs/superpowers/mockups/medication-bench-v3.html` until the bench ships.
+- `--fs-title` clamp(2.2rem, 3.6vw, 3rem), Marcellus: the medication name.
+- `--fs-readout` 2.1rem, Marcellus: the dose and time readouts ("300", "2").
+- `--fs-specimen` 1.5rem, Marcellus: symptoms the medication relieves, the specimens of the page.
+- `--fs-body` 1.05rem, Schibsted Grotesk: side-effect items, controls, the detail line.
+- `--fs-small` 0.9rem: region names, the legend, readout units.
+- `--fs-meta` 0.8rem, Fragment Mono: rose and figure labels, time ticks. This step is the bench's floor; it must not drop below `--lbl`.
+
 ### Named Rules
 **The Catalog-Hand Rule.** Index numerals, counts, drug names in the affinity chart, and every control label are set in Fragment Mono. The mono is the catalog hand; prose and titles never borrow it.
 
