@@ -51,7 +51,8 @@ reader who wrote a number down needs to know it moved.
   ("Blocks · H1 8.6, 5-HT2A 8.5, D2 7.7"), instead of a run-on sentence. The head, the
   ruled column of targets below it, and a target page's head all share one two-column
   split, so the text starts on the same line throughout; the column grids share one
-  gap. Under each medication's plate is a drawn key of only the marks that plate uses.
+  gap. A receptor's name, on a medication's page or as a target page's title, opens its
+  entry in the Archive. Under each medication's plate is a drawn key of only the marks that plate uses.
   The pages no longer carry the title subtitle, the hall descriptions, the keyboard hints
   or the sentence restating a target's figure.
 - **Two Ledger format studies in `docs/ledger-studies/`**, kept as reference for what to

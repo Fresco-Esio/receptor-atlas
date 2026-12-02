@@ -13,7 +13,7 @@
     return `<section class="hold reveal">
       <figure class="hold-fig">${FIG.receptor(t.id, f, i)}</figure>
       <div>
-        <h2><a href="${U.t(t)}">${esc(rx ? rx.name.replace(/ \(.*\)$/, '') : t.label)}</a></h2>
+        <h2><a href="${U.archive(t) || U.t(t)}">${esc(rx ? rx.name.replace(/ \(.*\)$/, '') : t.label)}</a></h2>
         <p class="does">${cap(actWord(b)).match(/^[AEIOU]/) ? 'An' : 'A'} ${term(termFor(b), esc(actWord(b)))} here, holding at pKᵢ ${fmt(b.pki)} across ${b.n === 1 ? 'one measurement' : word(b.n) + ' measurements'}.</p>
         ${s ? `<p class="state">${short ? `Toward ${esc(s.title)}, stopping short of it` : esc(s.title)}</p><ul>${s.presentation.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ul>`
             : `<p class="state">${esc(t.def)}.</p>`}

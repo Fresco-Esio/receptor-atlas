@@ -22,7 +22,7 @@
       <article>
         <header class="target-head reveal">
           <div>
-            <h1>${t.label}</h1>
+            <h1>${U.archive(t) ? `<a href="${U.archive(t)}">${t.label}</a>` : t.label}</h1>
             <p class="lede">${esc(def)}.${after ? ' ' + esc(after) : ''}</p>
             ${U.archive(t) ? `<p class="more"><a href="${U.archive(t)}">Its entry in the Archive</a></p>` : ''}
           </div>

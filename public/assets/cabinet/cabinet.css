@@ -211,6 +211,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 /* ---------- a target ---------- */
 .target-head { display: grid; grid-template-columns: var(--split); gap: var(--gutter); align-items: center; padding-top: 2.6rem; }
 .target-head h1 { font-size: clamp(3.4rem, 8vw, 8rem); line-height: 1; letter-spacing: .04em; margin-left: -.03em; }
+.target-head h1 a { transition: color .3s; }
+.target-head h1 a:hover { color: var(--vermilion); }
 .target-head .lede { margin-top: 1.4rem; font-size: clamp(1.08rem, 1.4vw, 1.25rem); line-height: 1.55; max-width: 44ch; text-wrap: pretty; }
 .target-head .more { margin-top: 1.4rem; color: var(--bone-dim); font-size: .98rem; max-width: 44ch; }
 .target-head .more a { border-bottom: 1px solid var(--brass-line); }
