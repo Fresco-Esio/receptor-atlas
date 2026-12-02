@@ -52,7 +52,9 @@ reader who wrote a number down needs to know it moved.
   ruled column of targets below it, and a target page's head all share one two-column
   split, so the text starts on the same line throughout; the column grids share one
   gap. A receptor's name, on a medication's page or as a target page's title, opens its
-  entry in the Archive. Under each medication's plate is a drawn key of only the marks that plate uses.
+  entry in the Archive, and a medication's page no longer repeats that with
+  "Everything that holds…" and "Its entry in the Archive" links (M3, which has no
+  Archive entry, keeps the first). Under each medication's plate is a drawn key of only the marks that plate uses.
   The pages no longer carry the title subtitle, the hall descriptions, the keyboard hints
   or the sentence restating a target's figure.
 - **Two Ledger format studies in `docs/ledger-studies/`**, kept as reference for what to

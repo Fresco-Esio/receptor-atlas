@@ -17,7 +17,7 @@
         <p class="does">${cap(actWord(b)).match(/^[AEIOU]/) ? 'An' : 'A'} ${term(termFor(b), esc(actWord(b)))} here, holding at pKᵢ ${fmt(b.pki)} across ${b.n === 1 ? 'one measurement' : word(b.n) + ' measurements'}.</p>
         ${s ? `<p class="state">${short ? `Toward ${esc(s.title)}, stopping short of it` : esc(s.title)}</p><ul>${s.presentation.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ul>`
             : `<p class="state">${esc(t.def)}.</p>`}
-        <p class="more"><a href="${U.t(t)}">Everything that holds ${t.label}</a>${U.archive(t) ? `<a href="${U.archive(t)}">Its entry in the Archive</a>` : ''}</p>
+        ${U.archive(t) ? '' : `<p class="more"><a href="${U.t(t)}">Everything that holds ${t.label}</a></p>`}
       </div>
     </section>`;
   }
