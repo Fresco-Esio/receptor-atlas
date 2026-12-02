@@ -19,6 +19,9 @@ const VOLUME_PAGES = [
   'receptor-function.html',
   'neuroreceptor_pharmacology_explorer_dashboard.html',
   'neuroreceptor_clinical_table.html',
+  'cabinet.html',
+  'cabinet-medication.html',
+  'cabinet-target.html',
 ];
 
 // data file -> the live endpoint it must mirror.
@@ -67,9 +70,19 @@ for (const [file, endpoint] of DATA) {
   });
 }
 
-test('the shell ships as index.html alongside the three volume pages', async () => {
+test('the shell ships as index.html alongside the volume pages', async () => {
   for (const f of ['index.html', ...VOLUME_PAGES])
     assert.ok((await stat(join(outDir, f))).isFile(), `${f} should exist in dist`);
+});
+
+test('every page a published page links to is published too', async () => {
+  const dead = [];
+  for (const page of (await readdir(outDir)).filter(f => f.endsWith('.html'))) {
+    const html = await readFile(join(outDir, page), 'utf8');
+    for (const m of html.matchAll(/href="([\w-]+\.html)[^"]*"/g))
+      try { await stat(join(outDir, m[1])); } catch { dead.push(`${page} -> ${m[1]}`); }
+  }
+  assert.deepEqual(dead, []);
 });
 
 test('the Desk editor is excluded and nothing links to it', async () => {

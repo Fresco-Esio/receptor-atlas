@@ -65,6 +65,7 @@ const VOLUME_PAGES = [
   'receptor-function.html',                          // Archive
   'neuroreceptor_pharmacology_explorer_dashboard.html', // Cabinet
   'neuroreceptor_clinical_table.html',               // Ledger
+  'cabinet.html', 'cabinet-medication.html', 'cabinet-target.html', // the Cabinet by medication
 ];
 const STANDALONE_PAGES = ['receptor-atlas-demo.html']; // no /api calls; copied as-is
 const SHELL = 'the-receptor-atlas.html';               // served at / -> index.html
@@ -137,6 +138,8 @@ export async function publish(db, outDir) {
   //    it at /. Its iframe/link paths are relative and resolve inside dist/.
   const shell = scrubDeskLink(await readFile(join(PUBLIC, SHELL), 'utf8'));
   await writeFile(join(outDir, 'index.html'), shell);
+  //    Also under its own name: every page's way back to the Atlas links to that.
+  await writeFile(join(outDir, SHELL), shell);
 
   // 4. Fully standalone pages, verbatim.
   for (const page of STANDALONE_PAGES)
@@ -148,7 +151,7 @@ export async function publish(db, outDir) {
   await copyFile(join(HERE, '..', 'desk', 'desk.html'), join(outDir, 'desk', 'index.html'));
 
   // 5. Guard the invariant: nothing in the published bundle may reference the Desk.
-  for (const page of ['index.html', ...VOLUME_PAGES, ...STANDALONE_PAGES]) {
+  for (const page of ['index.html', SHELL, ...VOLUME_PAGES, ...STANDALONE_PAGES]) {
     const html = await readFile(join(outDir, page), 'utf8');
     if (html.includes('the-conservators-desk'))
       throw new Error(`publish: ${page} still references the Conservator's Desk`);

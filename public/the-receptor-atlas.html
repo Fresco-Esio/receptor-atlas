@@ -270,7 +270,7 @@
   .wf-section.lit .wf-section-head { color: var(--vermilion); }
   .wf-section.lit .wf-section-head::before { background: var(--vermilion); border-color: var(--vermilion); }
   .wf-item { position: relative; display: block; width: 100%; text-align: left;
-    background: transparent; border: 0; cursor: pointer; color: var(--bone-dim);
+    background: transparent; border: 0; cursor: pointer; color: var(--bone-dim); text-decoration: none;
     font-family: var(--body); font-size: 0.9rem;
     padding: 0.34rem 0.8rem 0.34rem 1.5rem; border-radius: 0 2px 2px 0;
     transition: color 0.2s var(--ease), background-color 0.2s var(--ease), padding-left 0.2s var(--ease); }
@@ -458,7 +458,7 @@
   .vol-enter { display: inline-flex; align-items: center; gap: 0.7rem; margin-top: 1.7rem;
     font-family: var(--mono); font-size: var(--lbl); letter-spacing: 0.2em;
     text-transform: uppercase; color: var(--bone);
-    background: transparent; border: 0; cursor: pointer; padding: 0;
+    background: transparent; border: 0; cursor: pointer; padding: 0; text-decoration: none;
     transition: color 0.3s var(--ease), gap 0.3s var(--ease); }
   .vol-enter .arr { color: var(--vermilion); transition: transform 0.4s var(--ease); }
   .vol-enter:hover { color: var(--vermilion); gap: 1.1rem; }
@@ -763,9 +763,9 @@
           <div class="vol-kicker">Volume II · Pharmacology</div>
           <h2>The Receptor Cabinet</h2>
           <div class="vol-rule"></div>
-          <p class="vol-desc">The working dashboard. Browse each receptor's binding profile in the Cabinet, compare agents across a ten-axis affinity matrix in the Catalogue, and ground it all in the mechanism Primer.</p>
-          <div class="vol-tags"><span class="vol-tag">Cabinet</span><span class="vol-tag">Catalogue · matrix</span><span class="vol-tag">Primer</span></div>
-          <button class="vol-enter" data-enter="cabinet">Open the Cabinet <span class="arr" aria-hidden="true">→</span></button>
+          <p class="vol-desc">The medications, in twelve halls. Each one has a page showing which of sixteen targets it holds, how tightly, and what it does there; each target has a page listing everything that holds it.</p>
+          <div class="vol-tags"><span class="vol-tag">12 halls</span><span class="vol-tag">Medication → target</span><span class="vol-tag">Side by side</span></div>
+          <a class="vol-enter" href="cabinet.html">Open the Cabinet <span class="arr" aria-hidden="true">→</span></a>
         </div>
         <div class="vol-fig" aria-hidden="true">
           <svg aria-hidden="true" viewBox="0 0 200 160" fill="none">
@@ -845,11 +845,20 @@
     },
     cabinet: {
       numeral: "II", name: "The Receptor Cabinet", short: "Cabinet", face: "what binds it", room: "umber",
-      file: "neuroreceptor_pharmacology_explorer_dashboard.html",
+      page: "cabinet.html", // pages of its own, outside the frame
       stations: [
-        { label: "Cabinet · explorer", station: "cabinet" },
-        { label: "Catalogue · binding matrix", station: "catalogue" },
-        { label: "Primer · the spectrum", station: "primer" }
+        { label: "Hall I · SSRIs", href: "cabinet.html#ssri" },
+        { label: "Hall II · SNRIs & atypicals", href: "cabinet.html#adatyp" },
+        { label: "Hall III · Tricyclics", href: "cabinet.html#tca" },
+        { label: "Hall IV · Second-generation antipsychotics", href: "cabinet.html#sga" },
+        { label: "Hall V · First-generation antipsychotics", href: "cabinet.html#fga" },
+        { label: "Hall VI · Stimulants & ADHD", href: "cabinet.html#stim" },
+        { label: "Hall VII · Anxiolytics & hypnotics", href: "cabinet.html#anx" },
+        { label: "Hall VIII · Opioids & OUD", href: "cabinet.html#opioid" },
+        { label: "Hall IX · Psychedelics & novel agents", href: "cabinet.html#psy" },
+        { label: "Hall X · Adrenergic agents", href: "cabinet.html#adren" },
+        { label: "Hall XI · Dopamine agonists", href: "cabinet.html#da" },
+        { label: "Hall XII · Cholinergic & antihistamine", href: "cabinet.html#antichol" }
       ]
     },
     ledger: {
@@ -868,18 +877,18 @@
      volumes, with the volumes that hold it. Keys are the canonical names
      each volume's bridge translates into its own local target. */
   const SPECIMENS = {
-    "5ht1a":  { label: "5-HT1A",  sys: "5ht",    in: ["archive","ledger"] },
+    "5ht1a":  { label: "5-HT1A",  sys: "5ht",    in: ["archive","cabinet","ledger"] },
     "5ht2a":  { label: "5-HT2A",  sys: "5ht",    in: ["archive","cabinet","ledger"] },
-    "5ht2c":  { label: "5-HT2C",  sys: "5ht",    in: ["archive","ledger"] },
+    "5ht2c":  { label: "5-HT2C",  sys: "5ht",    in: ["archive","cabinet","ledger"] },
     "sert":   { label: "SERT",    sys: "5ht",    in: ["archive","cabinet","ledger"] },
     "d1":     { label: "D1",      sys: "da",     in: ["archive","ledger"] },
     "d2":     { label: "D2",      sys: "da",     in: ["archive","cabinet","ledger"] },
-    "dat":    { label: "DAT",     sys: "da",     in: ["archive","ledger"] },
+    "dat":    { label: "DAT",     sys: "da",     in: ["archive","cabinet","ledger"] },
     "alpha1": { label: "α1",      sys: "ne",     in: ["archive","cabinet","ledger"] },
     "alpha2": { label: "α2",      sys: "ne",     in: ["archive","cabinet","ledger"] },
     "beta1":  { label: "β1",      sys: "ne",     in: ["archive","cabinet","ledger"] },
     "net":    { label: "NET",     sys: "ne",     in: ["archive","cabinet","ledger"] },
-    "nmda":   { label: "NMDA",    sys: "glu",    in: ["archive","cabinet","ledger"] },
+    "nmda":   { label: "NMDA",    sys: "glu",    in: ["archive","ledger"] },
     "gaba_a": { label: "GABA-A",  sys: "gaba",   in: ["archive","cabinet","ledger"] },
     "m1":     { label: "M1",      sys: "ach",    in: ["archive","cabinet","ledger"] },
     "m3":     { label: "M3",      sys: "ach",    in: ["cabinet"] },
@@ -919,11 +928,14 @@
       head.addEventListener("click", () => enterVolume(id));
       sec.appendChild(head);
       v.stations.forEach((st) => {
-        const item = document.createElement("button");
+        const item = document.createElement(st.href ? "a" : "button");
         item.className = "wf-item";
-        item.type = "button";
         item.textContent = st.label;
-        item.addEventListener("click", () => enterVolume(id, { station: st.station }));
+        if (st.href) item.href = st.href;
+        else {
+          item.type = "button";
+          item.addEventListener("click", () => enterVolume(id, { station: st.station }));
+        }
         sec.appendChild(item);
       });
       c.appendChild(sec);
@@ -1103,11 +1115,22 @@
     if (f && f.contentWindow) { try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
   }
 
+  /* ---- the Cabinet is pages of its own: a specimen opens its target page, a drug its medication page ---- */
+  const CABINET_TARGET = { "5ht1a": "serotonin_5ht1a", "5ht2a": "serotonin_5ht2a", "5ht2c": "serotonin_5ht2c", sert: "sert", net: "net", dat: "dat",
+    d2: "dopamine_d2", alpha1: "alpha_1", alpha2: "alpha_2", beta1: "beta_1", h1: "histamine_h1", m1: "muscarinic_m1", m3: "muscarinic_m3", gaba_a: "gaba_a", mu: "mu_opioid" };
+  const NOT_IN_CABINET = new Set(["Doxazosin", "Metoprolol", "Modafinil", "Lorazepam", "Flumazenil", "Fentanyl"]); // search names with no drawer
+  function cabinetHref(opts) {
+    if (opts.drug) return "cabinet-medication.html?m=" + opts.drug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (opts.subject && CABINET_TARGET[opts.subject]) return "cabinet-target.html?t=" + CABINET_TARGET[opts.subject];
+    return VOLUMES.cabinet.page;
+  }
+
   /* ---- enter / switch a volume with a crossfade ---- */
   function enterVolume(id, opts) {
     opts = opts || {};
     const v = VOLUMES[id];
     if (!v) return;
+    if (v.page) { location.href = cabinetHref(opts); return; }
     closeIndex();
     dismissCoach();
 
@@ -1382,7 +1405,8 @@
     if (!e) return;
     const t = navTarget(e);
     closeSearch();
-    if (t) enterVolume(t.vol, { subject: t.subject });
+    if (t && t.vol === "cabinet" && e.k === "drug" && !NOT_IN_CABINET.has(e.t)) enterVolume("cabinet", { drug: e.t });
+    else if (t) enterVolume(t.vol, { subject: t.subject });
   }
 
   document.getElementById("findBtn").addEventListener("click", openSearch);
@@ -1449,7 +1473,7 @@
   }
 
   /* ---- rotunda choreography ---- */
-  document.querySelectorAll(".vol-enter").forEach(btn =>
+  document.querySelectorAll("button.vol-enter").forEach(btn =>
     btn.addEventListener("click", () => enterVolume(btn.dataset.enter)));
 
   const hero = document.querySelector(".hero");

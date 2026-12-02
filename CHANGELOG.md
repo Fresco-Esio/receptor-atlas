@@ -35,6 +35,25 @@ reader who wrote a number down needs to know it moved.
 
 ### Added
 
+- **The Cabinet is rebuilt as pages of its own, and the Atlas now opens them in place of
+  the old Cabinet:** `cabinet.html` (title plate and twelve halls),
+  `cabinet-medication.html?m=clozapine` (one medication, or two with `&with=quetiapine`)
+  and `cabinet-target.html?t=dopamine_d2`. They are built around the catalogue, in the
+  Archive's manner, and show the same binding values from the same API. Volume II's card
+  ("Open the Cabinet"), its timeline node, the `#vol/cabinet` route and the index (one
+  station per hall) all lead here. A search hit on a medication opens that medication's
+  page and a hit on a receptor opens its target page; anything the new pages do not carry
+  opens the halls. The old dashboard file stays in the build because the seed and the
+  roster are read from it, but nothing in the Atlas links to it. After editing the
+  Cabinet volume's roster, run `node scripts/cabinet-data.mjs`.
+  Spacing is a fixed rhythm rather than a share of the window's height. A medication's
+  head now lists what it does, one line per action with the targets beside it
+  ("Blocks · H1 8.6, 5-HT2A 8.5, D2 7.7"), instead of a run-on sentence. The head, the
+  ruled column of targets below it, and a target page's head all share one two-column
+  split, so the text starts on the same line throughout; the column grids share one
+  gap. Under each medication's plate is a drawn key of only the marks that plate uses.
+  The pages no longer carry the title subtitle, the hall descriptions, the keyboard hints
+  or the sentence restating a target's figure.
 - **Two Ledger format studies in `docs/ledger-studies/`**, kept as reference for what to
   bring into Volume III: a surface-receptor tutorial and "The Operable Ledger", which
   traces receptor action to presentation through operable rooms (onset, adaptation and

@@ -19,6 +19,9 @@ const PUBLISHED = [
   // the most hours in, and it is where the type floor drifted furthest before the
   // redesign. Holding it to the same three rules is the point of having them.
   'the-conservators-desk.html',
+  // The Cabinet by medication.
+  'cabinet.html', 'cabinet-medication.html', 'cabinet-target.html',
+  ...['cabinet.css', 'cabinet.js', 'figures.js', 'home.js', 'medication.js', 'target.js'].map(f => `assets/cabinet/${f}`),
 ];
 
 const read = page => readFileSync(new URL(`../public/${page}`, import.meta.url), 'utf8');
