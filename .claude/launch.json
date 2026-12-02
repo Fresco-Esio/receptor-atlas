@@ -4,16 +4,51 @@
     {
       "name": "atlas",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["server.js"],
+      "runtimeArgs": [
+        "server.js"
+      ],
       "port": 3100,
-      "env": { "PORT": "3100" }
+      "env": {
+        "PORT": "3100"
+      }
     },
     {
       "name": "atlas-dist",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-dist.js"],
+      "runtimeArgs": [
+        "scripts/serve-dist.js"
+      ],
       "port": 4180,
-      "env": { "PORT": "4180" }
+      "env": {
+        "PORT": "4180"
+      }
+    },
+    {
+      "name": "brain-editor",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "docs/superpowers/mockups/bench-v4/figures/studio/editor/serve.mjs",
+        "4190"
+      ],
+      "port": 4190
+    },
+    {
+      "name": "bench-arrange",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "docs/superpowers/mockups/bench-v4/final-v5/serve.mjs",
+        "4192"
+      ],
+      "port": 4192
+    },
+    {
+      "name": "vector-tracer",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "docs/superpowers/mockups/tools/vector-tracer/serve.mjs",
+        "4191"
+      ],
+      "port": 4191
     }
   ]
 }

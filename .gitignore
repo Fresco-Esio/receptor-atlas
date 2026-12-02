@@ -25,3 +25,6 @@ KiDatabase_*.xlsx
 
 # reference PDFs (copyrighted journal articles — never publish)
 references/
+
+# impeccable hook cache (rewritten every session)
+.impeccable/hook.cache.json
