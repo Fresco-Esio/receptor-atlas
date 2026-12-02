@@ -93,6 +93,36 @@ reader who wrote a number down needs to know it moved.
 
 ### Changed
 
+- **The Atlas is one site now, not three volumes.** A receptor's information used to be
+  split across an Archive entry, a Cabinet target page and a Ledger row, each behind its
+  own landing page. There are now two kinds of page and one front page:
+  - **Front page** (`/`): a search box, the receptors by system and the medications by
+    class. Typing narrows both lists; Enter opens the first match.
+  - **A receptor's page** (`receptor-function.html#/entry/7`): the Archive entry's name,
+    figure and summary, then the medications that bind it grouped by what they do there
+    with their pKi, then baseline, excess and deficit from the clinical rows. A receptor
+    with no binding data or no clinical row leaves that section out.
+  - **A medication's page**: as before. A target's name and its label on the plate open
+    the receptor's page. M3 has binding data but no receptor entry, so it is not a link.
+  No displayed value changed; the same numbers appear in fewer places.
+
+### Removed
+
+- The three-volume shell, the Archive and Cabinet landing pages, the Cabinet's target
+  pages and the Ledger table as pages of the site. Old addresses are not redirected. The
+  old dashboard and clinical table files stay in `public/` as the seed's sources and are
+  no longer published.
+- From a receptor's page: the long body text, the presentation line, the tags, the figure
+  caption, the entry number, the magnifier over the figure, the cross-volume rail and the
+  slide-out index. The text fields stay in the database and the Desk marks them "not
+  shown on the site".
+- Labels that repeated what they sat on: hall numerals and counts, "one receptor, three
+  volumes", medication numbers, the decorative rail. "Neuromodulators & Other Gates" is
+  now "Other Neuromodulators".
+- The Desk says "Summary", "Clinical picture" and "Claim" where it said Abstract,
+  "Ledger · Volume III" and "Cabinet claim".
+
+
 - The edits file the converter writes orders its maps the way the database export does,
   so a publish from the page and one from `desk:pull` are byte-identical.
 - The published pages fetch their data with `cache: 'no-store'`. GitHub Pages lets a

@@ -15,17 +15,18 @@ median of all human values), shown as **pKi**; agonist/antagonist direction is c
 separately by IUPHAR/BPS. See [`scripts/sourcing/README.md`](scripts/sourcing/README.md)
 for the rules and how to refresh them.
 
-## The three volumes
+## The pages
 
-| Volume | Page | What it answers |
+| Page | File | What it shows |
 |---|---|---|
-| I · Archive | `receptor-function.html` | What a receptor does |
-| II · Cabinet | `neuroreceptor_pharmacology_explorer_dashboard.html` | What binds it |
-| III · Ledger | `neuroreceptor_clinical_table.html` | How it presents |
+| Front page | `receptor-function.html` (published as `index.html`) | A search, the receptors by system, the medications by class |
+| A receptor | `receptor-function.html#/entry/7` | What it does, which medications bind it and how tightly, and what excess and deficit look like |
+| A medication | `cabinet-medication.html?m=clozapine` | Which targets it holds, how tightly, and what it does there; `&with=quetiapine` sets a second beside it |
 
-`the-receptor-atlas.html` is the shell that wraps all three and is published as
-`index.html`. The Cabinet's Binding Affinity Plate currently holds **92 agents across 16
-targets**, 729 measured cells.
+`neuroreceptor_pharmacology_explorer_dashboard.html` and `neuroreceptor_clinical_table.html`
+are no longer pages of the site. They stay in `public/` because the seed and
+`scripts/cabinet-data.mjs` read the roster and the clinical rows from them. The roster
+holds **92 agents across 16 targets**, 729 measured cells.
 
 ## Run it
 
