@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cabinet · Catalogue study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../public/assets/tokens.css">
+<link rel="stylesheet" href="catalogue.css">
+</head>
+<body>
+  <a class="back" href="../../../../public/the-receptor-atlas.html">↩ Atlas</a>
+
+  <main class="page">
+  <header class="mast">
+    <div class="mast-title">
+      <h1>The Cabinet</h1>
+      <p class="mast-key" id="mast-key">
+        Ninety-two medications, sixteen targets. Each line is one binding, and the taller it stands the tighter the drug holds
+        (<button type="button" class="term" data-term="affinity">affinity</button>).
+        Its colour is what the drug does there: <span class="k-ag">activates</span>,
+        <span class="k-an">blocks</span>, <span class="k-ri">stops reuptake</span> or <span class="k-pa">partly activates or modulates</span>.
+        A <span class="k-un">hairline</span> binds but no one has recorded what it does; a bare rule was tested and nothing bound.
+      </p>
+    </div>
+    <label class="find">
+      <span class="sr">Find a medication</span>
+      <input id="find" type="search" placeholder="Find a medication" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </label>
+  </header>
+
+  <div class="register" id="register">
+    <section class="target-note" id="target-note" hidden aria-live="polite" aria-labelledby="tn-name"></section>
+
+    <div class="ruler" id="ruler" role="toolbar" aria-label="Targets: choose one to rank every medication against it"></div>
+
+    <div class="rows" id="rows">
+      <div class="band" id="band" aria-hidden="true"></div>
+      <div class="band band-fix" id="band-fix" aria-hidden="true"></div>
+    </div>
+  </div>
+  </main>
+
+  <footer class="foot">
+    An educational reference, not a dosing or treatment guide. Each Kᵢ is the median of the human values PDSP holds for that pair; actions are IUPHAR/BPS. Confirm figures against primary literature before any high-stakes use.
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <aside class="note" id="note" role="note" hidden></aside>
+
+  <script src="data.js"></script>
+  <script src="catalogue.js"></script>
+</body>
+</html>
