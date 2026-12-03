@@ -2,7 +2,8 @@
 // static site under dist/, deployable to any plain static host with no server and
 // no database behind it.
 //
-// The public volume pages already run offline: each embeds its full dataset and
+// The public pages (the front page with the receptor pages inside it, and the
+// medication page) already run offline: each embeds its full dataset and
 // only *overlays* live values via fetch('/api/...'), inside a try/catch that keeps
 // the embedded data when the API is unreachable. So publishing is two moves:
 //   1. Emit the five read-only API payloads as static JSON (reusing the exact same
@@ -90,7 +91,7 @@ function injectShim(html) {
   return html.replace('<head>', '<head>\n' + SHIM);
 }
 
-// Remove the shell's link to the Conservator's Desk — the editor is local-only and
+// Remove any link from the front page to the Conservator's Desk — the editor is local-only and
 // must not appear on the public site. Matches the whole <a href="…desk…">…</a>.
 function scrubDeskLink(html) {
   return html.replace(/<a\b[^>]*href="the-conservators-desk\.html"[^>]*>[\s\S]*?<\/a>\s*/i, '');
@@ -135,7 +136,7 @@ export async function publish(db, outDir) {
     await writeFile(join(outDir, page), html);
   }
 
-  // 3. The shell, minus the Desk affordance, as index.html so a static host serves
+  // 3. The front page, minus any Desk affordance, as index.html so a static host serves
   //    it at /. Its iframe/link paths are relative and resolve inside dist/.
   //    It is already written under its own name in step 2, which is what pages link to.
   const shell = scrubDeskLink(await readFile(join(outDir, SHELL), 'utf8'));

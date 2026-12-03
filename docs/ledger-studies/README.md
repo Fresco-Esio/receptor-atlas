@@ -1,5 +1,10 @@
 # Ledger studies
 
+> Written before 2.0.0 (2026-12-02), when the Ledger was its own volume. Its clinical rows
+> now appear on each receptor's page as "In deficit / At baseline / In excess". Read
+> "the Ledger" below as that section, and ignore references to the viewport-fit shell and
+> the Volume-Boundary Rule, which went with the old pages.
+
 Two standalone pages built in a claude.ai conversation in October 2026, kept here as
 reference while deciding what to bring into the Clinical Ledger. Neither is published by
 `npm run snapshot`, and neither is in the page list `test/design-conformance.test.js`

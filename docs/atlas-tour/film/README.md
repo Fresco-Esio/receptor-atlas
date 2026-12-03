@@ -1,5 +1,9 @@
 # The tour film
 
+> This tour and film show the three-volume Atlas as it was before 2.0.0 (2026-12-02). The
+> site is now one front page, receptor pages and medication pages. The film is kept as a
+> record; it would need re-shooting to show the current site.
+
 `atlas-tour.mp4` is a 1920 × 1080, 30 fps, silent H.264 film of the Receptor Atlas for a
 reviewing attending: real footage of the live site with animated cards between, captions
 instead of a voice, about 4 minutes 55 seconds. Design note:

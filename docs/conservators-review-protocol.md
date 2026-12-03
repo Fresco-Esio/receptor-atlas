@@ -1,7 +1,15 @@
 # The Conservator's Review Protocol
 
 **Status:** working standard, v1. Derived from the serotonin hall pass of 2026-08-19.
-**Applies to:** every specimen in the Archive, and by extension the Cabinet and Ledger.
+**Applies to:** every receptor entry.
+
+> **Since 2.0.0 (2026-12-02) the Archive, Cabinet and Ledger are one site.** A receptor's
+> page shows, from the fields this protocol covers, only the `abstract` (now called the
+> Summary), the receptor class, the ligand and the signal, followed by its binding and its
+> clinical rows. `body`, `presentation`, `tags` and the figure caption are still stored and
+> still reviewed here, but are not displayed. Where this document says Archive, Cabinet or
+> Ledger, read: the receptor's summary, the binding data, and the clinical rows. The scope
+> test below still decides which of those three a sentence belongs to.
 
 The desk already tells you *what* to tick. It does not tell you what "verified" means,
 what belongs in which field, or when a source is enough. This is that missing half.

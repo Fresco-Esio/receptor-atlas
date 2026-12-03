@@ -5,8 +5,8 @@
 A small local app: a Node + SQLite server that serves the Receptor Atlas and the
 Conservator's Desk, with one database (`db/atlas.db`) as the single source of truth.
 
-The public site is a read-only snapshot of the three volumes, rebuilt automatically on
-every push (see [`DEPLOY.md`](DEPLOY.md)). The Conservator's Desk — the review and
+The public site is a read-only snapshot of two pages (a front page that also holds every
+receptor's page, and a medication page), rebuilt automatically on every push (see [`DEPLOY.md`](DEPLOY.md)). The Conservator's Desk — the review and
 editing tool — is deliberately **not** published: it writes to the database, so it only
 runs locally, and your review marks never leave your machine.
 
@@ -19,14 +19,27 @@ for the rules and how to refresh them.
 
 | Page | File | What it shows |
 |---|---|---|
-| Front page | `receptor-function.html` (published as `index.html`) | A search, the receptors by system, the medications by class |
-| A receptor | `receptor-function.html#/entry/7` | What it does, which medications bind it and how tightly, and what excess and deficit look like |
+| Front page | `receptor-function.html` (published as `index.html`) | A search, the twelve medication classes, and one drawn membrane on which the chosen medication's binding is drawn; below, every receptor as its drawn figure, by system |
+| A receptor | `receptor-function.html#/entry/7` | What it does; a strip and columns of the medications that bind it, by action, with pKi; the receptor drawn blocked, at rest and activated over deficit, baseline and excess |
 | A medication | `cabinet-medication.html?m=clozapine` | Which targets it holds, how tightly, and what it does there; `&with=quetiapine` sets a second beside it |
 
 `neuroreceptor_pharmacology_explorer_dashboard.html` and `neuroreceptor_clinical_table.html`
 are no longer pages of the site. They stay in `public/` because the seed and
 `scripts/cabinet-data.mjs` read the roster and the clinical rows from them. The roster
-holds **92 agents across 16 targets**, 729 measured cells.
+holds **92 agents across 16 targets**, 729 measured cells. After editing the roster in the
+dashboard file, run `node scripts/cabinet-data.mjs`; a test fails if the medication page's
+embedded copy (`public/assets/cabinet/data.js`) has drifted.
+
+The code for the two pages:
+
+| File | What it is |
+|---|---|
+| `public/receptor-function.html` | Front page and receptor pages in one file (hash-routed), so opening a receptor keeps the figure-flight transition |
+| `public/cabinet-medication.html` + `public/assets/cabinet/` | The medication page: `cabinet.js` (roster, search, index), `medication.js` (the page), `figures.js` (every drawing, shared with the receptor page), `cabinet.css`, `data.js` (generated) |
+
+A receptor is tied to its binding column by two maps that must stay inverse, `ENTRY` in
+`figures.js` and `ENTRY_TARGET` in `receptor-function.html`; `test/cabinet-pages.test.js`
+checks them. Muscarinic M3 has binding data but no receptor entry.
 
 ## Run it
 
@@ -203,7 +216,7 @@ attribution is the only piece missing.
 | Command | What it does |
 |---|---|
 | `npm start` | Run the server on port 3000 (same as `start.bat`, without the browser/auto-setup). Override with `PORT`. |
-| `npm test` | Run the suite (`node --test`). 244 tests. |
+| `npm test` | Run the suite (`node --test`). 282 tests. It rewrites `db/curator-state.json` with fixture data: copy the file aside first and restore it after. |
 | `npm run migrate` | Build `db/atlas.db` from seed data, then lay your saved work back over it. **Seed-only**: the seed is a no-op if the database already holds receptors. |
 | `npm run snapshot` | Export the static, backend-free site into `dist/`. |
 | `npm run preview` | Serve `dist/` to check the snapshot before publishing. |
@@ -261,14 +274,15 @@ with "Device or resource busy".
 ### Re-sourcing the affinities
 
 The pipeline in `scripts/sourcing/` fetches, filters, and splices the numbers into the
-Cabinet. It is the only thing that should ever write `AFF_AGENTS`. Read
+roster in `neuroreceptor_pharmacology_explorer_dashboard.html` (the old Cabinet page, kept
+as the seed's source). It is the only thing that should ever write `AFF_AGENTS`. Read
 [`scripts/sourcing/README.md`](scripts/sourcing/README.md) before running it: the
 filtering rules are what make the columns comparable, and changing one moves published
 values.
 
-After a re-source, check that `PETAL_MAX` in the Cabinet still covers the new maximum.
-`npm test` fails if it does not, because the rose clamps silently and would otherwise
-draw the tightest binder short.
+After a re-source, run `node scripts/cabinet-data.mjs` so the medication page's embedded
+roster matches, and check that `PETAL_MAX` in the dashboard file still covers the new
+maximum (`npm test` fails if it does not).
 
 ## Documentation
 
@@ -280,9 +294,11 @@ draw the tightest binder short.
 | [`DEPLOY.md`](DEPLOY.md) | Publishing to GitHub Pages |
 | [`docs/BACKEND-PRIMER.md`](docs/BACKEND-PRIMER.md) | Plain-English explainer of Node, SQLite, and `better-sqlite3`, for someone new to backends |
 | [`scripts/sourcing/README.md`](scripts/sourcing/README.md) | Where every affinity number comes from and the rules that filter it |
-| `docs/` | Dated design and implementation records, kept as history rather than current reference |
+| [`docs/conservators-review-protocol.md`](docs/conservators-review-protocol.md) | How one receptor entry is reviewed and sourced |
+| `docs/superpowers/specs/2026-12-02-merged-site-design.md` | Why the three volumes became one site, and what was agreed |
+| `docs/` | Dated design and implementation records, kept as history rather than current reference. Anything dated before 2026-12-02 describes the three-volume Atlas |
 
 Three rules in `DESIGN.md` are enforced by `test/design-conformance.test.js` across every
-published page: one label type step (0.6875rem), no side-stripe accent borders, and no em
+published page, the two unpublished source pages and the old Desk: one label type step (0.6875rem), no side-stripe accent borders, and no em
 dashes in copy. They are tested because each had already drifted on a page nobody was
 checking.

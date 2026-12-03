@@ -33,30 +33,68 @@ reader who wrote a number down needs to know it moved.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-02
+
+The Atlas becomes one site. Until now a receptor's information was split across three
+volumes (an Archive entry, a Cabinet page and a Ledger row), each behind its own landing
+page, with a shell wrapping them. There are now two kinds of page, a receptor and a
+medication, behind one front page. This is a major version because published addresses
+changed and are not redirected. **No displayed value changed**: the same numbers appear in
+fewer places.
+
+### Changed
+
+- **Front page** (`/`): the title, a search box and one drawn membrane with the sixteen
+  measured targets set in it. A medication draws its binding across the membrane: a few
+  well-known ones in turn, then whichever one you type, arrow to, or point at. The twelve
+  medication classes run in a row above the membrane; choosing one lists its medications.
+  Below, every receptor is shown as its drawn figure, grouped by system.
+- **A receptor's page** (`receptor-function.html#/entry/7`) now holds everything about
+  that receptor:
+  - the name, figure and short summary, with class, endogenous ligand and signal;
+  - a strip with one line per medication, longer the tighter it holds, grouped by action
+    (hovering a line names it);
+  - the medications that bind it in columns by what they do there, each with its pKi.
+    Medications that bind with no action recorded in this collection are named in one
+    line under the columns, as are those tested and found not to bind;
+  - the receptor drawn blocked, at rest and activated, over what deficit, baseline and
+    excess look like (from the clinical rows).
+  A receptor with no binding data or no clinical row leaves that section out. The state
+  drawings are not shown for transporters or for receptors outside the binding roster.
+- **A medication's page** (`cabinet-medication.html?m=clozapine`, or two side by side
+  with `&with=quetiapine`) replaces the old Cabinet dashboard: one drawn plate of what
+  the medication holds across the sixteen targets, a drawn key of only the marks that
+  plate uses, then each target it holds tightly with what it does there. A target's name
+  and its label on the plate open the receptor's page. M3 has binding data but no
+  receptor entry, so it is not a link.
+- "Neuromodulators & Other Gates" is now "Other Neuromodulators".
+- The Desk says "Summary", "Clinical picture" and "Claim" where it said Abstract,
+  "Ledger · Volume III" and "Cabinet claim", and marks the fields the site no longer
+  shows.
+- The edits file the converter writes orders its maps the way the database export does,
+  so a publish from the page and one from `desk:pull` are byte-identical.
+- The published pages fetch their data with `cache: 'no-store'`. GitHub Pages lets a
+  browser keep `data/*.json` for ten minutes, so a reload right after a publish could show
+  the old text; it now always shows what the site holds.
+- The Desk's publish receipt no longer shows the date (`last published a1b2c3d · date`); it
+  shows whether the site has the publish yet.
+
+### Removed
+
+- The three-volume shell, the Archive and Cabinet landing pages and the Ledger table as
+  pages of the site. Old addresses (`the-receptor-atlas.html`, `#vol/...`) are not
+  redirected. The old dashboard and clinical table files stay in `public/` because the
+  seed and `scripts/cabinet-data.mjs` read the roster and the clinical rows from them;
+  they are no longer published. After editing the roster in the dashboard file, run
+  `node scripts/cabinet-data.mjs`.
+- From a receptor's page: the long body text, the presentation line, the tags, the figure
+  caption, the entry number, the magnifier over the figure, the cross-volume rail and the
+  slide-out index. The text fields stay in the database and stay editable in the Desk.
+- Labels that repeated what they sat on: hall numerals and counts, "one receptor, three
+  volumes", medication numbers, the decorative rails, keyboard hints.
+
 ### Added
 
-- **The Cabinet is rebuilt as pages of its own, and the Atlas now opens them in place of
-  the old Cabinet:** `cabinet.html` (title plate and twelve halls),
-  `cabinet-medication.html?m=clozapine` (one medication, or two with `&with=quetiapine`)
-  and `cabinet-target.html?t=dopamine_d2`. They are built around the catalogue, in the
-  Archive's manner, and show the same binding values from the same API. Volume II's card
-  ("Open the Cabinet"), its timeline node, the `#vol/cabinet` route and the index (one
-  station per hall) all lead here. A search hit on a medication opens that medication's
-  page and a hit on a receptor opens its target page; anything the new pages do not carry
-  opens the halls. The old dashboard file stays in the build because the seed and the
-  roster are read from it, but nothing in the Atlas links to it. After editing the
-  Cabinet volume's roster, run `node scripts/cabinet-data.mjs`.
-  Spacing is a fixed rhythm rather than a share of the window's height. A medication's
-  head now lists what it does, one line per action with the targets beside it
-  ("Blocks · H1 8.6, 5-HT2A 8.5, D2 7.7"), instead of a run-on sentence. The head, the
-  ruled column of targets below it, and a target page's head all share one two-column
-  split, so the text starts on the same line throughout; the column grids share one
-  gap. A receptor's name, on a medication's page or as a target page's title, opens its
-  entry in the Archive, and a medication's page no longer repeats that with
-  "Everything that holds…" and "Its entry in the Archive" links (M3, which has no
-  Archive entry, keeps the first). Under each medication's plate is a drawn key of only the marks that plate uses.
-  The pages no longer carry the title subtitle, the hall descriptions, the keyboard hints
-  or the sentence restating a target's figure.
 - **Two Ledger format studies in `docs/ledger-studies/`**, kept as reference for what to
   bring into Volume III: a surface-receptor tutorial and "The Operable Ledger", which
   traces receptor action to presentation through operable rooms (onset, adaptation and
@@ -90,57 +128,6 @@ reader who wrote a number down needs to know it moved.
   until the site reports the new commit or a later one built on it, then "live on the
   site" with a link to the edited Archive entry and a "Live on the site." toast. A receipt
   left "rebuilding" gets one more look when the page next loads.
-
-### Changed
-
-- **The Atlas is one site now, not three volumes.** A receptor's information used to be
-  split across an Archive entry, a Cabinet target page and a Ledger row, each behind its
-  own landing page. There are now two kinds of page and one front page:
-  - **Front page** (`/`): the title, a search box and one drawn membrane with the sixteen
-    measured targets set in it. A medication draws its binding across the membrane: a few
-    well-known ones in turn, then whichever one you type or arrow to in the search.
-    The twelve medication classes run in a row above the membrane; choosing one lists
-    its medications, and pointing at a name draws it. Below, every receptor is shown as
-    its drawn figure, grouped by system.
-  - **A receptor's page** (`receptor-function.html#/entry/7`): the Archive entry's name,
-    figure and summary, then the medications that bind it grouped by what they do there
-    with their pKi, then baseline, excess and deficit from the clinical rows. A receptor
-    with no binding data or no clinical row leaves that section out.
-    Over the columns runs the strip from the Cabinet's target pages: one line per
-    medication, longer the tighter it holds, grouped by action; hovering a line names it.
-    Above deficit, baseline and excess the receptor is drawn blocked, at rest and
-    activated (not for transporters, or receptors outside the roster). Medications that
-    bind with no action recorded in this collection are named in one line under the
-    columns instead of filling an "Effect unrecorded" column.
-  - **A medication's page**: as before, without the list of actions beside the name
-    ("Blocks · H1 8.6 …"), which repeated the plate under it. A target's name and its label on the plate open
-    the receptor's page. M3 has binding data but no receptor entry, so it is not a link.
-  No displayed value changed; the same numbers appear in fewer places.
-
-### Removed
-
-- The three-volume shell, the Archive and Cabinet landing pages, the Cabinet's target
-  pages and the Ledger table as pages of the site. Old addresses are not redirected. The
-  old dashboard and clinical table files stay in `public/` as the seed's sources and are
-  no longer published.
-- From a receptor's page: the long body text, the presentation line, the tags, the figure
-  caption, the entry number, the magnifier over the figure, the cross-volume rail and the
-  slide-out index. The text fields stay in the database and the Desk marks them "not
-  shown on the site".
-- Labels that repeated what they sat on: hall numerals and counts, "one receptor, three
-  volumes", medication numbers, the decorative rail. "Neuromodulators & Other Gates" is
-  now "Other Neuromodulators".
-- The Desk says "Summary", "Clinical picture" and "Claim" where it said Abstract,
-  "Ledger · Volume III" and "Cabinet claim".
-
-
-- The edits file the converter writes orders its maps the way the database export does,
-  so a publish from the page and one from `desk:pull` are byte-identical.
-- The published pages fetch their data with `cache: 'no-store'`. GitHub Pages lets a
-  browser keep `data/*.json` for ten minutes, so a reload right after a publish could show
-  the old text; it now always shows what the site holds.
-- The Desk's publish receipt no longer shows the date (`last published a1b2c3d · date`); it
-  shows whether the site has the publish yet.
 
 ### Fixed
 
@@ -548,7 +535,8 @@ publicly readable since 0.5.0; this is the release that makes it defensible.
 The 0.x entries were reconstructed from git history after the fact and are **not tagged**,
 so they carry no compare links. Every release from 1.0.0 on is tagged as it ships.
 
-[Unreleased]: https://github.com/Fresco-Esio/receptor-atlas/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Fresco-Esio/receptor-atlas/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Fresco-Esio/receptor-atlas/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/Fresco-Esio/receptor-atlas/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Fresco-Esio/receptor-atlas/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Fresco-Esio/receptor-atlas/releases/tag/v1.0.0

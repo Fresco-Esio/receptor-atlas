@@ -1,6 +1,21 @@
 # One site: receptors and medications
 
-Date: 2026-12-02. Status: agreed with the owner in conversation; awaiting review of this note.
+Date: 2026-12-02. Status: built and released the same day as 2.0.0.
+
+**What changed during the build**, after the owner saw it running:
+
+- The front page is not "two lists side by side". The owner found that cluttered, "more
+  like an index than an intro". It opens on a search, a row of the twelve medication
+  classes and one live plate that draws the chosen medication's binding. Receptors follow
+  below as drawn figures. A version with medications folded at the bottom was also
+  rejected because finding a medication took too long.
+- A receptor's page gained the affinity strip and the three state drawings from the
+  Cabinet's target pages, at the owner's request.
+- "Effect unrecorded" is one line under the binding columns, not a column, because it
+  means "not recorded here", not "no known effect".
+- The list of actions beside a medication's name was removed as a repeat of its plate.
+
+The sections below are the note as first agreed.
 
 ## Why
 
