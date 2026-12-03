@@ -1,5 +1,5 @@
 // The static publish snapshot must be a faithful, server-free copy of the public
-// site: every data file byte-for-byte what the live API returns, the shell served
+// site: every data file byte-for-byte what the live API returns, the front page served
 // as index.html, the Desk editor left out entirely, and each volume page rewired
 // to read the bundled JSON instead of /api. We seed one temp-file DB and read it
 // two ways — through publish() and through the live server — so any drift between
@@ -15,7 +15,7 @@ import { migrate } from '../scripts/migrate.js';
 import { createServer } from '../server.js';
 import { publish, verifyAssetRefs } from '../scripts/publish.js';
 
-const VOLUME_PAGES = [
+const PAGES = [
   'receptor-function.html',
   'cabinet-medication.html',
 ];
@@ -67,7 +67,7 @@ for (const [file, endpoint] of DATA) {
 }
 
 test('the front page ships as index.html alongside the pages', async () => {
-  for (const f of ['index.html', ...VOLUME_PAGES])
+  for (const f of ['index.html', ...PAGES])
     assert.ok((await stat(join(outDir, f))).isFile(), `${f} should exist in dist`);
 });
 
@@ -84,11 +84,11 @@ test('every page a published page links to is published too', async () => {
 test('the Desk editor is excluded and nothing links to it', async () => {
   await assert.rejects(stat(join(outDir, 'the-conservators-desk.html')), 'Desk must not be published');
   const index = await readFile(join(outDir, 'index.html'), 'utf8');
-  assert.ok(!index.includes('the-conservators-desk'), 'shell must not link to the Desk');
+  assert.ok(!index.includes('the-conservators-desk'), 'the front page must not link to the Desk');
 });
 
 test('each volume page reroutes /api to the bundled JSON', async () => {
-  for (const f of VOLUME_PAGES) {
+  for (const f of PAGES) {
     const html = await readFile(join(outDir, f), 'utf8');
     assert.ok(html.includes('Published snapshot'), `${f} should carry the shim marker`);
     assert.ok(html.includes("'/api/atlas/cabinet': 'data/cabinet.json'"), `${f} should map the API paths`);
@@ -126,7 +126,7 @@ test('publish fails when a page references a missing asset', async () => {
 test('the shim fetches bundled data with cache: no-store', async () => {
   // GitHub Pages sends max-age=600; without no-store a reload after a publish can show
   // the old data for ten minutes.
-  for (const f of VOLUME_PAGES) {
+  for (const f of PAGES) {
     const html = await readFile(join(outDir, f), 'utf8');
     assert.ok(html.includes("cache: 'no-store'"), `${f} shim should request data with cache: 'no-store'`);
   }

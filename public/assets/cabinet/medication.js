@@ -1,13 +1,21 @@
-/* cabinet-medication.html: one medication, or two set side by side. */
+/* Builds a medication's page: cabinet-medication.html?m=<slug>, or two side by side with
+   &with=<slug>. From the top: name, the plate (FIG.plate) with its key, a section for each
+   target it holds and acts on, a box of facts, previous and next.
+   Side by side, the sections give way to three columns comparing the two.
+   Short names used throughout: a, z = the medication and the one beside it; t = a target;
+   b = a binding { pki, n (measurements), act, actFull }.                                    */
 (() => {
   const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, measured, termFor, actWord, verb, term, here, keys, page, width } = CAB;
 
+  // a target's name as a link to its page, with the pKi if it was measured
   const tlink = x => { const to = U.t(x.t), inner = `${x.t.label}${x.b && x.b.n ? ` <span>${fmt(x.b.pki)}</span>` : ''}`; return to ? `<a href="${to}">${inner}</a>` : `<span>${inner}</span>`; };
+  // the clinical state a binding pushes toward: blocking -> deficit, anything else -> excess
   function stateFor(t, b) {
     const rx = RX[t.id]; if (!rx || !b.act) return null;
     return b.act === 'an' ? rx.understimulated : rx.overstimulated;
   }
-  function holdHTML({ t, b, i }, k) {
+  // one target the medication holds: the receptor drawn with it in place, and what follows
+  function holdHTML({ t, b, i }) {
     const s = stateFor(t, b), rx = RX[t.id], f = FIG.form(b);
     const short = f === 'partial';
     return `<section class="hold reveal">
@@ -32,6 +40,7 @@
       ${z ? `<li class="pair-mark"><span class="marks">${FIG.formMark('rise', { small: true })}${FIG.formMark('rise', { small: true, twin: true })}</span><span><b>${esc(a.name)}</b> <b class="b">${esc(z.name)}</b></span></li>` : ''}
       ${marks.map(([k, t, l]) => li(FIG.formMark(k, { small: true }), term(t, cap(l)))).join('')}</ul>`;
   }
+  // side by side: where the two agree, where they part, and what only one holds (pKi 6.5 or tighter)
   function compareSay(a, z) {
     const rows = T.map(t => ({ t, x: a.b[t.id], y: z.b[t.id] }));
     const both = rows.filter(r => r.x?.n > 0 && r.y?.n > 0 && r.x.pki >= 6.5 && r.y.pki >= 6.5);
@@ -53,14 +62,16 @@
         <p>${z.name}: ${only('y', 'x').slice(0, 6).map(r => pv(r, 'y')).join(', ') || 'nothing the other lacks'}.</p></div>
     </section>`;
   }
-  // What it does, a line to each action, the action with the tightest hold first (pKᵢ 7 or tighter).
-  function readsHTML(a) {
+  // The sentence beside the name. Only a medication with no strong hold needs one;
+  // otherwise the plate says it and this returns ''.
+  function ledeHTML(a) {
     const m = measured(a);
     if (!m.length) return '<p class="lede">No measured binding at any of these sixteen targets.</p>';
     const strong = m.filter(x => x.b.pki >= 7);
     if (!strong.length) return `<p class="lede">Nothing held tighter than pKᵢ 7; its strongest hold is ${m[0].t.label} at ${fmt(m[0].b.pki)}.</p>`;
     return '';
   }
+  // the sentence beside two names: the sharpest difference, or else what they share
   function compareLede(a, z) {
     const r = T.map(t => ({ t, x: a.b[t.id], y: z.b[t.id] })).filter(q => q.x?.act && q.y?.act && q.x.n > 0 && q.y.n > 0 && Math.min(q.x.pki, q.y.pki) >= 6.5)
       .sort((p, q) => q.x.pki + q.y.pki - p.x.pki - p.y.pki);
@@ -69,18 +80,19 @@
     if (same.length) { const d = same[0].x.pki - same[0].y.pki; return `They act alike at ${list(same.slice(0, 3).map(q => q.t.label))}${Math.abs(d) >= .5 ? `, though ${d > 0 ? low(a.name) : low(z.name)} holds ${same[0].t.label} more tightly` : ''}.`; }
     return 'No recorded action in common at the targets they hold most tightly.';
   }
-  function specimenHTML(a, z) {
+  // the whole page
+  function pageHTML(a, z) {
     const g = GROUP[a.g], m = measured(a), k = AG.indexOf(a), prev = AG[k - 1], next = AG[k + 1];
     const strong = m.filter(x => x.b.pki >= 6.5), reads = strong.filter(x => x.b.act).slice(0, 4);
     const unrec = strong.filter(x => !x.b.act), weak = m.filter(x => x.b.pki < 6.5);
     const none = T.filter(t => a.b[t.id] && a.b[t.id].n === 0), never = T.filter(t => !a.b[t.id]);
     const name = esc(a.name);
     return `
-      <div class="topline"><a href="${U.home}">← Receptor Atlas</a>${z ? `<span><a href="${U.m(z)}">Turn to ${esc(z.name)}</a> · <a href="${U.m(a)}">Put it away</a></span>` : ''}</div>
+      <nav class="topline" aria-label="Back"><a href="${U.home}">← Receptor Atlas</a>${z ? `<span><a href="${U.m(z)}">Turn to ${esc(z.name)}</a> · <a href="${U.m(a)}">Put it away</a></span>` : ''}</nav>
       <article>
         <header class="spec-head">
           ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1></div>`}
-          ${z ? `<p class="lede">${esc(compareLede(a, z))}</p>` : readsHTML(a)}
+          ${z ? `<p class="lede">${esc(compareLede(a, z))}</p>` : ledeHTML(a)}
         </header>
         <figure class="membrane reveal"><div id="plate"></div>
           <figcaption>${keyHTML(a, z)}
@@ -96,28 +108,31 @@
           <dt>Source</dt><dd>${m.length ? `${m.reduce((s, x) => s + x.b.n, 0)} human measurements, PDSP KiDB; actions IUPHAR/BPS` : 'No human binding in PDSP KiDB for these targets'}</dd>
         </dl>
         <nav class="walk" aria-label="Neighbouring medications">
-          ${prev ? `<a href="${U.m(prev)}"><b>← ${esc(prev.name)}</b></a>` : '<span></span>'}
-          ${next ? `<a href="${U.m(next)}"><b>${esc(next.name)} →</b></a>` : '<span></span>'}
+          ${prev ? `<a href="${U.m(prev)}"><span>← ${esc(prev.name)}</span></a>` : '<span></span>'}
+          ${next ? `<a href="${U.m(next)}"><span>${esc(next.name)} →</span></a>` : '<span></span>'}
         </nav>
       </article>`;
   }
 
   let a, z;
+  // read the address, write the page; false when it names no medication
   function draw() {
     a = BY[param('m')]; if (!a) return false;
     z = BY[param('with')]; if (!z || z === a) z = null;
     here.a = a;
     document.body.dataset.room = WALL[a.g];
     document.title = `${z ? `${a.name} and ${z.name}` : a.name} · Receptor Atlas`;
-    $('view').innerHTML = specimenHTML(a, z);
+    $('view').innerHTML = pageHTML(a, z);
     return true;
   }
+  // the plate is laid out in pixels, so it is drawn after the markup and again on resize
   function figures() {
     const amp = Math.round(Math.max(105, Math.min(190, (innerHeight - 500) / 2)));
     $('plate').innerHTML = FIG.plate(a, T, width(), { amp, twin: z, label: `${a.name}, its hold on sixteen targets` });
   }
   page(draw, figures);
 
+  // left and right arrows step through the medications; Esc puts the second away, or goes back
   keys.step = d => { if (!a || z) return; const n = AG[AG.indexOf(a) + d]; if (n) location.href = U.m(n); };
   keys.escape = () => { location.href = a && z ? U.m(a) : U.home; };
 })();

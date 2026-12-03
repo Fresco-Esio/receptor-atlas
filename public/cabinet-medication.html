@@ -11,9 +11,12 @@
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/cabinet/cabinet.css">
+<!-- Hold the first paint until the scripts have drawn the page (the #drawn marker below them),
+     so the move from one medication to the next has something to morph into. -->
 <link rel="expect" href="#drawn" blocking="render">
 </head>
-<body data-room="atrium" data-view="m">
+<body data-room="atrium">
+<!-- The Index: every medication and receptor, behind a button. Filled by cabinet.js. -->
 <button type="button" class="tab" id="indexTab" aria-expanded="false" aria-controls="index">Index</button>
 
 <nav class="index" id="index" aria-label="Index" inert>
@@ -23,10 +26,13 @@
   <div class="index-list" id="indexList"></div>
 </nav>
 
+<!-- The page itself, written by medication.js. -->
 <main id="view"></main>
+<!-- What a dotted term means, placed beside the term when it is clicked. -->
 <aside class="note" id="note" role="note" hidden></aside>
 <noscript><p>This page is drawn by script, so it needs JavaScript to be on.</p></noscript>
 
+<!-- data.js is generated (node scripts/cabinet-data.mjs); figures.js draws; cabinet.js sets up; medication.js builds the page. -->
 <script src="assets/cabinet/data.js"></script>
 <script src="assets/cabinet/figures.js"></script>
 <script src="assets/cabinet/cabinet.js"></script>

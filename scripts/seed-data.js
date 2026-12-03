@@ -159,6 +159,9 @@ export const RX=[
  quiz:"How do DORAs treat insomnia differently from benzodiazepines mechanistically?"}
 ];
 
+// "Volume" is the database's word for one kind of content about a receptor: 'archive' is
+// its text, 'cabinet' its binding values, 'ledger' its clinical row. The site showed these
+// as three separate volumes until 2.0.0; the names live on in the schema and the API paths.
 // Cross-volume id aliases: each row is [volume, alias,
 // receptor_id]: the `alias` is the id that volume's own embedded data uses, and
 // `receptor_id` is the canonical DB id. A volume page fetches /api/atlas/:volume

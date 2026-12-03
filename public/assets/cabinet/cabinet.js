@@ -1,20 +1,22 @@
-/* The medication page's roster and its words, the search, the Index, margin notes, and the
-   overlay of live binding data.
+/* What a medication's page needs before it can draw: the roster and its lookups, small text
+   helpers, the Index panel, margin notes, shared keys, and the overlay of live binding data.
      cabinet-medication.html?m=<slug>    one medication   (&with=<slug> sets a second beside it)
-   Receptors and the front page live in receptor-function.html.                              */
+   medication.js builds the page itself from what this file returns as window.CAB.
+   The front page and the receptors' pages are in receptor-function.html.
+   ("cabinet" in the file names is left over from the volume this page replaced.)             */
 window.CAB = (() => {
-  const C = window.CATALOGUE, T = C.targets;
-  const RX = Object.fromEntries(C.receptors.map(r => [r.id, r]));
+  const C = window.CATALOGUE, T = C.targets;                   // the roster from data.js, and its sixteen targets
+  const RX = Object.fromEntries(C.receptors.map(r => [r.id, r])); // target id -> its clinical text
   const $ = id => document.getElementById(id);
-  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  // the wall colour for each medication class (body[data-room] in cabinet.css)
   const WALL = { ssri: 'celestial', adatyp: 'cobalt', tca: 'umber', sga: 'oxblood', fga: 'vault', stim: 'cobalt', anx: 'verdigris', opioid: 'umber', psy: 'celestial', adren: 'cobalt', da: 'oxblood', antichol: 'verdigris' };
-  const TWALL = { sert: 'celestial', serotonin_5ht1a: 'celestial', serotonin_5ht2a: 'celestial', serotonin_5ht2c: 'celestial', dat: 'oxblood', dopamine_d2: 'oxblood', dopamine_d3: 'oxblood', net: 'cobalt', alpha_1: 'cobalt', alpha_2: 'cobalt', beta_1: 'cobalt', gaba_a: 'verdigris', histamine_h1: 'umber', muscarinic_m1: 'umber', muscarinic_m3: 'umber', mu_opioid: 'umber' };
-  const TRANSPORTERS = new Set(['sert', 'net', 'dat']);
   const HOME = 'receptor-function.html';
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- small text helpers ---------- */
   const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
   WORDS.push('seventeen', 'eighteen', 'nineteen');
   const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  // word(3) -> 'three';  low('Clozapine') -> 'clozapine' (acronyms kept);  list(['a','b','c']) -> 'a, b and c'
   const word = n => WORDS[n] || (n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + WORDS[n % 10] : '') : String(n));
   const low = n => /^[A-Z]{2}/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
   const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -32,7 +34,8 @@ window.CAB = (() => {
   const param = k => new URLSearchParams(location.search).get(k) || '';
 
   /* ---------- the roster ---------- */
-  const G = C.groups.map((g, i) => ({ ...g, i, roman: ROMAN[i] }));
+  // G: the classes in order.  AG: every medication, in class order.  BY: slug -> medication.
+  const G = C.groups.map((g, i) => ({ ...g, i }));
   const GROUP = Object.fromEntries(G.map(g => [g.id, g]));
   let agents = C.agents;
   const AG = [], BY = {};
@@ -59,13 +62,15 @@ window.CAB = (() => {
     } catch (e) { return false; } // offline: keep the embedded roster
   })();
 
-  const no3 = a => String(a.no).padStart(3, '0');
+  // a medication's measured bindings, tightest first
   const measured = a => T.map((t, i) => ({ t, i, b: a.b[t.id] })).filter(x => x.b && x.b.n > 0).sort((x, y) => y.b.pki - x.b.pki);
 
-  /* ---------- words ---------- */
+  /* ---------- words for an action ----------
+     termFor: which margin note explains it.  actWord: the noun.  verb: what it does to the target. */
   const termFor = b => ({ thread: 'uncurated', pam: 'pam', partial: 'partial', inverse: 'inverse', rise: 'agonist', hang: b.act === 'ri' ? 'reuptake' : 'antagonist' }[FIG.form(b)]);
   const actWord = b => !b.act ? 'action unrecorded' : b.actFull === 'Inhibition' ? 'reuptake inhibitor' : b.actFull.toLowerCase();
   const verb = b => !b.act ? '' : FIG.form(b) === 'pam' ? 'boosts' : FIG.form(b) === 'partial' ? 'partly activates' : FIG.form(b) === 'inverse' ? 'quiets' : { ag: 'activates', an: 'blocks', ri: 'stops reuptake at', pa: 'partly activates' }[b.act];
+  // margin notes: title, what it means, an example
   const GLOSS = {
     affinity: ['Affinity', 'How tightly a drug holds its target, written as pKᵢ: each step up is ten times tighter. A pKᵢ of 9 binds at nanomolar concentrations; 6 needs a thousand times more drug.', 'Affinity says nothing about what the drug does once bound.'],
     antagonist: ['Antagonist', 'Occupies the receptor and produces no response of its own, so its effect is whatever the natural signal would have done.', 'Naloxone and prazosin are neutral antagonists.'],
@@ -78,8 +83,8 @@ window.CAB = (() => {
   };
   const term = (key, text) => `<button type="button" class="term" data-term="${key}" aria-expanded="false">${text}</button>`;
 
-
-
+  /* Matches for the Index's search box: names that start with the query, then a word inside
+     the name, then anywhere. */
   function search(q) {
     q = q.trim().toLowerCase(); if (!q) return null;
     const rank = n => { n = n.toLowerCase(); return n.startsWith(q) ? 0 : n.split(/[\s-]+/).some(w => w.startsWith(q)) ? 1 : q.length > 2 && n.includes(q) ? 2 : 9; };
@@ -89,15 +94,17 @@ window.CAB = (() => {
     return { drugs, targets, groups };
   }
 
+  // a .reveal block draws itself the first time it scrolls into view
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .12 });
 
-  /* ---------- the index ---------- */
-  const here = { a: null, t: null, hall: () => null }; // the page says where it is
+  /* ---------- the Index: every medication by class, then the receptors ----------
+     `choosing` is set while the visitor picks a second medication to set beside the first. */
+  const here = { a: null }; // the medication on the page, set by medication.js
   const index = $('index'), ixFind = $('indexFind');
   let choosing = null, openGroup = null;
   function renderIndex() {
     const q = ixFind.value, r = search(q);
-    const cur = openGroup ?? (here.a ? here.a.g : here.hall());
+    const cur = openGroup ?? here.a?.g;
     const href = a => choosing ? U.m(choosing, a) : U.m(a);
     const items = as => as.map(a => `<a href="${href(a)}"${here.a?.slug === a.slug ? ' class="at" aria-current="page"' : ''}>${esc(a.name)}</a>`).join('');
     let html = G.map(g => {
@@ -107,7 +114,7 @@ window.CAB = (() => {
       return `<div class="ix${r || cur === g.id ? ' open' : ''}"><button type="button" class="ix-head" data-g="${g.id}" aria-expanded="${!!(r || cur === g.id)}"><span>${esc(g.label)}</span><span>${r ? as.length : n}</span></button><div class="ix-items">${items(as)}</div></div>`;
     }).join('');
     const ts = choosing ? [] : (r ? r.targets : T).filter(t => U.t(t));
-    if (ts.length) html += `<div class="ix${r || cur === 'targets' || here.t ? ' open' : ''}"><button type="button" class="ix-head" data-g="targets" aria-expanded="${!!(r || cur === 'targets' || here.t)}"><span>Receptors</span><span>${ts.length}</span></button><div class="ix-items">${ts.map(t => `<a href="${U.t(t)}">${t.label}</a>`).join('')}</div></div>`;
+    if (ts.length) html += `<div class="ix${r || cur === 'targets' ? ' open' : ''}"><button type="button" class="ix-head" data-g="targets" aria-expanded="${!!(r || cur === 'targets')}"><span>Receptors</span><span>${ts.length}</span></button><div class="ix-items">${ts.map(t => `<a href="${U.t(t)}">${t.label}</a>`).join('')}</div></div>`;
     $('indexList').innerHTML = html || `<p class="index-empty">Nothing matches “${esc(q)}”.</p>`;
     $('indexAsk').hidden = !choosing;
     if (choosing) $('indexAsk').textContent = `Set ${choosing.name} beside`;
@@ -147,20 +154,20 @@ window.CAB = (() => {
   }
   function closeNote() { note.hidden = true; noteFor?.setAttribute('aria-expanded', 'false'); noteFor = null; }
 
-  /* ---------- clicks and keys every page shares ---------- */
+  /* ---------- clicks and keys ---------- */
   document.addEventListener('click', e => {
     const tm = e.target.closest('.term'); if (tm) return openNote(tm);
     if (!e.target.closest('.note')) closeNote();
     if (e.target.closest('#beside')) { choosing = here.a; openIndex(true); renderIndex(); return; }
-    if (index.classList.contains('open') && !e.target.closest('.index, .tab, .rail-edge')) closeIndex();
+    if (index.classList.contains('open') && !e.target.closest('.index, .tab')) closeIndex();
   });
   addEventListener('scroll', closeNote, { passive: true });
   addEventListener('pageshow', e => { if (e.persisted) { closeIndex(); closeNote(); } });
 
-  const keys = {}; // a page may add: slash(), escape(), step(direction), row(direction)
+  const keys = {}; // medication.js adds escape() and step(direction)
   document.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
-    if (e.key === '/' && !typing) { e.preventDefault(); if (!keys.slash?.()) openIndex(true); return; }
+    if (e.key === '/' && !typing) { e.preventDefault(); openIndex(true); return; }
     if (e.key === 'Escape') {
       if (noteFor) { const b = noteFor; closeNote(); b.focus(); return; }
       if (index.classList.contains('open')) { closeIndex(); $('indexTab').focus({ preventScroll: true }); $('indexTab').blur(); return; }
@@ -168,10 +175,12 @@ window.CAB = (() => {
     }
     if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keys.step?.(e.key === 'ArrowRight' ? 1 : -1);
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') keys.row?.(e.key === 'ArrowDown' ? 1 : -1, e);
   });
 
-  /* ---------- a page of its own: draw now, and again if the live data differs ---------- */
+  /* ---------- drawing the page ----------
+     page(draw, figures): draw() writes the markup and returns false if the address names no
+     medication; figures() draws what needs a measured width. Both run at once from the embedded
+     roster, and again if the live data turns out to differ. */
   const view = $('view');
   function page(draw, figures) {
     const first = draw();
@@ -186,8 +195,9 @@ window.CAB = (() => {
   }
   function missing() {
     document.title = 'Not found · Receptor Atlas';
-    view.innerHTML = `<div class="topline"><a href="${HOME}">← Receptor Atlas</a></div><div class="absent"><h1>Not found</h1><p>No medication has that name. <a href="${HOME}">Go back to the list</a>.</p></div>`;
+    view.innerHTML = `<nav class="topline" aria-label="Back"><a href="${HOME}">← Receptor Atlas</a></nav><div class="absent"><h1>Not found</h1><p>No medication has that name. <a href="${HOME}">Go back to the list</a>.</p></div>`;
   }
+  // the width a plate may fill
   const width = () => Math.floor(view.clientWidth - parseFloat(getComputedStyle(view).paddingLeft) * 2);
 
   // Medication pages morph into one another; leaving for a receptor or the front page is a plain cut.
@@ -197,5 +207,5 @@ window.CAB = (() => {
     e.viewTransition.skipTransition();
   });
 
-  return { T, RX, $, G, GROUP, AG, BY, WALL, TWALL, TRANSPORTERS, U, still, word, low, cap, esc, list, fmt, slug, param, no3, measured, termFor, actWord, verb, term, search, seen, here, renderIndex, live, keys, page, width };
+  return { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, measured, termFor, actWord, verb, term, here, keys, page, width };
 })();

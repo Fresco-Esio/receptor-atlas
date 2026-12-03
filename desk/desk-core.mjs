@@ -11,6 +11,8 @@ export const CLINICAL_COLS = ['sys', 'name', 'cls', 'baseline', 'mech', 'over_js
 export const SOURCE_COLS = ['kind', 'authors', 'year', 'title', 'journal', 'pmid', 'doi', 'url', 'notes'];
 export const REVIEW_COLS = ['mechanism', 'affinity', 'clinical', 'citation', 'mastery', 'note'];
 export const REVIEW_MARKS = ['mechanism', 'affinity', 'clinical'];
+// The database's three kinds of content about a receptor: its text, its binding values, its
+// clinical row. The names are left from when the site showed them as three volumes.
 const VOLUMES = ['archive', 'cabinet', 'ledger'];
 
 const clone = o => JSON.parse(JSON.stringify(o));

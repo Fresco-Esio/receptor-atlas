@@ -79,6 +79,17 @@ fewer places.
 - The Desk's publish receipt no longer shows the date (`last published a1b2c3d · date`); it
   shows whether the site has the publish yet.
 
+- **The code was cleaned for the next person to work on it.** The two pages' stylesheets
+  and scripts lost what the removed pages had left behind (the receptor page's stylesheet
+  went from about 1,180 lines to 330, the medication page's from 265 to 170), every
+  comment was rewritten in the site's current words, and each file opens by saying what
+  it is for. Markup uses lists for lists, one `<main>` per page and labelled `<nav>` and
+  `<section>` elements. Nothing a visitor sees changed.
+- The old dashboard, clinical table, local Desk and walkthrough files each open with a note
+  saying they are not part of the published site and why they are kept.
+- The Desk names what the database holds for a receptor as "summary · binding · clinical
+  picture" under its name, not the old volume names.
+
 ### Removed
 
 - The three-volume shell, the Archive and Cabinet landing pages and the Ledger table as

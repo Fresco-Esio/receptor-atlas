@@ -1,22 +1,30 @@
-/* The Cabinet's engravings.
-   One drawing at three sizes: a medication as a membrane with sixteen targets set in it.
+/* Every drawing on the site that shows binding, as SVG strings. Used by both pages.
+   A medication is a membrane with the sixteen targets set in it:
      rises from the membrane   the drug activates that target
      hangs from it             the drug blocks it (a transporter is stopped)
      a thread through it       it binds; what it does has not been recorded
      bare membrane             tested, nothing bound
      no membrane               never tested
-   Length is affinity. Vermilion marks the tightest hold, as the Archive warms one helix per plate.
-   Receptor engravings are the Archive's own three archetypes, redrawn with the drug in place.
-   Membranes are laid out in real pixels, so a stroke is always one pixel wide. */
+   Length is affinity (pKi). Vermilion (class "warm") marks the tightest hold.
+   Membranes are laid out in real pixels, so a stroke is always one pixel wide.
+     FIG.plate()     one medication across the sixteen targets (front page, medication page)
+     FIG.strip()     every medication that binds one target (a receptor's page)
+     FIG.formMark()  one mark on a short membrane, for the key
+     FIG.receptor()  a receptor drawn at rest or with a drug in place
+     FIG.form()      which mark a binding gets;  FIG.receptorHref()  a target's page */
 window.FIG = (() => {
-  /* a target's page is its receptor entry; M3 has none */
+  /* target id -> the number of its receptor page. Must stay the inverse of ENTRY_TARGET in
+     receptor-function.html (test/cabinet-pages.test.js checks). M3 has no page. */
   const ENTRY = { serotonin_5ht1a: 1, serotonin_5ht2a: 2, serotonin_5ht2c: 3, sert: 5, dopamine_d2: 7, dopamine_d3: 8, dat: 9, alpha_1: 10, alpha_2: 11, beta_1: 12, net: 13, gaba_a: 16, muscarinic_m1: 18, histamine_h1: 20, mu_opioid: 21 };
   const receptorHref = t => ENTRY[t.id] ? `receptor-function.html#/entry/${ENTRY[t.id]}` : null;
   const FAMILIES = [3, 2, 3, 3, 1, 2, 1, 1]; // transporters, dopamine, serotonin, adrenergic, H1, muscarinic, GABA-A, mu
-  const GAP = 0.42, PMIN = 5, PMAX = 9.8;
+  const GAP = 0.42, PMIN = 5, PMAX = 9.8; // gap between families, in columns; the pKi range drawn
+  // pKi -> a length from 0.05 to 1
   const h01 = p => Math.max(0.05, Math.min(1, (p - PMIN) / (PMAX - PMIN)));
   const r1 = n => Math.round(n * 10) / 10;
 
+  /* Sixteen columns across W pixels, with a gap between families. u: one column's width.
+     xs: each column's centre. */
   function columns(W) {
     const u = W / (16 + GAP * (FAMILIES.length - 1)), xs = [], fam = [];
     let x = 0;
@@ -24,10 +32,11 @@ window.FIG = (() => {
     return { u, xs, fam };
   }
 
+  // a path and a circle that draw themselves in --draw-order
   const st = (cls, order, d) => `<path class="stroke${cls}" style="--draw-order:${order}" pathLength="1" d="${d}"/>`;
   const c = (cls, o, x, y, r) => `<circle class="stroke${cls}" style="--draw-order:${o}" pathLength="1" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`;
 
-  /* how a binding is drawn */
+  /* which mark a binding gets: thread, rise, partial, pam, hang or inverse */
   function form(b) {
     const f = (b.actFull || '').toLowerCase();
     if (!b.act) return 'thread';
@@ -38,7 +47,7 @@ window.FIG = (() => {
   }
   const hangs = k => k === 'hang' || k === 'inverse';
 
-  /* one binding. yt, yb: the two rails. L: length. r: half the hairpin's width */
+  /* one mark. yt, yb: the membrane's two lines. L: length. r: half the hairpin's width */
   function binding(kind, x, yt, yb, L, r, cls, order) {
     if (kind === 'thread') {
       if (yb - yt > 16) { // a label lies in the membrane, so the thread breaks around it
@@ -58,23 +67,13 @@ window.FIG = (() => {
     return out;
   }
 
+  // screened: tested at all.  tightest: index of the target held most tightly, or -1.
   const screened = b => b && (b.n > 0 || b.nc);
   function tightest(a, T) { let k = -1, best = 0; T.forEach((t, i) => { const b = a.b[t.id]; if (b && b.n > 0 && b.pki > best) { best = b.pki; k = i; } }); return k; }
 
-  /* the engraving in a catalogue row */
-  function row(a, T, W, H) {
-    const { u, xs } = columns(W), band = 5, yt = Math.floor((H - band) / 2) + 0.5, yb = yt + band, amp = yt - 8, warm = tightest(a, T);
-    let rails = '', marks = '';
-    T.forEach((t, i) => {
-      const b = a.b[t.id]; if (!screened(b)) return;
-      const x0 = r1(xs[i] - u / 2), x1 = r1(xs[i] + u / 2);
-      rails += `M${x0} ${yt} H${x1} M${x0} ${yb} H${x1} `;
-      if (b.n > 0) marks += binding(form(b), xs[i], yt, yb, h01(b.pki) * amp, 4.5, i === warm ? ' warm' : '', i % 4);
-    });
-    return `<svg class="memb" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="rail-line" d="${rails || 'M0 0'}"/>${marks}</svg>`;
-  }
-
-  /* the specimen plate: labels lie in the membrane, values stand at the tips */
+  /* One medication across the sixteen targets: labels lie in the membrane, values stand at the
+     tips. opts.amp: length in px of the tightest possible mark. opts.twin: a second medication
+     drawn beside the first in dashes. opts.label: the figure's accessible name. */
   function plate(a, T, W, opts = {}) {
     const { u, xs } = columns(W), amp = opts.amp || 150, band = 44, pad = 30;
     const twin = opts.twin;
@@ -111,8 +110,9 @@ window.FIG = (() => {
     return `<svg class="memb memb-plate" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${opts.label || ''}"><path class="rail-line" d="${rails || 'M0 0'}"/>${marks}<g class="twin">${twins.replaceAll(' pathLength="1"', '')}</g>${text}${links}</svg>`;
   }
 
-  /* everything that holds one target, set in one membrane */
-  function chandelier(groups, W) {
+  /* Every medication that binds one target, set in one membrane and grouped by action.
+     groups: [{ short, items: [{ name, slug, b }] }]. Each mark links to its medication. */
+  function strip(groups, W) {
     const amp = 132, band = 34, pad = 34, gap = 2.4;
     const need = g => g.short.length * 7.3 + 18;
     let step = 40;
@@ -138,7 +138,7 @@ window.FIG = (() => {
     return `<svg class="memb memb-ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Every medication measured here, by what it does and how tightly it holds"><path class="rail-line" d="${rails}"/>${marks}${text}<text class="fv readout" text-anchor="middle"></text></svg>`;
   }
 
-  /* the six forms, for the key */
+  /* one mark on a short membrane, for the key ('scale' draws three of rising length) */
   function formMark(k, { small, twin } = {}) {
     const H = small ? 62 : 96, yt = H / 2 - 2.5, yb = H / 2 + 2.5, L = small ? 22 : 34, r = small ? 4 : 5;
     let m = k === 'none' ? '' : k === 'scale' ? [[10, L * .26], [28, L * .62], [46, L]].map(([x, l]) => binding('rise', x, yt, yb, l, r, '', 1)).join('') : binding(k, 28, yt, yb, L, r, '', 1);
@@ -146,7 +146,9 @@ window.FIG = (() => {
     return `<svg class="memb" width="56" height="${H}" viewBox="0 0 56 ${H}" aria-hidden="true"><path class="rail-line" d="M0 ${yt} H56 M0 ${yb} H56"/>${m}</svg>`;
   }
 
-  /* ---------- the Archive's archetypes, with the drug in place ---------- */
+  /* ---------- a receptor with the drug in place ----------
+     Three structures in a 520 x 420 frame: a seven-helix receptor, a transporter, an ion
+     channel. kind is 'rest' or one of the forms above. */
   const rails2 = st(' faint', 0, 'M46 150 H474') + st(' faint', 0, 'M46 290 H474');
   function gpcr(kind, accent) {
     const xs = [110, 160, 210, 260, 310, 360, 410], top = 150, bot = 290;
@@ -181,10 +183,11 @@ window.FIG = (() => {
     if (kind !== 'rest') { const a = -Math.PI / 2 + Math.PI / 5; s += c(' warm', 6, cx + 150 * Math.cos(a), cy + 150 * Math.sin(a), 14); }
     return s + c('', 6, cx, cy, 40) + c(' warm', 7, cx, cy, open ? 26 : 9);
   }
+  // i picks which helix is drawn warm, so neighbouring figures differ
   function receptor(tid, kind, i) {
     const s = ['sert', 'net', 'dat'].includes(tid) ? transporter(kind) : tid === 'gaba_a' ? channel(kind) : gpcr(kind, [3, 5, 1, 4, 2, 6, 0][i % 7]);
     return `<svg class="eng" viewBox="0 0 520 420" aria-hidden="true">${s}</svg>`;
   }
 
-  return { columns, row, plate, chandelier, formMark, receptor, form, tightest, receptorHref };
+  return { plate, strip, formMark, receptor, form, receptorHref };
 })();

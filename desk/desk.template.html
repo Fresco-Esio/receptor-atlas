@@ -377,6 +377,9 @@ function renderPicker() {
 const HINT_KEY = 'atlas-desk-hint-dismissed';
 let hintOff = false;
 const hintDismissed = () => { if (hintOff) return true; try { return localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; } };
+// What the database holds for a receptor, in the site's words. The keys are the database's
+// `volume` names, left from when the site had three volumes.
+const HOLDS = { archive: 'summary', cabinet: 'binding', ledger: 'clinical picture' };
 const ARCHIVE_LABELS = { abstract: 'Abstract', presentation: 'Presentation (not shown on the site)', effect: 'Effect', receptor_class: 'Receptor class', ligand: 'Ligand', figure_caption: 'Figure caption (not shown on the site)' };
 const CLINICAL_LABELS = { sys: 'System', name: 'Name', cls: 'Class', baseline: 'Baseline', mech: 'Mechanism', stahl: 'Stahl', onset: 'Onset', time_course: 'Time course', over: 'Over', under: 'Under', agonists: 'Agonists', antagonists: 'Antagonists', risk_factors: 'Risk factors', monitoring: 'Monitoring' };
 const fid = path => 'f-' + path.replace('.', '-');
@@ -398,7 +401,7 @@ function render() {
   dropStaleSpans(id);   // spans are drawn from stored offsets; one whose text has moved away is removed, with a toast
   const v = view(); const ed = $('#editor');
   if (openKey && !v.sources.some(s => s.key === openKey)) openKey = null;
-  let html = `<div class="h-rx">${esc(v.label)}</div><div class="h-vol">${esc(v.volumes.join(' · '))}</div>`;
+  let html = `<div class="h-rx">${esc(v.label)}</div><div class="h-vol">${esc(v.volumes.map(x => HOLDS[x] || x).join(' · '))}</div>`;
   if (v.archive) {
     if (!spansOf(id).length && !hintDismissed()) html += `<div class="tiny hint" id="hint"><span>Select a sentence, then choose the source that supports it. Brackets and their cards appear as you go.</span><button type="button" data-hint-x aria-label="Dismiss the hint">×</button></div>`;
     html += fieldHTML('archive.abstract', 'Summary', v.archive.abstract, true, spanHTML(id, 'archive.abstract', v.archive.abstract || ''));

@@ -26,7 +26,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(HERE, '..', 'public');
 
 // data file -> how to build it from the DB. These mirror, one for one, the five
-// read-only GET endpoints the volume pages fetch (see the SHIM map below).
+// read-only GET endpoints the pages fetch (see the SHIM map below).
 function dataFiles(db) {
   return {
     'cabinet.json':          atlasVolume(db, 'cabinet'),
@@ -37,7 +37,7 @@ function dataFiles(db) {
   };
 }
 
-// Injected at the top of each volume page's <head>. Wraps window.fetch so the five
+// Injected at the top of each page's <head>. Wraps window.fetch so the five
 // known /api paths resolve to the bundled JSON instead. Paths are RELATIVE so the
 // bundle works at a domain root or a /repo/ subpath (e.g. GitHub Pages). Any other
 // URL passes straight through; a missing file still leaves the page's own offline
@@ -65,12 +65,12 @@ const SHIM = `<script>
 // The site is two pages: the front page with every receptor's page inside it, and the
 // medication page. The old dashboard and clinical table stay in public/ only as the
 // files the seed reads; they are not published.
-const VOLUME_PAGES = [
+const PAGES = [
   'receptor-function.html',   // front page and receptor pages
   'cabinet-medication.html',  // one medication, or two side by side
 ];
 const STANDALONE_PAGES = [];
-const SHELL = 'receptor-function.html';                // also served at / -> index.html
+const FRONT_PAGE = 'receptor-function.html';                // also served at / -> index.html
 
 // Shared CSS/JS that every page links RELATIVELY (assets/tokens.css, …). Copied
 // wholesale so the bundle is self-contained and works at a domain root or a
@@ -130,17 +130,17 @@ export async function publish(db, outDir) {
   await writeFile(join(outDir, 'data', 'build.json'),
     JSON.stringify({ commit: buildCommit(), builtAt: new Date().toISOString() }, null, 2));
 
-  // 2. Volume pages: reroute /api -> bundled JSON, keep everything else.
-  for (const page of VOLUME_PAGES) {
+  // 2. The pages: reroute /api -> bundled JSON, keep everything else.
+  for (const page of PAGES) {
     const html = injectShim(await readFile(join(PUBLIC, page), 'utf8'));
     await writeFile(join(outDir, page), html);
   }
 
   // 3. The front page, minus any Desk affordance, as index.html so a static host serves
-  //    it at /. Its iframe/link paths are relative and resolve inside dist/.
+  //    it at /. Its link paths are relative and resolve inside dist/.
   //    It is already written under its own name in step 2, which is what pages link to.
-  const shell = scrubDeskLink(await readFile(join(outDir, SHELL), 'utf8'));
-  await writeFile(join(outDir, 'index.html'), shell);
+  const front = scrubDeskLink(await readFile(join(outDir, FRONT_PAGE), 'utf8'));
+  await writeFile(join(outDir, 'index.html'), front);
 
   // 4. Fully standalone pages, verbatim.
   for (const page of STANDALONE_PAGES)
@@ -152,14 +152,14 @@ export async function publish(db, outDir) {
   await copyFile(join(HERE, '..', 'desk', 'desk.html'), join(outDir, 'desk', 'index.html'));
 
   // 5. Guard the invariant: nothing in the published bundle may reference the Desk.
-  for (const page of ['index.html', SHELL, ...VOLUME_PAGES, ...STANDALONE_PAGES]) {
+  for (const page of ['index.html', FRONT_PAGE, ...PAGES, ...STANDALONE_PAGES]) {
     const html = await readFile(join(outDir, page), 'utf8');
     if (html.includes('the-conservators-desk'))
       throw new Error(`publish: ${page} still references the Conservator's Desk`);
   }
 
   // 6. Guard the other invariant: no page may reference an asset we didn't ship.
-  await verifyAssetRefs(outDir, ['index.html', ...VOLUME_PAGES, ...STANDALONE_PAGES]);
+  await verifyAssetRefs(outDir, ['index.html', ...PAGES, ...STANDALONE_PAGES]);
 }
 
 // CLI: read the live DB as-is and build into dist/. Publishing is strictly a read
