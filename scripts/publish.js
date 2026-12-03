@@ -67,7 +67,7 @@ const SHIM = `<script>
 // files the seed reads; they are not published.
 const PAGES = [
   'receptor-function.html',   // front page and receptor pages
-  'cabinet-medication.html',  // one medication, or two side by side
+  'medication.html',  // one medication, or two side by side
 ];
 const STANDALONE_PAGES = [];
 const FRONT_PAGE = 'receptor-function.html';                // also served at / -> index.html

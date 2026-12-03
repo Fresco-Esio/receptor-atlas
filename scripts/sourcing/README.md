@@ -2,7 +2,7 @@
 
 How the binding-affinity roster gets its numbers. The roster lives in
 `public/neuroreceptor_pharmacology_explorer_dashboard.html` (the old Cabinet page, no longer
-published, kept as the seed's source); after a re-source run `node scripts/cabinet-data.mjs`
+published, kept as the seed's source); after a re-source run `node scripts/roster-data.mjs`
 so the medication page's embedded copy matches. Run these when you want to
 refresh the data, add drugs, or revisit a sourcing decision. Nothing here runs at app
 startup — the output is baked into `AFF_AGENTS` in the dashboard and seeded to the database.

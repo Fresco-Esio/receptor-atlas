@@ -1,14 +1,15 @@
 /* What a medication's page needs before it can draw: the roster and its lookups, small text
    helpers, the Index panel, margin notes, shared keys, and the overlay of live binding data.
-     cabinet-medication.html?m=<slug>    one medication   (&with=<slug> sets a second beside it)
-   medication.js builds the page itself from what this file returns as window.CAB.
+     medication.html?m=<slug>    one medication   (&with=<slug> sets a second beside it)
+   medication.js builds the page itself from what this file returns as window.MED.
    The front page and the receptors' pages are in receptor-function.html.
-   ("cabinet" in the file names is left over from the volume this page replaced.)             */
-window.CAB = (() => {
+   The binding values come from /api/atlas/cabinet/binding: "cabinet" is the database's name
+   for binding data (see scripts/seed-data.js), not a page.                                   */
+window.MED = (() => {
   const C = window.CATALOGUE, T = C.targets;                   // the roster from data.js, and its sixteen targets
   const RX = Object.fromEntries(C.receptors.map(r => [r.id, r])); // target id -> its clinical text
   const $ = id => document.getElementById(id);
-  // the wall colour for each medication class (body[data-room] in cabinet.css)
+  // the wall colour for each medication class (body[data-room] in medication.css)
   const WALL = { ssri: 'celestial', adatyp: 'cobalt', tca: 'umber', sga: 'oxblood', fga: 'vault', stim: 'cobalt', anx: 'verdigris', opioid: 'umber', psy: 'celestial', adren: 'cobalt', da: 'oxblood', antichol: 'verdigris' };
   const HOME = 'receptor-function.html';
 
@@ -28,7 +29,7 @@ window.CAB = (() => {
   /* ---------- addresses ---------- */
   const U = {
     home: HOME,
-    m: (a, z) => `cabinet-medication.html?m=${a.slug}${z ? `&with=${z.slug}` : ''}`,
+    m: (a, z) => `medication.html?m=${a.slug}${z ? `&with=${z.slug}` : ''}`,
     t: t => FIG.receptorHref(t),
   };
   const param = k => new URLSearchParams(location.search).get(k) || '';
@@ -202,7 +203,7 @@ window.CAB = (() => {
 
   // Medication pages morph into one another; leaving for a receptor or the front page is a plain cut.
   addEventListener('pageswap', e => {
-    if (!e.viewTransition || /\/cabinet(-\w+)?\.html$/.test(new URL(e.activation?.entry?.url || location.href).pathname)) return;
+    if (!e.viewTransition || /\/medication\.html$/.test(new URL(e.activation?.entry?.url || location.href).pathname)) return;
     e.viewTransition.ready.catch(() => {});
     e.viewTransition.skipTransition();
   });

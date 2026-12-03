@@ -21,24 +21,24 @@ for the rules and how to refresh them.
 |---|---|---|
 | Front page | `receptor-function.html` (published as `index.html`) | A search, the twelve medication classes, and one drawn membrane on which the chosen medication's binding is drawn; below, every receptor as its drawn figure, by system |
 | A receptor | `receptor-function.html#/entry/7` | What it does; a strip and columns of the medications that bind it, by action, with pKi; the receptor drawn blocked, at rest and activated over deficit, baseline and excess |
-| A medication | `cabinet-medication.html?m=clozapine` | Which targets it holds, how tightly, and what it does there; `&with=quetiapine` sets a second beside it |
+| A medication | `medication.html?m=clozapine` | Which targets it holds, how tightly, and what it does there; `&with=quetiapine` sets a second beside it |
 
 `neuroreceptor_pharmacology_explorer_dashboard.html` and `neuroreceptor_clinical_table.html`
 are no longer pages of the site. They stay in `public/` because the seed and
-`scripts/cabinet-data.mjs` read the roster and the clinical rows from them. The roster
+`scripts/roster-data.mjs` read the roster and the clinical rows from them. The roster
 holds **92 agents across 16 targets**, 729 measured cells. After editing the roster in the
-dashboard file, run `node scripts/cabinet-data.mjs`; a test fails if the medication page's
-embedded copy (`public/assets/cabinet/data.js`) has drifted.
+dashboard file, run `node scripts/roster-data.mjs`; a test fails if the medication page's
+embedded copy (`public/assets/site/data.js`) has drifted.
 
 The code for the two pages:
 
 | File | What it is |
 |---|---|
 | `public/receptor-function.html` | Front page and receptor pages in one file (hash-routed), so opening a receptor keeps the figure-flight transition |
-| `public/cabinet-medication.html` + `public/assets/cabinet/` | The medication page: `cabinet.js` (roster, search, index), `medication.js` (the page), `figures.js` (every drawing, shared with the receptor page), `cabinet.css`, `data.js` (generated) |
+| `public/medication.html` + `public/assets/site/` | The medication page: `medication-core.js` (roster, search, index), `medication.js` (the page), `figures.js` (every drawing, shared with the receptor page), `cabinet.css`, `data.js` (generated) |
 
 A receptor is tied to its binding column by two maps that must stay inverse, `ENTRY` in
-`figures.js` and `ENTRY_TARGET` in `receptor-function.html`; `test/cabinet-pages.test.js`
+`figures.js` and `ENTRY_TARGET` in `receptor-function.html`; `test/site-pages.test.js`
 checks them. Muscarinic M3 has binding data but no receptor entry.
 
 ## Run it
@@ -280,7 +280,7 @@ as the seed's source). It is the only thing that should ever write `AFF_AGENTS`.
 filtering rules are what make the columns comparable, and changing one moves published
 values.
 
-After a re-source, run `node scripts/cabinet-data.mjs` so the medication page's embedded
+After a re-source, run `node scripts/roster-data.mjs` so the medication page's embedded
 roster matches, and check that `PETAL_MAX` in the dashboard file still covers the new
 maximum (`npm test` fails if it does not).
 

@@ -25,7 +25,7 @@ ignored before the repo goes public.
 
 Note the distinction: **`npm run snapshot` publishes a fixed list**: `receptor-function.html`
 (the front page and every receptor's page, also written as `index.html`),
-`cabinet-medication.html`, the shared `assets/`, the data files and the hosted Desk at
+`medication.html`, the shared `assets/`, the data files and the hosted Desk at
 `/desk/` (see `VOLUME_PAGES` in `scripts/publish.js`). Other pages in `public/`, including
 the old dashboard and clinical table the seed reads from, are *not* published to the site,
 but they are still visible in a public repo.

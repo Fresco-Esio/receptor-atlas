@@ -17,7 +17,7 @@ import { publish, verifyAssetRefs } from '../scripts/publish.js';
 
 const PAGES = [
   'receptor-function.html',
-  'cabinet-medication.html',
+  'medication.html',
 ];
 
 // data file -> the live endpoint it must mirror.

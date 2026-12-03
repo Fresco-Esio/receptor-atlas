@@ -1,11 +1,11 @@
-/* Builds a medication's page: cabinet-medication.html?m=<slug>, or two side by side with
+/* Builds a medication's page: medication.html?m=<slug>, or two side by side with
    &with=<slug>. From the top: name, the plate (FIG.plate) with its key, a section for each
    target it holds and acts on, a box of facts, previous and next.
    Side by side, the sections give way to three columns comparing the two.
    Short names used throughout: a, z = the medication and the one beside it; t = a target;
    b = a binding { pki, n (measurements), act, actFull }.                                    */
 (() => {
-  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, measured, termFor, actWord, verb, term, here, keys, page, width } = CAB;
+  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, measured, termFor, actWord, verb, term, here, keys, page, width } = MED;
 
   // a target's name as a link to its page, with the pKi if it was measured
   const tlink = x => { const to = U.t(x.t), inner = `${x.t.label}${x.b && x.b.n ? ` <span>${fmt(x.b.pki)}</span>` : ''}`; return to ? `<a href="${to}">${inner}</a>` : `<span>${inner}</span>`; };

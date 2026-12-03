@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&family=Fragment+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/base.css">
-<script src="assets/cabinet/data.js"></script>
-<script src="assets/cabinet/figures.js"></script>
+<script src="assets/site/data.js"></script>
+<script src="assets/site/figures.js"></script>
 <style>
   /* ============================================================================
      Receptor Atlas: the front page and every receptor's page.
@@ -67,7 +67,7 @@
   .stroke.warm  { stroke: var(--vermilion); }
   .stroke.faint { stroke: var(--brass-line); }
   .drawn .stroke { stroke-dashoffset: 0 !important; transition: none !important; }
-  /* A membrane's two hairlines, in every figure from assets/cabinet/figures.js. */
+  /* A membrane's two hairlines, in every figure from assets/site/figures.js. */
   .rail-line { fill: none; stroke: var(--brass-line); stroke-width: 1; }
   .memb, .eng { display: block; overflow: visible; }
 
@@ -937,10 +937,10 @@
 
   /* How a receptor finds its binding data and its clinical row.
      ENTRY_TARGET: entry number -> the target's id in the binding roster. It must
-       stay the inverse of ENTRY in assets/cabinet/figures.js
-       (test/cabinet-pages.test.js checks this).
+       stay the inverse of ENTRY in assets/site/figures.js
+       (test/site-pages.test.js checks this).
      CLINICAL_ENTRY: a clinical row's `no` -> entry number.
-     CAT is the roster embedded by assets/cabinet/data.js; AGENTS is its list of
+     CAT is the roster embedded by assets/site/data.js; AGENTS is its list of
      medications, replaced by live values at load (hydrateBindingFromApi). */
   const ENTRY_TARGET = { 1: "serotonin_5ht1a", 2: "serotonin_5ht2a", 3: "serotonin_5ht2c", 5: "sert", 7: "dopamine_d2", 8: "dopamine_d3", 9: "dat", 10: "alpha_1", 11: "alpha_2", 12: "beta_1", 13: "net", 16: "gaba_a", 18: "muscarinic_m1", 20: "histamine_h1", 21: "mu_opioid" };
   const CLINICAL_ENTRY = { 1: 16, 2: 14, 3: 7, 4: 6, 5: 9, 6: 2, 7: 1, 8: 3, 9: 5, 10: 12, 11: 10, 12: 11, 13: 13, 14: 18, 15: 20, 16: 21 };
@@ -954,7 +954,7 @@
 
   const esc = (text) => String(text).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const medHref = (agent) => `cabinet-medication.html?m=${slug(agent.name)}`;
+  const medHref = (agent) => `medication.html?m=${slug(agent.name)}`;
 
   /* Fill the two lists that never change: the receptors by system, and the row
      of medication classes. The class's own medications are filled by showClass(). */

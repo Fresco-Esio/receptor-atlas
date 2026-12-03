@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Schibsted+Grotesk:wght@400;500;700&family=Fragment+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/cabinet/cabinet.css">
+<link rel="stylesheet" href="assets/site/medication.css">
 <!-- Hold the first paint until the scripts have drawn the page (the #drawn marker below them),
      so the move from one medication to the next has something to morph into. -->
 <link rel="expect" href="#drawn" blocking="render">
 </head>
 <body data-room="atrium">
-<!-- The Index: every medication and receptor, behind a button. Filled by cabinet.js. -->
+<!-- The Index: every medication and receptor, behind a button. Filled by medication-core.js. -->
 <button type="button" class="tab" id="indexTab" aria-expanded="false" aria-controls="index">Index</button>
 
 <nav class="index" id="index" aria-label="Index" inert>
@@ -32,11 +32,11 @@
 <aside class="note" id="note" role="note" hidden></aside>
 <noscript><p>This page is drawn by script, so it needs JavaScript to be on.</p></noscript>
 
-<!-- data.js is generated (node scripts/cabinet-data.mjs); figures.js draws; cabinet.js sets up; medication.js builds the page. -->
-<script src="assets/cabinet/data.js"></script>
-<script src="assets/cabinet/figures.js"></script>
-<script src="assets/cabinet/cabinet.js"></script>
-<script src="assets/cabinet/medication.js"></script>
+<!-- data.js is generated (node scripts/roster-data.mjs); figures.js draws; medication-core.js sets up; medication.js builds the page. -->
+<script src="assets/site/data.js"></script>
+<script src="assets/site/figures.js"></script>
+<script src="assets/site/medication-core.js"></script>
+<script src="assets/site/medication.js"></script>
 <span id="drawn" hidden></span>
 </body>
 </html>

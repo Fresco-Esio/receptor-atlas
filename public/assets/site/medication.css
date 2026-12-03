@@ -1,6 +1,4 @@
-/* Styles for a medication's page (cabinet-medication.html).
-   The folder and the file names keep the word "cabinet" from the volume these pages replaced
-   in 2.0.0; nothing on the site is called that any more.
+/* Styles for a medication's page (medication.html).
    Colours, type and spacing come from ../tokens.css. In reading order:
      page ground · the Index panel · drawn lines · the page itself (head, plate and key,
      one section per target, facts, previous / next) · the margin note · not found ·

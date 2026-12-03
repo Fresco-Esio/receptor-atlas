@@ -1,19 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { buildCabinetData, SOURCE, OUT } from '../scripts/cabinet-data.mjs';
+import { buildRosterData, SOURCE, OUT } from '../scripts/roster-data.mjs';
 
 const lf = s => s.replace(/\r\n/g, '\n');
 const pub = p => new URL(`../public/${p}`, import.meta.url);
 
-// The Cabinet's own pages embed a copy of the Cabinet volume's roster as their offline
-// fallback. A copy drifts the moment someone edits the volume and forgets the script.
-test('the Cabinet pages embed the same roster as the Cabinet volume', () => {
-  assert.equal(lf(readFileSync(OUT, 'utf8')), lf(buildCabinetData(readFileSync(SOURCE, 'utf8'))),
-    'run: node scripts/cabinet-data.mjs');
+// The pages embed a copy of the roster in the old binding dashboard as their offline
+// fallback. A copy drifts the moment someone edits that file and forgets the script.
+test('the pages embed the same roster as the old binding dashboard', () => {
+  assert.equal(lf(readFileSync(OUT, 'utf8')), lf(buildRosterData(readFileSync(SOURCE, 'utf8'))),
+    'run: node scripts/roster-data.mjs');
 });
 
-for (const page of ['cabinet-medication.html', 'receptor-function.html']) {
+for (const page of ['medication.html', 'receptor-function.html']) {
   test(`${page}: every local file it names is there`, () => {
     const html = readFileSync(pub(page), 'utf8');
     const refs = [...html.matchAll(/(?:href|src)="([^":#]+\.(?:css|js|html))"/g)].map(m => m[1]);
@@ -23,7 +23,7 @@ for (const page of ['cabinet-medication.html', 'receptor-function.html']) {
 }
 
 test('a target on a medication page and the binding on a receptor page name the same receptor', () => {
-  const js = readFileSync(pub('assets/cabinet/figures.js'), 'utf8');
+  const js = readFileSync(pub('assets/site/figures.js'), 'utf8');
   const map = Object.fromEntries([...js.match(/const ENTRY = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], Number(m[2])]));
   const archive = readFileSync(pub('receptor-function.html'), 'utf8');
   const back = Object.fromEntries([...archive.match(/const ENTRY_TARGET = \{([^}]+)\}/)[1].matchAll(/(\d+): "(\w+)"/g)].map(m => [m[2], Number(m[1])]));

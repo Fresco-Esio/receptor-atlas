@@ -33,6 +33,19 @@ reader who wrote a number down needs to know it moved.
 
 ## [Unreleased]
 
+### Changed
+
+- **The medication page's files no longer say "cabinet".** A medication is now at
+  `medication.html?m=<name>` (was `cabinet-medication.html`; no redirect, as agreed for
+  2.0.0). Its code moved from `public/assets/cabinet/` to `public/assets/site/`:
+  `cabinet.js` is `medication-core.js`, `cabinet.css` is `medication.css`, and the script
+  global `CAB` is `MED`. `scripts/cabinet-data.mjs` is `scripts/roster-data.mjs` and
+  `test/cabinet-pages.test.js` is `test/site-pages.test.js`.
+- The database and the API still call a receptor's text, binding values and clinical row
+  `archive`, `cabinet` and `ledger`. Those names are stored in the database, the edits
+  file and the hosted Desk's saved changes, so they were left alone and explained where
+  they first appear (`scripts/seed-data.js`).
+
 ## [2.0.0] - 2026-12-02
 
 The Atlas becomes one site. Until now a receptor's information was split across three

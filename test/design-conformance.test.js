@@ -18,8 +18,8 @@ const PUBLISHED = [
   // redesign. Holding it to the same three rules is the point of having them.
   'the-conservators-desk.html',
   // The medication page.
-  'cabinet-medication.html',
-  ...['cabinet.css', 'cabinet.js', 'figures.js', 'medication.js'].map(f => `assets/cabinet/${f}`),
+  'medication.html',
+  ...['medication.css', 'medication-core.js', 'figures.js', 'medication.js'].map(f => `assets/site/${f}`),
 ];
 
 const read = page => readFileSync(new URL(`../public/${page}`, import.meta.url), 'utf8');

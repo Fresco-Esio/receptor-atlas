@@ -14,7 +14,7 @@
      FIG.form()      which mark a binding gets;  FIG.receptorHref()  a target's page */
 window.FIG = (() => {
   /* target id -> the number of its receptor page. Must stay the inverse of ENTRY_TARGET in
-     receptor-function.html (test/cabinet-pages.test.js checks). M3 has no page. */
+     receptor-function.html (test/site-pages.test.js checks). M3 has no page. */
   const ENTRY = { serotonin_5ht1a: 1, serotonin_5ht2a: 2, serotonin_5ht2c: 3, sert: 5, dopamine_d2: 7, dopamine_d3: 8, dat: 9, alpha_1: 10, alpha_2: 11, beta_1: 12, net: 13, gaba_a: 16, muscarinic_m1: 18, histamine_h1: 20, mu_opioid: 21 };
   const receptorHref = t => ENTRY[t.id] ? `receptor-function.html#/entry/${ENTRY[t.id]}` : null;
   const FAMILIES = [3, 2, 3, 3, 1, 2, 1, 1]; // transporters, dopamine, serotonin, adrenergic, H1, muscarinic, GABA-A, mu
@@ -126,7 +126,7 @@ window.FIG = (() => {
       const x0 = x - step / 2;
       g.items.forEach((it, k) => {
         const L = h01(it.b.pki) * amp, f = form(it.b);
-        marks += `<a href="cabinet-medication.html?m=${it.slug}" class="ch" data-slug="${it.slug}" data-name="${it.name}" data-pki="${it.b.pki.toFixed(1)}" data-x="${r1(x)}" data-y="${r1(hangs(f) ? yb + L + 24 : yt - (f === 'thread' ? L / 2 : L) - 14)}" aria-label="${it.name}, ${it.b.pki.toFixed(1)}"><rect x="${r1(x - step / 2)}" y="${pad / 2}" width="${r1(step)}" height="${H - pad}" fill="transparent"/>${binding(f, x, yt, yb, L, r, it.top ? ' warm' : '', Math.min(8, k % 9))}</a>`;
+        marks += `<a href="medication.html?m=${it.slug}" class="ch" data-slug="${it.slug}" data-name="${it.name}" data-pki="${it.b.pki.toFixed(1)}" data-x="${r1(x)}" data-y="${r1(hangs(f) ? yb + L + 24 : yt - (f === 'thread' ? L / 2 : L) - 14)}" aria-label="${it.name}, ${it.b.pki.toFixed(1)}"><rect x="${r1(x - step / 2)}" y="${pad / 2}" width="${r1(step)}" height="${H - pad}" fill="transparent"/>${binding(f, x, yt, yb, L, r, it.top ? ' warm' : '', Math.min(8, k % 9))}</a>`;
         x += step;
       });
       const x1 = Math.max(x - step / 2, x0 + need(g));

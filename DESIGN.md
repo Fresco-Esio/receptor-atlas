@@ -204,7 +204,7 @@ The system is flat by default and conveys depth through tonal layering, not shad
 
 ### The binding mark (signature)
 
-One vocabulary draws every binding on the site (`public/assets/cabinet/figures.js`,
+One vocabulary draws every binding on the site (`public/assets/site/figures.js`,
 `binding()` and `form()`). A membrane is two brass hairlines; a mark is set in it.
 
 - **Rises above the membrane:** the medication activates the target. A ceiling bar over it
@@ -275,7 +275,7 @@ medications folded away below the receptors ("takes too long to find the medicat
 
 - A receptor's page and a medication's page each use one two-column split for their head
   and the rows below it, so text starts on the same vertical line down the page
-  (`--split`, `--gutter` and `--col-gap` in `cabinet.css`; `.entry-grid` in
+  (`--split`, `--gutter` and `--col-gap` in `medication.css`; `.entry-grid` in
   `receptor-function.html`). Change the token, not an individual grid.
 - Spacing is a fixed rhythm, not a share of the window's height.
 - Desktop first: the pages are checked at 1280, 1440 and 1920 wide. Below 900px grids
