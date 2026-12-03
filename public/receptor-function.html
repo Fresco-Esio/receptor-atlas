@@ -1113,8 +1113,8 @@
   .facet-face.is-next .ff-tag { color: var(--vermilion); }
 
   /* ── the front page: an opening plate, then the receptors drawn and the medications folded ── */
-  .opening { min-height: 100svh; max-width: 96rem; margin-inline: auto; padding: clamp(3rem, 8vh, 5.5rem) clamp(1.4rem, 7vw, 8rem) clamp(2rem, 5vh, 3.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
-  .opening h1 { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 8vw, 7.4rem); letter-spacing: 0.05em; line-height: 1; text-transform: uppercase; }
+  .opening { min-height: 100svh; max-width: 96rem; margin-inline: auto; padding: clamp(2.4rem, 6vh, 4.5rem) clamp(1.4rem, 7vw, 8rem) clamp(1.5rem, 4vh, 3rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); grid-template-rows: auto auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  .opening h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 5.2vw, 4.8rem); letter-spacing: 0.05em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
   .finder { position: relative; padding-bottom: 0.9rem; }
   .finder input { width: 100%; padding: 0.7rem 0; background: none; border: 0; border-bottom: 1px solid var(--brass-line); color: var(--bone); font: inherit; font-size: clamp(1.05rem, 1.4vw, 1.2rem); outline: none; transition: border-color 0.4s var(--ease); }
   .finder input::placeholder { color: var(--bone-faint); }
@@ -1124,7 +1124,7 @@
   .found a, .found p { display: block; padding: 0.55rem 0.9rem; font-family: var(--display); font-size: 1.1rem; color: var(--bone-read); text-decoration: none; }
   .found p { font-family: inherit; font-size: 0.95rem; color: var(--bone-dim); }
   .found a.at { color: var(--vermilion); background: oklch(100% 0 0 / 0.03); }
-  .live-fig { grid-column: 1 / -1; align-self: center; margin: 0; padding-top: clamp(1.5rem, 4vh, 3rem); }
+  .live-fig { grid-column: 1 / -1; align-self: center; margin: 0; padding-top: clamp(0.6rem, 2vh, 1.6rem); }
   .live-fig figcaption { min-height: 2.2rem; }
   .live-fig figcaption a { font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: 0.03em; color: var(--bone); text-decoration: none; border-bottom: 1px solid var(--brass-line); transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
   .live-fig figcaption a:hover { color: var(--vermilion); border-color: var(--vermilion); }
@@ -1151,18 +1151,15 @@
   .rc.is-in .stroke { stroke-dashoffset: 0; }
   .rc span { display: block; margin-top: 0.7rem; font-family: var(--display); font-size: 1.14rem; line-height: 1.3; transition: color 0.3s var(--ease); }
   .rc:hover span, .rc:focus-visible span { color: var(--vermilion); }
-  .front-meds { padding-top: clamp(4rem, 9vh, 6rem); }
-  .meds { columns: 3; column-gap: clamp(2rem, 4vw, 4.5rem); padding-top: 1rem; }
-  .mc { break-inside: avoid; border-bottom: 1px solid var(--brass-faint); }
-  .mc summary { cursor: pointer; list-style: none; padding: 0.75rem 0; font-family: var(--display); font-size: 1.14rem; color: var(--bone-read); transition: color 0.3s var(--ease); }
-  .mc summary::-webkit-details-marker { display: none; }
-  .mc summary:hover, .mc[open] summary { color: var(--bone); }
-  .mc summary::after { content: "+"; float: right; font-family: var(--mono); color: var(--bone-faint); }
-  .mc[open] summary::after { content: "\2212"; }
-  .mc ul { list-style: none; margin: 0; padding: 0 0 0.9rem; }
-  .mc li a { display: block; padding: 0.28rem 0; color: var(--bone-dim); text-decoration: none; transition: color 0.3s var(--ease); }
-  .mc li a:hover { color: var(--vermilion); }
-  @media (max-width: 900px) { .opening { grid-template-columns: 1fr; } .meds { columns: 1; } }
+  .pick { grid-column: 1 / -1; align-self: start; padding-top: clamp(1.6rem, 4vh, 2.8rem); }
+  .classes { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--brass-faint); }
+  .classes button { background: none; border: 0; padding: 0.3rem 0; font: inherit; font-size: 0.92rem; color: var(--bone-dim); cursor: pointer; border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+  .classes button:hover { color: var(--bone); }
+  .classes button[aria-pressed="true"] { color: var(--bone); border-color: var(--brass); }
+  .names { display: flex; flex-wrap: wrap; gap: 0.1rem 1.6rem; padding-top: 0.9rem; min-height: 5.2rem; align-content: start; }
+  .names a { font-family: var(--display); font-size: 1.14rem; line-height: 1.9; color: var(--bone-read); text-decoration: none; transition: color 0.25s var(--ease); }
+  .names a:hover, .names a:focus-visible, .names a.at { color: var(--vermilion); }
+  @media (max-width: 900px) { .opening { grid-template-columns: 1fr; } }
 
   /* ── on a receptor's page: what binds it, and the clinical picture ── */
   .binds { margin-top: clamp(4rem, 9vh, 6rem); padding-top: clamp(2.4rem, 5vh, 3.2rem); border-top: 1px solid var(--brass-line); }
@@ -1221,6 +1218,10 @@
         <input id="find" type="search" placeholder="Find a medication or a receptor" aria-label="Find a medication or a receptor" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found">
         <div class="found" id="found" role="listbox" hidden></div>
       </div>
+      <nav class="pick" aria-label="Medications by class">
+        <div class="classes" id="classes"></div>
+        <div class="names" id="names"></div>
+      </nav>
       <figure class="live-fig">
         <figcaption><a id="liveName" href="#"></a></figcaption>
         <div class="live" id="live"></div>
@@ -1228,7 +1229,6 @@
     </header>
     <main class="front">
       <section class="front-receptors" id="frontReceptors" aria-label="Receptors"></section>
-      <section class="front-meds" aria-labelledby="frontM"><h2 id="frontM">Medications</h2><div id="frontMeds" class="meds"></div></section>
     </main>
   </div>
 
@@ -1915,10 +1915,8 @@
           return `<a class="rc" href="${entryHash(entry)}"><svg viewBox="0 0 520 420" aria-hidden="true">${exhibit.figureSvg}</svg><span>${entry.title}</span></a>`;
         }).join("")}</div>
       </div>`).join("");
-    document.getElementById("frontMeds").innerHTML = CAT.groups.map((group) => `
-      <details class="mc"><summary>${esc(group.label)}</summary>
-        <ul>${AGENTS.filter((agent) => agent.g === group.id).map((agent) => `<li><a href="${medHref(agent)}">${esc(agent.name)}</a></li>`).join("")}</ul>
-      </details>`).join("");
+    document.getElementById("classes").innerHTML = CAT.groups.map((group) =>
+      `<button type="button" data-g="${group.id}" aria-pressed="false">${esc(group.label)}</button>`).join("");
     observeOnce(viewHome.querySelectorAll(".rc"), { threshold: 0.2 }, (card) => card.classList.add("is-in"));
   }
 
@@ -1928,6 +1926,17 @@
   const FEATURED = ["Clozapine", "Sertraline", "Aripiprazole", "Haloperidol", "Buprenorphine", "Amphetamine", "Quetiapine", "Diazepam"];
   let liveAgent = null;
   let visitorChose = false;
+  let shownClass = null;
+  /* The class row and, under it, that class's medications: point at a name and it is drawn. */
+  function showClass(groupId) {
+    if (shownClass !== groupId) {
+      shownClass = groupId;
+      document.querySelectorAll("#classes button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.g === groupId)));
+      document.getElementById("names").innerHTML = AGENTS.filter((agent) => agent.g === groupId)
+        .map((agent) => `<a href="${medHref(agent)}" data-name="${esc(agent.name)}">${esc(agent.name)}</a>`).join("");
+    }
+    document.querySelectorAll("#names a").forEach((link) => link.classList.toggle("at", Boolean(liveAgent) && link.dataset.name === liveAgent.name));
+  }
   function drawLive(agent) {
     const box = document.getElementById("live");
     if (!agent || !window.FIG || !box.clientWidth) return;
@@ -1940,6 +1949,7 @@
     const name = document.getElementById("liveName");
     name.textContent = agent.name;
     name.href = medHref(agent);
+    showClass(agent.g);
     void box.offsetWidth;
     requestAnimationFrame(() => box.classList.add("on"));
   }
@@ -1994,6 +2004,20 @@
       find.focus();
     });
     document.querySelector(".live-fig").addEventListener("pointerenter", () => { visitorChose = true; });
+    const byName = (name) => AGENTS.find((agent) => agent.name === name);
+    document.getElementById("classes").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-g]"); if (!button) return;
+      visitorChose = true;
+      drawLive(AGENTS.find((agent) => agent.g === button.dataset.g));
+    });
+    const pointAt = (event) => {
+      const link = event.target.closest("a[data-name]"); if (!link) return;
+      visitorChose = true;
+      const agent = byName(link.dataset.name);
+      if (agent && agent !== liveAgent) drawLive(agent);
+    };
+    document.getElementById("names").addEventListener("pointerover", pointAt);
+    document.getElementById("names").addEventListener("focusin", pointAt);
 
     const featured = FEATURED.map((name) => AGENTS.find((agent) => agent.name === name)).filter(Boolean);
     let turn = 0;
