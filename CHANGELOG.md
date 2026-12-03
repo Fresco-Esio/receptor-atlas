@@ -96,8 +96,11 @@ reader who wrote a number down needs to know it moved.
 - **The Atlas is one site now, not three volumes.** A receptor's information used to be
   split across an Archive entry, a Cabinet target page and a Ledger row, each behind its
   own landing page. There are now two kinds of page and one front page:
-  - **Front page** (`/`): a search box, the receptors by system and the medications by
-    class. Typing narrows both lists; Enter opens the first match.
+  - **Front page** (`/`): the title, a search box and one drawn membrane with the sixteen
+    measured targets set in it. A medication draws its binding across the membrane: a few
+    well-known ones in turn, then whichever one you type or arrow to in the search.
+    Below, every receptor is shown as its drawn figure, grouped by system, and the
+    medications are folded under their class names.
   - **A receptor's page** (`receptor-function.html#/entry/7`): the Archive entry's name,
     figure and summary, then the medications that bind it grouped by what they do there
     with their pKi, then baseline, excess and deficit from the clinical rows. A receptor

@@ -1112,23 +1112,57 @@
   .facet-face-here .ff-tag { color: var(--vermilion); }
   .facet-face.is-next .ff-tag { color: var(--vermilion); }
 
-  /* ── the front page: a search over two lists ── */
-  .front-head { max-width: 86rem; margin-inline: auto; padding: clamp(3.5rem, 9vh, 6rem) clamp(1.4rem, 7vw, 8rem) 0; }
-  .front-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 6.5vw, 5.4rem); letter-spacing: 0.04em; line-height: 1.06; text-transform: uppercase; }
-  .front-head input { margin-top: clamp(1.6rem, 4vh, 2.6rem); width: min(100%, 34rem); padding: 0.7rem 0; background: none; border: 0; border-bottom: 1px solid var(--brass-line); color: var(--bone); font: inherit; font-size: clamp(1.1rem, 1.6vw, 1.3rem); outline: none; transition: border-color 0.4s var(--ease); }
-  .front-head input::placeholder { color: var(--bone-faint); }
-  .front-head input:focus { border-color: var(--brass); }
-  .front-head input::-webkit-search-cancel-button { display: none; }
-  .front { max-width: 86rem; margin-inline: auto; padding: clamp(2.5rem, 6vh, 4rem) clamp(1.4rem, 7vw, 8rem) clamp(4rem, 10vh, 7rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  /* ── the front page: an opening plate, then the receptors drawn and the medications folded ── */
+  .opening { min-height: 100svh; max-width: 96rem; margin-inline: auto; padding: clamp(3rem, 8vh, 5.5rem) clamp(1.4rem, 7vw, 8rem) clamp(2rem, 5vh, 3.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  .opening h1 { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 8vw, 7.4rem); letter-spacing: 0.05em; line-height: 1; text-transform: uppercase; }
+  .finder { position: relative; padding-bottom: 0.9rem; }
+  .finder input { width: 100%; padding: 0.7rem 0; background: none; border: 0; border-bottom: 1px solid var(--brass-line); color: var(--bone); font: inherit; font-size: clamp(1.05rem, 1.4vw, 1.2rem); outline: none; transition: border-color 0.4s var(--ease); }
+  .finder input::placeholder { color: var(--bone-faint); }
+  .finder input:focus { border-color: var(--brass); }
+  .finder input::-webkit-search-cancel-button { display: none; }
+  .found { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% - 0.9rem); background: var(--wall-panel); border: 1px solid var(--brass-line); border-top: 0; }
+  .found a, .found p { display: block; padding: 0.55rem 0.9rem; font-family: var(--display); font-size: 1.1rem; color: var(--bone-read); text-decoration: none; }
+  .found p { font-family: inherit; font-size: 0.95rem; color: var(--bone-dim); }
+  .found a.at { color: var(--vermilion); background: oklch(100% 0 0 / 0.03); }
+  .live-fig { grid-column: 1 / -1; align-self: center; margin: 0; padding-top: clamp(1.5rem, 4vh, 3rem); }
+  .live-fig figcaption { min-height: 2.2rem; }
+  .live-fig figcaption a { font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: 0.03em; color: var(--bone); text-decoration: none; border-bottom: 1px solid var(--brass-line); transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+  .live-fig figcaption a:hover { color: var(--vermilion); border-color: var(--vermilion); }
+  .live { height: 344px; overflow: hidden; }
+  .live .memb { display: block; overflow: visible; }
+  .live .rail-line { fill: none; stroke: var(--brass-line); stroke-width: 1; }
+  .live .stroke { stroke: var(--bone-read); stroke-width: 1.1; stroke-dasharray: 1.02; stroke-dashoffset: 1.02; transition: stroke-dashoffset 1.2s var(--ease); transition-delay: calc(var(--draw-order, 0) * 70ms); }
+  .live .stroke.warm { stroke: var(--vermilion); }
+  .live.on .stroke { stroke-dashoffset: 0; }
+  .live .fv { font-family: var(--mono); font-size: 12px; fill: var(--bone-dim); opacity: 0; transition: opacity 0.6s var(--ease) 0.5s; }
+  .live.on .fv { opacity: 1; }
+  .live .fv.dim { fill: var(--bone-faint); }
+  .live .fv.warm { fill: var(--vermilion); }
+  .live .fl text { font-family: var(--mono); fill: var(--bone-read); transition: fill 0.25s; }
+  .live .fl.off text { fill: var(--bone-faint); opacity: 0.75; }
+  .live .fl.warm text { fill: var(--vermilion); }
+  .live .fl[href]:hover text, .live .fl[href]:focus-visible text { fill: var(--vermilion); text-decoration: underline; text-underline-offset: 4px; }
+  .front { max-width: 96rem; margin-inline: auto; padding: 0 clamp(1.4rem, 7vw, 8rem) clamp(4rem, 10vh, 7rem); }
   .front h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: 0.03em; padding-bottom: 0.9rem; border-bottom: 1px solid var(--brass-line); }
-  .front-meds { columns: 2; column-gap: clamp(2rem, 4vw, 4.5rem); }
-  .fg { break-inside: avoid; padding-top: 1.7rem; }
-  .fg h3 { font-weight: 400; font-size: 0.95rem; color: var(--bone-dim); padding-bottom: 0.4rem; }
-  .fg li a { display: block; padding: 0.34rem 0; font-family: var(--display); font-size: 1.14rem; line-height: 1.3; color: var(--bone-read); text-decoration: none; transition: color 0.3s var(--ease), translate 0.5s var(--ease); }
-  .fg li a:hover, .fg li a:focus-visible { color: var(--vermilion); translate: 0.4rem 0; }
-  .fg ul { list-style: none; padding: 0; margin: 0; }
-  .front-none { max-width: 86rem; margin-inline: auto; padding: 0 clamp(1.4rem, 7vw, 8rem) 6rem; color: var(--bone-dim); }
-  @media (max-width: 900px) { .front { grid-template-columns: 1fr; } }
+  .sys { padding-top: clamp(3rem, 7vh, 4.5rem); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 2.2rem clamp(1.5rem, 3vw, 3rem); padding-top: 2rem; }
+  .rc { display: block; text-decoration: none; color: var(--bone-read); }
+  .rc svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rc.is-in .stroke { stroke-dashoffset: 0; }
+  .rc span { display: block; margin-top: 0.7rem; font-family: var(--display); font-size: 1.14rem; line-height: 1.3; transition: color 0.3s var(--ease); }
+  .rc:hover span, .rc:focus-visible span { color: var(--vermilion); }
+  .front-meds { padding-top: clamp(4rem, 9vh, 6rem); }
+  .meds { columns: 3; column-gap: clamp(2rem, 4vw, 4.5rem); padding-top: 1rem; }
+  .mc { break-inside: avoid; border-bottom: 1px solid var(--brass-faint); }
+  .mc summary { cursor: pointer; list-style: none; padding: 0.75rem 0; font-family: var(--display); font-size: 1.14rem; color: var(--bone-read); transition: color 0.3s var(--ease); }
+  .mc summary::-webkit-details-marker { display: none; }
+  .mc summary:hover, .mc[open] summary { color: var(--bone); }
+  .mc summary::after { content: "+"; float: right; font-family: var(--mono); color: var(--bone-faint); }
+  .mc[open] summary::after { content: "\2212"; }
+  .mc ul { list-style: none; margin: 0; padding: 0 0 0.9rem; }
+  .mc li a { display: block; padding: 0.28rem 0; color: var(--bone-dim); text-decoration: none; transition: color 0.3s var(--ease); }
+  .mc li a:hover { color: var(--vermilion); }
+  @media (max-width: 900px) { .opening { grid-template-columns: 1fr; } .meds { columns: 1; } }
 
   /* ── on a receptor's page: what binds it, and the clinical picture ── */
   .binds { margin-top: clamp(4rem, 9vh, 6rem); padding-top: clamp(2.4rem, 5vh, 3.2rem); border-top: 1px solid var(--brass-line); }
@@ -1181,15 +1215,21 @@
   </div>
 
   <div id="viewHome">
-    <header class="front-head">
+    <header class="opening">
       <h1>Receptor Atlas</h1>
-      <input id="find" type="search" placeholder="Find a receptor or a medication" aria-label="Find a receptor or a medication" autocomplete="off" spellcheck="false">
+      <div class="finder">
+        <input id="find" type="search" placeholder="Find a medication or a receptor" aria-label="Find a medication or a receptor" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="found">
+        <div class="found" id="found" role="listbox" hidden></div>
+      </div>
+      <figure class="live-fig">
+        <figcaption><a id="liveName" href="#"></a></figcaption>
+        <div class="live" id="live"></div>
+      </figure>
     </header>
     <main class="front">
-      <section aria-labelledby="frontR"><h2 id="frontR">Receptors</h2><div id="frontReceptors"></div></section>
-      <section aria-labelledby="frontM"><h2 id="frontM">Medications</h2><div id="frontMeds" class="front-meds"></div></section>
+      <section class="front-receptors" id="frontReceptors" aria-label="Receptors"></section>
+      <section class="front-meds" aria-labelledby="frontM"><h2 id="frontM">Medications</h2><div id="frontMeds" class="meds"></div></section>
     </main>
-    <p class="front-none" id="frontNone" hidden>Nothing matches.</p>
   </div>
 
   <!-- one exhibit, examined up close; rendered from ENTRIES on navigation -->
@@ -1869,47 +1909,104 @@
 
   function renderFront() {
     document.getElementById("frontReceptors").innerHTML = HALLS.map((hall) => `
-      <div class="fg"><h3>${hall.name.replace(/^The /, "")}</h3>
-        <ul>${entriesOf(hall).map((entry) => `<li><a href="${entryHash(entry)}">${entry.title}</a></li>`).join("")}</ul>
+      <div class="sys"><h2>${hall.name.replace(/^The /, "")}</h2>
+        <div class="cards">${entriesOf(hall).map((entry) => {
+          const exhibit = entry.exhibit || placeholderExhibit(entry);
+          return `<a class="rc" href="${entryHash(entry)}"><svg viewBox="0 0 520 420" aria-hidden="true">${exhibit.figureSvg}</svg><span>${entry.title}</span></a>`;
+        }).join("")}</div>
       </div>`).join("");
     document.getElementById("frontMeds").innerHTML = CAT.groups.map((group) => `
-      <div class="fg"><h3>${esc(group.label)}</h3>
+      <details class="mc"><summary>${esc(group.label)}</summary>
         <ul>${AGENTS.filter((agent) => agent.g === group.id).map((agent) => `<li><a href="${medHref(agent)}">${esc(agent.name)}</a></li>`).join("")}</ul>
-      </div>`).join("");
-    filterFront();
+      </details>`).join("");
+    observeOnce(viewHome.querySelectorAll(".rc"), { threshold: 0.2 }, (card) => card.classList.add("is-in"));
   }
 
-  /* The search narrows both lists as it is typed; Enter opens the first match. */
-  function filterFront() {
-    const find = document.getElementById("find");
-    const query = find.value.trim().toLowerCase();
-    let shown = 0;
-    viewHome.querySelectorAll(".fg").forEach((group) => {
-      const groupHit = query && group.querySelector("h3").textContent.toLowerCase().includes(query);
-      let any = false;
-      group.querySelectorAll("li").forEach((item) => {
-        const text = item.textContent.toLowerCase();
-        const hit = !query || groupHit || text.includes(query) || text.replace(/[-\s]/g, "").includes(query.replace(/[-\s]/g, ""));
-        item.hidden = !hit;
-        if (hit) { any = true; shown += 1; }
-      });
-      group.hidden = !any;
-    });
-    document.getElementById("frontNone").hidden = shown > 0;
+  /* The opening plate: one membrane with the sixteen measured targets set in it. A medication
+     draws itself across it: a few well-known ones in turn until the visitor types or points. */
+  const LIVE_AMP = 120;
+  const FEATURED = ["Clozapine", "Sertraline", "Aripiprazole", "Haloperidol", "Buprenorphine", "Amphetamine", "Quetiapine", "Diazepam"];
+  let liveAgent = null;
+  let visitorChose = false;
+  function drawLive(agent) {
+    const box = document.getElementById("live");
+    if (!agent || !window.FIG || !box.clientWidth) return;
+    liveAgent = agent;
+    box.classList.remove("on");
+    box.innerHTML = FIG.plate(agent, CAT.targets, Math.floor(box.clientWidth), { amp: LIVE_AMP, label: `${agent.name}: where it binds and how tightly` });
+    /* plates differ in height; hold the membrane at one line so only the bindings move */
+    const rails = box.querySelector(".rail-line").getAttribute("d").match(/M[\d.]+ ([\d.]+) H/);
+    box.firstElementChild.style.marginTop = rails ? `${30 + LIVE_AMP + 0.5 - parseFloat(rails[1])}px` : "0";
+    const name = document.getElementById("liveName");
+    name.textContent = agent.name;
+    name.href = medHref(agent);
+    void box.offsetWidth;
+    requestAnimationFrame(() => box.classList.add("on"));
+  }
+
+  function findMatches(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const squash = (text) => text.toLowerCase().replace(/[-\s]/g, "");
+    const rank = (name) => { const n = name.toLowerCase(); return n.startsWith(q) ? 0 : n.split(/[\s(/-]+/).some((word) => word.startsWith(q)) ? 1 : squash(n).includes(squash(q)) && q.length > 1 ? 2 : 9; };
+    const meds = AGENTS.map((agent) => ({ rank: rank(agent.name), label: agent.name, href: medHref(agent), agent }));
+    const classes = CAT.groups.filter((group) => rank(group.label) < 9).flatMap((group) => AGENTS.filter((agent) => agent.g === group.id).map((agent) => ({ rank: 3, label: agent.name, href: medHref(agent), agent })));
+    const receptors = ENTRIES.map((entry) => ({ rank: rank(entry.title), label: entry.title, href: entryHash(entry) }));
+    const seen = new Set();
+    return [...meds, ...receptors, ...classes].filter((x) => x.rank < 9).sort((x, y) => x.rank - y.rank)
+      .filter((x) => !seen.has(x.href) && seen.add(x.href)).slice(0, 8);
   }
 
   function setupFront() {
     const find = document.getElementById("find");
-    find.addEventListener("input", filterFront);
+    const found = document.getElementById("found");
+    let matches = [];
+    let active = 0;
+    const show = () => {
+      found.hidden = !find.value.trim();
+      find.setAttribute("aria-expanded", String(!found.hidden));
+      found.innerHTML = matches.length
+        ? matches.map((match, i) => `<a role="option" href="${match.href}" data-i="${i}"${i === active ? ' class="at" aria-selected="true"' : ""}>${esc(match.label)}</a>`).join("")
+        : `<p>Nothing matches.</p>`;
+      if (matches[active] && matches[active].agent && matches[active].agent !== liveAgent) drawLive(matches[active].agent);
+    };
+    find.addEventListener("input", () => { visitorChose = true; matches = findMatches(find.value); active = 0; show(); });
     find.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") viewHome.querySelector(".fg:not([hidden]) li:not([hidden]) a")?.click();
-      if (event.key === "Escape") { find.value = ""; filterFront(); }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!matches.length) return;
+        event.preventDefault();
+        active = (active + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length;
+        show();
+      } else if (event.key === "Enter" && matches[active]) {
+        location.href = matches[active].href;
+      } else if (event.key === "Escape") {
+        find.value = ""; matches = []; show();
+      }
+    });
+    found.addEventListener("pointerover", (event) => {
+      const option = event.target.closest("[data-i]");
+      if (!option || +option.dataset.i === active) return;
+      active = +option.dataset.i; show();
     });
     addEventListener("keydown", (event) => {
       if (event.key !== "/" || document.body.dataset.view === "entry" || document.activeElement === find) return;
       event.preventDefault();
       find.focus();
     });
+    document.querySelector(".live-fig").addEventListener("pointerenter", () => { visitorChose = true; });
+
+    const featured = FEATURED.map((name) => AGENTS.find((agent) => agent.name === name)).filter(Boolean);
+    let turn = 0;
+    drawLive(featured[0] || AGENTS[0]);
+    if (!prefersReducedMotion && featured.length > 1) {
+      setInterval(() => {
+        if (visitorChose || document.hidden || document.body.dataset.view === "entry") return;
+        turn = (turn + 1) % featured.length;
+        drawLive(featured[turn]);
+      }, 5200);
+    }
+    let resizeTimer;
+    addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => drawLive(liveAgent), 150); });
   }
 
   /* What binds this receptor: the roster's measured medications, by what they do there. */
@@ -2262,7 +2359,7 @@
     document.addEventListener("click", (event) => {
       const entryLink = event.target.closest('a[href^="#/entry/"]');
       if (entryLink) {
-        originFigure = entryLink.closest(".plate")?.querySelector(".plate-fig svg") || null;
+        originFigure = entryLink.closest(".rc")?.querySelector("svg") || null;
         return;
       }
       const back = event.target.closest("[data-back]");
