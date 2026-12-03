@@ -1142,6 +1142,13 @@
   .unbound a { color: inherit; text-decoration: none; transition: color 0.3s var(--ease); }
   .unbound a:hover { color: var(--vermilion); }
   .unbound + .unbound { margin-top: 1rem; }
+  .strip { margin: 0 0 clamp(2.4rem, 5vh, 3.4rem); min-height: 1px; }
+  .strip .memb { display: block; overflow: visible; max-width: 100%; }
+  .strip .rail-line { fill: none; stroke: var(--brass-line); stroke-width: 1; }
+  .strip .stroke { stroke: var(--bone-read); stroke-width: 1.1; transition: stroke 0.2s; }
+  .strip .ch:hover .stroke, .strip .ch:focus-visible .stroke { stroke: var(--vermilion); }
+  .strip .fb { font-family: var(--mono); font-size: 11px; fill: var(--bone-dim); }
+  .strip .readout { font-family: var(--mono); fill: var(--bone); font-size: 13px; paint-order: stroke; stroke: var(--wall, currentColor); stroke-width: 0; }
   .unbound a span { font-family: var(--mono); font-size: 0.8em; }
   .roll + .unbound { margin-top: 2.6rem; }
   .clinical .eng { display: block; overflow: visible; width: 100%; max-width: 380px; margin-bottom: 1.2rem; }
@@ -1906,7 +1913,13 @@
   }
 
   /* What binds this receptor: the roster's measured medications, by what they do there. */
+  let stripGroups = null;
+  function drawStrip() {
+    const strip = document.getElementById("strip");
+    if (strip && stripGroups) strip.innerHTML = FIG.chandelier(stripGroups, Math.floor(strip.clientWidth));
+  }
   function bindingSection(entry) {
+    stripGroups = null;
     const targetId = ENTRY_TARGET[entry.number];
     if (!targetId || !window.FIG) return "";
     const transporter = ["sert", "net", "dat"].includes(targetId);
@@ -1914,14 +1927,18 @@
       .map((agent) => ({ agent, b: agent.b[targetId] })).sort((x, y) => y.b.pki - x.b.pki);
     if (!held.length) return "";
     const none = AGENTS.filter((agent) => agent.b[targetId] && agent.b[targetId].n === 0);
-    const kinds = [["Activate it", ["rise"]], ["Boost it", ["pam"]], ["Partly activate it", ["partial"]], [transporter ? "Stop it" : "Block it", ["hang"]], ["Push it below rest", ["inverse"]]];
+    const kinds = [["Activate it", ["rise"], "activate"], ["Boost it", ["pam"], "boost"], ["Partly activate it", ["partial"], "partly activate"], [transporter ? "Stop it" : "Block it", ["hang"], transporter ? "stop" : "block"], ["Push it below rest", ["inverse"], "below rest"]];
     /* Bound, but this collection records no action for it: named in one line, not given a column. */
     const unrecorded = held.filter((x) => FIG.form(x.b) === "thread");
-    const groups = kinds.map(([title, forms]) => ({ title, items: held.filter((x) => forms.includes(FIG.form(x.b))) })).filter((group) => group.items.length);
+    const groups = kinds.map(([title, forms, short]) => ({ title, short, items: held.filter((x) => forms.includes(FIG.form(x.b))) })).filter((group) => group.items.length);
     const item = (x) => `<li><a href="${medHref(x.agent)}">${esc(x.agent.name)}<span>${x.b.pki.toFixed(1)}</span></a></li>`;
+    /* The strip: every medication as one line, longer the tighter it holds; drawn once the page has a width. */
+    stripGroups = [...groups, ...(unrecorded.length ? [{ short: "unrecorded", items: unrecorded }] : [])]
+      .map((group) => ({ short: group.short, items: group.items.map((x) => ({ name: x.agent.name, slug: slug(x.agent.name), b: x.b })) }));
     const named = (x) => `<a href="${medHref(x.agent)}">${esc(x.agent.name)} <span>${x.b.pki.toFixed(1)}</span></a>`;
     return `
         <section class="binds rv" style="--reveal-order:6" aria-label="Medications that bind it">
+          <figure class="strip drawn" id="strip"></figure>
           ${groups.length ? `<div class="roll" style="--cols:${Math.max(2, Math.min(4, groups.length))}">
             ${groups.map((group) => `<div><h2>${group.title}</h2><ul>${group.items.map(item).join("")}</ul></div>`).join("")}
           </div>` : ""}
@@ -2074,6 +2091,7 @@
       if (replayStrokes) figure.classList.add("is-in");
       viewEntry.querySelector(".entry-title").focus({ preventScroll: true });
       trimStateFigures(viewEntry.querySelectorAll(".clinical .eng"));
+      drawStrip();
     });
   }
 
@@ -2323,6 +2341,18 @@
 
     renderFront();
     setupFront();
+    let resizeTimer; addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawStrip, 120); });
+    /* hovering a line in the strip names the medication and its value */
+    viewEntry.addEventListener("mouseover", (event) => {
+      const out = viewEntry.querySelector(".readout"); if (!out) return;
+      const line = event.target.closest(".ch");
+      if (!line) { out.textContent = ""; return; }
+      const width = +out.ownerSVGElement.getAttribute("width");
+      out.textContent = `${line.dataset.name} ${line.dataset.pki}`;
+      const half = out.getComputedTextLength() / 2;
+      out.setAttribute("x", Math.max(half, Math.min(width - half, +line.dataset.x)));
+      out.setAttribute("y", line.dataset.y);
+    });
     setupNavigation();
 
     /* Deep links (#/entry/N) land directly inside the receptor's page. */

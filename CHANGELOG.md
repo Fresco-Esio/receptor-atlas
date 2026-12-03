@@ -102,6 +102,8 @@ reader who wrote a number down needs to know it moved.
     figure and summary, then the medications that bind it grouped by what they do there
     with their pKi, then baseline, excess and deficit from the clinical rows. A receptor
     with no binding data or no clinical row leaves that section out.
+    Over the columns runs the strip from the Cabinet's target pages: one line per
+    medication, longer the tighter it holds, grouped by action; hovering a line names it.
     Above deficit, baseline and excess the receptor is drawn blocked, at rest and
     activated (not for transporters, or receptors outside the roster). Medications that
     bind with no action recorded in this collection are named in one line under the
