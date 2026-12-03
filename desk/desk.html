@@ -246,6 +246,8 @@ const CLINICAL_COLS = ['sys', 'name', 'cls', 'baseline', 'mech', 'over_json', 'u
 const SOURCE_COLS = ['kind', 'authors', 'year', 'title', 'journal', 'pmid', 'doi', 'url', 'notes'];
 const REVIEW_COLS = ['mechanism', 'affinity', 'clinical', 'citation', 'mastery', 'note'];
 const REVIEW_MARKS = ['mechanism', 'affinity', 'clinical'];
+// The database's three kinds of content about a receptor: its text, its binding values, its
+// clinical row. The names are left from when the site showed them as three volumes.
 const VOLUMES = ['archive', 'cabinet', 'ledger'];
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -829,8 +831,8 @@ function rekeyAll(seed, changes, isAncestor) {
 
 const SEED = {
  "format": 1,
- "builtAt": "2026-09-26T19:51:34.237Z",
- "commit": "b3c5485",
+ "builtAt": "2026-12-03T02:35:44.372Z",
+ "commit": "b9c2bd1",
  "baseState": {
   "format": 1,
   "review": {
@@ -887,6 +889,12 @@ const SEED = {
     "volume": "ledger",
     "last_edited_at": null,
     "last_reviewed_at": "2026-08-19T23:21:46.040Z"
+   },
+   {
+    "receptor_id": "d1",
+    "volume": "archive",
+    "last_edited_at": "2026-09-26T23:43:20.333Z",
+    "last_reviewed_at": null
    }
   ],
   "bindingReview": [],
@@ -1114,6 +1122,10 @@ const SEED = {
      "body_json": "[\"SERT clears serotonin from the synapse, determining the half-life of each serotonergic signal. By mediating reuptake of 5-HT (serotonin) into presynaptic neurons, SERT regulates serotinergic signaling throughout the brain. Due to interactions with other key cerebral molecules and its contribution to neurotransmission, SERT plays an integral role in the pathophysiology of depression. Activity and expression of SERT is regulated by pro-inflammatory cytokines and growth factors which then affects serotonin transmission and neural plasticity. Other influencers of SERT function include environmental exposure, diet, gut microbiota, and therapy. Genetic variations in the SLC6A4 gene influence the expression and function of SERT which leads to differences in depression symptoms as well as treatment response.\"]",
      "tags_json": "[\"Serotonin signal duration\",\"Mood regulation\"]"
     },
+    "d1": {
+     "abstract": "D1 activity follows an inverted-U relationship with performance: insufficient tone impairs sustained firing in task-relevant circuits, while excess dopamine produces disordered, noisy activity. Both extremes can manifest as the cognitive and negative dimensions of thought disorder.",
+     "body_json": "[\"D1 is the dominant dopamine receptor in the prefrontal cortex, where it sustains signal in task-relevant circuits. The relationship between D1 stimulation and cognitive performance is non-linear: insufficient dopamine impairs the persistent firing that working memory requires, while excess dopamine drives haphazard, disorganised activity. In schizophrenia, the negative and cognitive symptoms (flat affect, alogia, avolition, poor working memory) are linked to insufficient prefrontal D1 tone; disorganised thought and positive symptoms track more closely with NMDA hypofunction and mesolimbic dopamine excess than with the prefrontal D1 curve itself.\"]"
+    },
     "d2": {
      "abstract": "The dopamine receptor that governs its own transmitter's supply. D2 sits presynaptically on midbrain dopamine neurons, where it slows firing and suppresses release, and postsynaptically on the striatal projection neurons of the indirect pathway. What deviates at D2 is dopamine availability rather than the receptor itself, which is why it is at once the most heavily occupied target in psychiatric pharmacology and an unconvincing site of primary pathology.",
      "presentation": "",
@@ -1145,14 +1157,14 @@ const SEED = {
    "archiveAlias": "6",
    "clinicalNo": 4,
    "archive": {
-    "abstract": "The primary dopamine receptor in the prefrontal cortex, where it supports working memory and cognitive clarity. D1 activity follows an inverted-U relationship with performance: insufficient tone impairs sustained firing in task-relevant circuits, while excess dopamine produces disordered, noisy activity. Both extremes can manifest as the cognitive and negative dimensions of thought disorder.",
+    "abstract": "D1 activity follows an inverted-U relationship with performance: insufficient tone impairs sustained firing in task-relevant circuits, while excess dopamine produces disordered, noisy activity. Both extremes can manifest as the cognitive and negative dimensions of thought disorder.",
     "presentation": "At optimal tone: crisp working memory, sustained focus, and orderly cognition. Off the peak: distractibility, disorganization, racing or stalled thought, and the blunting and poverty of thought that underlie the cognitive dimension of psychosis.",
     "effect": "Excitatory: raises cAMP (prefrontal cognition)",
     "receptor_class": "Gs-coupled GPCR (excitatory)",
     "ligand": "Dopamine",
     "figure_caption": "Fig. 6 · Gs coupling, prefrontal cortex",
     "body": [
-     "D1 is the dominant dopamine receptor in the prefrontal cortex, where it filters noise and sustains signal in task-relevant circuits. The relationship between D1 stimulation and cognitive performance is non-linear: insufficient dopamine impairs the persistent firing that working memory requires, while excess dopamine drives haphazard, disorganised activity. In schizophrenia, the negative and cognitive symptoms (flat affect, alogia, avolition, poor working memory) are linked to insufficient prefrontal D1 tone; disorganised thought and positive symptoms track more closely with NMDA hypofunction and mesolimbic dopamine excess than with the prefrontal D1 curve itself."
+     "D1 is the dominant dopamine receptor in the prefrontal cortex, where it sustains signal in task-relevant circuits. The relationship between D1 stimulation and cognitive performance is non-linear: insufficient dopamine impairs the persistent firing that working memory requires, while excess dopamine drives haphazard, disorganised activity. In schizophrenia, the negative and cognitive symptoms (flat affect, alogia, avolition, poor working memory) are linked to insufficient prefrontal D1 tone; disorganised thought and positive symptoms track more closely with NMDA hypofunction and mesolimbic dopamine excess than with the prefrontal D1 curve itself."
     ],
     "tags": [
      "Working memory focus",
@@ -1229,7 +1241,13 @@ const SEED = {
     "mastery": 0,
     "note": ""
    },
-   "activity": []
+   "activity": [
+    {
+     "volume": "archive",
+     "last_edited_at": "2026-09-26T23:43:20.333Z",
+     "last_reviewed_at": null
+    }
+   ]
   },
   {
    "id": "d2",
@@ -5242,7 +5260,7 @@ const SEED = {
   }
  }
 };
-const BUILT_AT = '2026-12-02T23:46:07.769Z';
+const BUILT_AT = '2026-12-03T02:35:45.237Z';
 // ---------- storage: claude.ai db when it answers, else this browser ----------
 const LS = 'atlas-desk-changes-v1';
 const STORE_LABEL = { browser: 'this browser', 'claude.ai': 'claude.ai' };
@@ -5384,6 +5402,9 @@ function renderPicker() {
 const HINT_KEY = 'atlas-desk-hint-dismissed';
 let hintOff = false;
 const hintDismissed = () => { if (hintOff) return true; try { return localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; } };
+// What the database holds for a receptor, in the site's words. The keys are the database's
+// `volume` names, left from when the site had three volumes.
+const HOLDS = { archive: 'summary', cabinet: 'binding', ledger: 'clinical picture' };
 const ARCHIVE_LABELS = { abstract: 'Abstract', presentation: 'Presentation (not shown on the site)', effect: 'Effect', receptor_class: 'Receptor class', ligand: 'Ligand', figure_caption: 'Figure caption (not shown on the site)' };
 const CLINICAL_LABELS = { sys: 'System', name: 'Name', cls: 'Class', baseline: 'Baseline', mech: 'Mechanism', stahl: 'Stahl', onset: 'Onset', time_course: 'Time course', over: 'Over', under: 'Under', agonists: 'Agonists', antagonists: 'Antagonists', risk_factors: 'Risk factors', monitoring: 'Monitoring' };
 const fid = path => 'f-' + path.replace('.', '-');
@@ -5405,7 +5426,7 @@ function render() {
   dropStaleSpans(id);   // spans are drawn from stored offsets; one whose text has moved away is removed, with a toast
   const v = view(); const ed = $('#editor');
   if (openKey && !v.sources.some(s => s.key === openKey)) openKey = null;
-  let html = `<div class="h-rx">${esc(v.label)}</div><div class="h-vol">${esc(v.volumes.join(' · '))}</div>`;
+  let html = `<div class="h-rx">${esc(v.label)}</div><div class="h-vol">${esc(v.volumes.map(x => HOLDS[x] || x).join(' · '))}</div>`;
   if (v.archive) {
     if (!spansOf(id).length && !hintDismissed()) html += `<div class="tiny hint" id="hint"><span>Select a sentence, then choose the source that supports it. Brackets and their cards appear as you go.</span><button type="button" data-hint-x aria-label="Dismiss the hint">×</button></div>`;
     html += fieldHTML('archive.abstract', 'Summary', v.archive.abstract, true, spanHTML(id, 'archive.abstract', v.archive.abstract || ''));
