@@ -112,7 +112,8 @@ reader who wrote a number down needs to know it moved.
     activated (not for transporters, or receptors outside the roster). Medications that
     bind with no action recorded in this collection are named in one line under the
     columns instead of filling an "Effect unrecorded" column.
-  - **A medication's page**: as before. A target's name and its label on the plate open
+  - **A medication's page**: as before, without the list of actions beside the name
+    ("Blocks · H1 8.6 …"), which repeated the plate under it. A target's name and its label on the plate open
     the receptor's page. M3 has binding data but no receptor entry, so it is not a link.
   No displayed value changed; the same numbers appear in fewer places.
 

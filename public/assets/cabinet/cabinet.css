@@ -149,15 +149,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .spec-head h1 { font-size: clamp(2.8rem, 6.2vw, 6rem); line-height: 1.02; letter-spacing: .04em; text-transform: uppercase; margin-left: -.03em; }
 .spec-head .lede { font-size: clamp(1.08rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--bone); text-wrap: pretty; }
 .no { font-family: var(--mono); font-size: .78rem; color: var(--bone-faint); margin-top: .8rem; }
-.reads { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.6rem; font-size: clamp(1.02rem, 1.25vw, 1.14rem); line-height: 1.5; }
-.reads li { display: contents; }
-.reads li > span { padding: .38rem 0; border-top: 1px solid var(--brass-faint); }
-.reads li:first-child > span { border-top: 0; }
-.reads .act { position: relative; padding-left: 1.5rem; color: var(--bone); }
-.reads .act::before { content: ""; position: absolute; left: 2px; top: calc(.38rem + .75em); width: 5px; height: 5px; border: 1px solid var(--brass); transform: translateY(-50%) rotate(45deg); }
-.reads .on { color: var(--bone-read); }
-.reads .on > span { white-space: nowrap; }
-.reads .mono { font-family: var(--mono); font-size: .78em; color: var(--bone-dim); }
 .spec-head h1.pair { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1.1; }
 .pair span { display: block; color: var(--brass); }
 .membrane { margin-top: 1.4rem; }
