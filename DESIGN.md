@@ -279,7 +279,12 @@ medications folded away below the receptors ("takes too long to find the medicat
   `receptor-function.html`). Change the token, not an individual grid.
 - Spacing is a fixed rhythm, not a share of the window's height.
 - Desktop first: the pages are checked at 1280, 1440 and 1920 wide. Below 900px grids
-  fall to one column and nothing more is promised.
+  fall to one column.
+- Phones: below 640px a separate block of rules takes over (in `receptor-function.html`
+  and `medication.css`), checked at 360, 390 and 430 wide. Figures laid out in pixels
+  (the live plate, the affinity strip, a medication's plate) sit in a `.swipe` wrapper
+  and are drawn wider than the screen, scrolling sideways with a fade at the right edge.
+  The wrapper has no style above 640px, so phone rules never reach the desktop.
 
 ### Inputs and links
 

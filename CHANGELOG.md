@@ -33,6 +33,17 @@ reader who wrote a number down needs to know it moved.
 
 ## [Unreleased]
 
+### Added
+
+- **A phone layout.** Below 640px wide the front page, receptor pages and medication
+  pages rearrange for a phone: the class list is one row you swipe sideways, the live
+  plate sits on the first screen, receptors run two to a row, a receptor's facts put
+  each label above its value, and a medication page is one column. The binding plates
+  and the affinity strip are drawn at a readable size and swipe sideways inside their
+  own frame. Wider windows are untouched: desktop screenshots at 1280, 1440 and 1920
+  match the previous version pixel for pixel.
+
+
 ### Changed
 
 - **The medication page's files no longer say "cabinet".** A medication is now at

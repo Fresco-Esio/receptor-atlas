@@ -315,11 +315,47 @@
   .flip-ghost { position: fixed; transform-origin: top left; will-change: transform; }
   .flip-ghost svg { width: 100%; height: auto; overflow: visible; }
 
-  /* Narrow windows: one column. The site is designed for desktop widths. */
+  /* Narrow windows and tablets: one column. */
   @media (max-width: 900px) {
     .opening, .entry-grid, .roll, .clinical, .entry-nav { grid-template-columns: 1fr; }
     .entry-fig { max-width: 30rem; margin-inline: auto; }
     .entry-nav a.next { text-align: left; border-left: 0; border-top: 1px solid var(--brass-line); }
+  }
+
+  /* Phones: up to 640px wide. Nothing here reaches a wider screen.
+     - The classes run on one line that swipes sideways.
+     - The live plate and a receptor's strip are drawn wider than the screen, inside
+       a .swipe frame that scrolls sideways and fades at its right edge. Both are
+       laid out from their box's width, so widening the box is all it takes.
+     - Receptors sit two to a row; the facts box puts each label above its value. */
+  @media (max-width: 640px) {
+    .swipe { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -1.4rem; padding-inline: 1.4rem; mask-image: linear-gradient(to right, #000 85%, transparent); }
+    .swipe::-webkit-scrollbar { display: none; }
+
+    .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; padding-top: 2rem; }
+    .opening h1 { font-size: 2.6rem; }
+    .pick { padding-top: 1.2rem; }
+    .classes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 1.3rem; margin-inline: -1.4rem; padding-inline: 1.4rem; mask-image: linear-gradient(to right, #000 85%, transparent); }
+    .classes::-webkit-scrollbar { display: none; }
+    .classes button { flex: none; white-space: nowrap; }
+    .names { gap: 0 1.2rem; min-height: 0; }
+    .names a { font-size: 1.2rem; line-height: 2.1; }
+    .live-fig { align-self: start; padding-top: 0.6rem; }
+    .live { width: 640px; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 1.8rem 1.1rem; padding-top: 1.4rem; }
+    .rc span { font-size: 1rem; margin-top: 0.4rem; }
+    .sys { padding-top: 2.6rem; }
+
+    .entry { padding-top: 3rem; }
+    .entry-fig { max-width: 19rem; margin-top: 1.6rem; }
+    .facts { grid-template-columns: 1fr; gap: 0.15rem; padding: 1.2rem 1.3rem; }
+    .facts dd { margin-bottom: 0.75rem; font-size: 1rem; }
+    .facts dd:last-child { margin-bottom: 0; }
+    .strip { width: 780px; }
+    .roll { gap: 2.2rem; }
+    .clinical .eng { max-width: 15rem; }
+    .entry-nav { grid-template-columns: 1fr 1fr; margin-top: 4rem; }
+    .entry-nav a.next { text-align: right; border-top: 0; border-left: 1px solid var(--brass-line); }
   }
 
   /* ---------- 7. Reduced motion: everything arrives in its settled state ---------- */
@@ -357,7 +393,7 @@
         </nav>
         <figure class="live-fig">
           <figcaption><a id="liveName" href="#"></a></figcaption>
-          <div class="live" id="live"></div>
+          <div class="swipe"><div class="live" id="live"></div></div>
         </figure>
       </header>
       <section class="front" id="frontReceptors" aria-label="Receptors"></section>
@@ -1128,7 +1164,7 @@
     const named = (x) => `<a href="${medHref(x.agent)}">${esc(x.agent.name)} <span>${x.b.pki.toFixed(1)}</span></a>`;
     return `
         <section class="binds rv" style="--reveal-order:6" aria-label="Medications that bind it">
-          <figure class="strip drawn" id="strip"></figure>
+          <div class="swipe"><figure class="strip drawn" id="strip"></figure></div>
           ${groups.length ? `<div class="roll" style="--cols:${Math.max(2, Math.min(4, groups.length))}">
             ${groups.map((group) => `<div><h2>${group.title}</h2><ul>${group.items.map(item).join("")}</ul></div>`).join("")}
           </div>` : ""}

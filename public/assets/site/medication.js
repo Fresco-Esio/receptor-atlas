@@ -94,7 +94,7 @@
           ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1></div>`}
           ${z ? `<p class="lede">${esc(compareLede(a, z))}</p>` : ledeHTML(a)}
         </header>
-        <figure class="membrane reveal"><div id="plate"></div>
+        <figure class="membrane reveal"><div class="swipe"><div id="plate"></div></div>
           <figcaption>${keyHTML(a, z)}
           ${z ? '' : `<button type="button" class="beside" id="beside">Set it beside another</button>`}</figcaption>
         </figure>
@@ -125,10 +125,12 @@
     $('view').innerHTML = pageHTML(a, z);
     return true;
   }
-  // the plate is laid out in pixels, so it is drawn after the markup and again on resize
+  // the plate is laid out in pixels, so it is drawn after the markup and again on resize;
+  // on a phone it is drawn at its own box's width, wider than the page, and swipes sideways
+  const PHONE = matchMedia('(max-width: 640px)');
   function figures() {
     const amp = Math.round(Math.max(105, Math.min(190, (innerHeight - 500) / 2)));
-    $('plate').innerHTML = FIG.plate(a, T, width(), { amp, twin: z, label: `${a.name}, its hold on sixteen targets` });
+    $('plate').innerHTML = FIG.plate(a, T, PHONE.matches ? $('plate').clientWidth : width(), { amp, twin: z, label: `${a.name}, its hold on sixteen targets` });
   }
   page(draw, figures);
 

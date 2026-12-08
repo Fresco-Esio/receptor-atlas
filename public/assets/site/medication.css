@@ -153,6 +153,31 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .absent a { border-bottom: 1px solid var(--brass-line); }
 .absent a:hover { color: var(--vermilion); border-color: var(--vermilion); }
 
+/* ---------- phones: up to 640px wide; nothing here reaches a wider screen ----------
+   One column throughout. The plate is drawn wider than the screen inside a .swipe frame
+   that scrolls sideways and fades at its right edge (on phones, figures() in
+   medication.js draws it at #plate's own width). */
+@media (max-width: 640px) {
+  body { --pad-x: 1.4rem; --split: minmax(0, 1fr); --gutter: 1.2rem; }
+  .swipe { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .swipe::-webkit-scrollbar { display: none; }
+  .tab { right: 0.9rem; top: 0.9rem; }
+  .spec-head { padding-top: 1.6rem; }
+  .spec-head h1 { font-size: 2.7rem; }
+  #plate { width: 620px; }
+  .membrane figcaption { grid-template-columns: 1fr; gap: 1.2rem; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; }
+  .legend li { width: auto; max-width: none; }
+  .compare-say { grid-template-columns: 1fr; gap: 1.6rem; }
+  .hold { padding-block: 2.2rem; }
+  .hold-fig .eng { max-width: 17rem; }
+  .hold h2 { font-size: 2rem; }
+  .hold ul { max-width: none; }
+  .provenance { grid-template-columns: 1fr; gap: 0.15rem; padding: 1.3rem; }
+  .provenance dd { margin-bottom: 0.9rem; }
+  .walk span { font-size: 1.35rem; }
+}
+
 /* ---------- moving from one medication to the next: the plate morphs, the rest cross-fades ---------- */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 #plate > svg { view-transition-name: specimen; }
